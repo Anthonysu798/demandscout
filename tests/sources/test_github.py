@@ -107,3 +107,11 @@ async def test_github_bad_payload(ctx):
     respx.get("https://github.com/robots.txt").respond(404)
     respx.get(TRENDING).respond(text="<html><body>nothing</body></html>")
     assert await GitHub(ctx).trending(None, "week", 3) == []
+
+
+def test_github_phrase_queries_only_with_token(ctx):
+    from demandscout.sources.github import GitHub
+    from tests.conftest import with_settings
+
+    assert GitHub(ctx).phrase_queries is False
+    assert GitHub(with_settings(ctx, github_token="t")).phrase_queries is True

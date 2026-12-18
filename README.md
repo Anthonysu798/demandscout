@@ -129,7 +129,7 @@ Works with **zero keys**. Keys and setup unlock more. Run `demandscout sources` 
 | [Product Hunt](https://www.producthunt.com) | trending, search, competitors | RSS/Atom feed | nothing |
 | [Apple App Store](https://apps.apple.com) | trending, search, competitors | official API | nothing |
 | [Hugging Face](https://huggingface.co) | trending, search | official API | nothing |
-| [Stack Overflow](https://stackoverflow.com) | search, pain | official API | nothing |
+| [Stack Overflow](https://stackoverflow.com) | search, pain | official API | optional `STACKEXCHANGE_KEY` (keyless: 300 requests a day) |
 | [Mastodon](https://joinmastodon.org) | trending, search, community | official API | nothing |
 | [Bluesky](https://bsky.app) | search, pain, community | official API | `BLUESKY_HANDLE` + `BLUESKY_APP_PASSWORD` (free) |
 | [Reddit (official API)](https://www.reddit.com) | search, pain, community | official API | `REDDIT_CLIENT_ID` + `REDDIT_CLIENT_SECRET` (approved app) |

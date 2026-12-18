@@ -45,6 +45,9 @@ class Source:
     via: ClassVar[str] = "api"
     ttl: ClassVar[int] = 1800
     setup_hint: ClassVar[str | None] = None
+    # pain_points also sends phrase variants ("I wish there was" …) to sources whose search
+    # matches phrases inside posts; others get the plain topic only.
+    phrase_queries: ClassVar[bool] = True
 
     def __init__(self, ctx: Context):
         self.ctx = ctx

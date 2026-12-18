@@ -56,6 +56,11 @@ class GitHub(Source):
     via = "api"
     ttl = 3600
 
+    @property
+    def phrase_queries(self) -> bool:  # type: ignore[override]
+        # Keyless search allows 10 requests a minute: phrase variants only with a token.
+        return bool(self.settings.github_token)
+
     def _headers(self) -> dict[str, str]:
         headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
         if self.settings.github_token:

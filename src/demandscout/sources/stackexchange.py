@@ -1,4 +1,4 @@
-"""Stack Exchange: top-voted Stack Overflow questions through the public API (no key)."""
+"""Stack Exchange: top-voted Stack Overflow questions through the public API (key optional)."""
 
 from __future__ import annotations
 
@@ -6,6 +6,9 @@ import html
 import re
 from datetime import UTC, datetime
 
+import httpx
+
+from ..http import RateLimited
 from ..models import Capability, Item
 from ..registry import Source
 
@@ -25,13 +28,26 @@ class StackExchange(Source):
     homepage = "https://stackoverflow.com"
     capabilities = frozenset({Capability.SEARCH, Capability.PAIN})
     ttl = 6 * 3600
+    phrase_queries = False  # 300 requests a day without a key: one query per pain search
+    setup_hint = "Optional STACKEXCHANGE_KEY (free at stackapps.com) raises 300 to 10,000 requests a day"
 
     async def search(self, query: str, limit: int) -> list[Item]:
         params = {
             "order": "desc", "sort": "votes", "q": query[:200], "site": "stackoverflow",
             "pagesize": max(1, min(limit, 100)), "filter": "withbody",
         }
-        data = (await self.http.get(URL, params=params)).json()
+        if self.settings.stackexchange_key:
+            params["key"] = self.settings.stackexchange_key
+        try:
+            data = (await self.http.get(URL, params=params)).json()
+        except httpx.HTTPStatusError as exc:
+            body = exc.response.text
+            if exc.response.status_code == 400 and "throttle_violation" in body:
+                raise RateLimited(
+                    "Stack Exchange daily quota used up for this IP; a free STACKEXCHANGE_KEY "
+                    "raises it from 300 to 10,000 requests a day"
+                ) from exc
+            raise
         items = []
         for q in (data.get("items") if isinstance(data, dict) else None) or []:
             if not isinstance(q, dict) or not q.get("title") or not q.get("link"):

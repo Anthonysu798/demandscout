@@ -162,9 +162,9 @@ async def pain_points(ctx: Context, topic: str, sources: Sequence[str] | None = 
     limit = _per_source(max_items, srcs)
     # Phrase searches need a short topic: long ideas match nothing on most forums.
     short = " ".join(keywords(topic, 3)) or topic
-    # Search-route sources OR the phrases into one query themselves; the rest get one query
-    # per phrase.
-    direct = [s for s in srcs if s.via != "search"]
+    # Phrase variants only go to sources that match phrases inside posts; search engines and
+    # Stack Overflow get the plain topic (saves their tight quotas).
+    direct = [s for s in srcs if s.phrase_queries and s.via != "search"]
     runs = await asyncio.gather(
         run(ctx, srcs, "pain", limit=limit, topic=short),
         *(run(ctx, direct, "pain", limit=limit, topic=q) for q in queries_for(short)),

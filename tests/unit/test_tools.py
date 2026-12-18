@@ -319,3 +319,19 @@ def test_product_name():
     assert tools.product_name("jp1337/momo") == "momo"
     assert tools.product_name("TurboTenant for Renters") == "TurboTenant"
     assert tools.product_name("Notes by Acme") == "Notes"
+
+
+async def test_pain_phrase_variants_only_for_phrase_sources(ctx, monkeypatch):
+    calls = []
+
+    class Plain(FakeForum):
+        name = "plain"
+        phrase_queries = False
+
+        async def pain(self, topic, limit):
+            calls.append(topic)
+            return []
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Plain, FakeForum])
+    await tools.pain_points(ctx, "rent ledger")
+    assert calls == ["rent ledger"]

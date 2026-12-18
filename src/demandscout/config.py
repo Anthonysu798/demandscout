@@ -28,6 +28,7 @@ ENV_NAMES = {
     "exa_api_key": "EXA_API_KEY",
     "searxng_url": "SEARXNG_URL",
     "semantic_scholar_api_key": "SEMANTIC_SCHOLAR_API_KEY",
+    "stackexchange_key": "STACKEXCHANGE_KEY",
     "http_token": "DEMANDSCOUT_HTTP_TOKEN",
     "cache_dir": "DEMANDSCOUT_CACHE_DIR",
     "region": "DEMANDSCOUT_REGION",
@@ -60,6 +61,7 @@ class Settings:
     exa_api_key: str | None = None
     searxng_url: str | None = None
     semantic_scholar_api_key: str | None = None
+    stackexchange_key: str | None = None
     http_token: str | None = None
     cache_dir: Path = Path(platformdirs.user_cache_path("demandscout"))
     region: str = "us"
