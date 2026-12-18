@@ -8,6 +8,7 @@ import math
 import time
 from collections.abc import Sequence
 
+from .http import Blocked, RateLimited
 from .models import Capability, Item, RunResult, SourceStatus, Window
 from .pain import classify, queries_for
 from .registry import Context, NeedsSetup, Source, all_sources, run
@@ -225,6 +226,10 @@ async def _health(ctx: Context, src: Source) -> SourceStatus:
         n, status, msg = 0, "needs_setup", str(exc) or src.setup_hint
     except TimeoutError:
         n, status, msg = 0, "timeout", "health check timed out"
+    except RateLimited as exc:
+        n, status, msg = 0, "rate_limited", str(exc)
+    except Blocked as exc:
+        n, status, msg = 0, "blocked", str(exc)
     except Exception as exc:  # noqa: BLE001 - reported, never raised
         n, status, msg = 0, "error", f"{type(exc).__name__}: {exc}"[:160]
     return SourceStatus(source=src.name, status=status, count=n,

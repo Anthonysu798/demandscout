@@ -79,3 +79,18 @@ async def test_unknown_source_name(ctx):
     r = await tools.search(ctx, "q", sources=["nope"])
     assert r.items == []
     assert any("Unknown source" in n for n in r.notes)
+
+
+async def test_health_rate_limited_is_not_error(ctx, monkeypatch):
+    from demandscout.http import RateLimited
+    from tests.unit.fakes import FakeForum
+
+    class Limited(FakeForum):
+        name = "limited"
+
+        async def health(self):
+            raise RateLimited("api.test kept answering 429")
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Limited])
+    r = await tools.sources_status(ctx, check=True)
+    assert r.statuses[0].status == "rate_limited"
