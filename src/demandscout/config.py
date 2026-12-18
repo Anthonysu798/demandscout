@@ -71,7 +71,11 @@ class Settings:
         cls, env: Mapping[str, str] | None = None, config_file: Path | None = None
     ) -> Settings:
         if env is None:
-            env = {**_read_dotenv(Path.cwd() / ".env"), **os.environ}
+            # A .env file is read only when named explicitly, never implicitly from the
+            # current directory (a cloned repo could otherwise redirect our settings).
+            env_file = os.environ.get("DEMANDSCOUT_ENV_FILE")
+            dotenv = _read_dotenv(Path(env_file).expanduser()) if env_file else {}
+            env = {**dotenv, **os.environ}
         path = config_file or CONFIG_FILE
         file_values: dict = {}
         if path.is_file():

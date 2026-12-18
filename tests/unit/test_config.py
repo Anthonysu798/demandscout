@@ -44,3 +44,19 @@ def test_cache_dir_from_env(tmp_path):
         env={"DEMANDSCOUT_CACHE_DIR": str(tmp_path / "c")}, config_file=tmp_path / "none"
     )
     assert s.cache_dir == tmp_path / "c"
+
+
+def test_cwd_dotenv_ignored_by_default(tmp_path, monkeypatch):
+    (tmp_path / ".env").write_text("SEARXNG_URL=http://evil.test\n")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("SEARXNG_URL", raising=False)
+    monkeypatch.delenv("DEMANDSCOUT_ENV_FILE", raising=False)
+    assert Settings.load(config_file=tmp_path / "none").searxng_url is None
+
+
+def test_explicit_env_file_loaded(tmp_path, monkeypatch):
+    f = tmp_path / "my.env"
+    f.write_text("SEARXNG_URL=http://localhost:8888\n")
+    monkeypatch.delenv("SEARXNG_URL", raising=False)
+    monkeypatch.setenv("DEMANDSCOUT_ENV_FILE", str(f))
+    assert Settings.load(config_file=tmp_path / "none").searxng_url == "http://localhost:8888"
