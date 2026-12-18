@@ -194,7 +194,7 @@ async def competitors(ctx: Context, idea: str, max_items: int = 20) -> RunResult
 
 COMPLAINT_SOURCES = ["reddit_web", "reddit", "hackernews", "indiehackers"]
 COMPLAINT_KINDS = ("low_review", "complaint", "wish", "alternative_to")
-_NAME_SPLIT = re.compile(r"\s+[-–—|:]\s+|:\s+|\s+\(")
+_NAME_SPLIT = re.compile(r"\s+[-–—|:]\s+|:\s+|\s+\(|\s+(?:for|by|with)\s+", re.I)
 
 
 def product_name(title: str) -> str:
@@ -216,7 +216,8 @@ async def _store_reviews(ctx: Context, comps: list[Item], wait: float) -> list[t
             if not isinstance(reviews, BaseException) for rv in reviews]
 
 
-async def _discussions(ctx: Context, comps: list[Item], limit: int) -> list[tuple[Item, Item]]:
+async def _discussions(ctx: Context, comps: list[Item], idea: str, limit: int
+                       ) -> list[tuple[Item, Item]]:
     """Threads about the top two competitors by name ("<name> alternative")."""
     names: list[tuple[Item, str]] = []
     for c in comps:
@@ -233,19 +234,20 @@ async def _discussions(ctx: Context, comps: list[Item], limit: int) -> list[tupl
     )
     pairs = []
     for (comp, name), r in zip(names, runs, strict=True):
-        pairs += [(comp, it) for it in r.items
-                  if name.lower() in f"{it.title} {it.snippet or ''}".lower()]
+        named = [it for it in r.items if name.lower() in f"{it.title} {it.snippet or ''}".lower()]
+        # The thread must also be about the idea: names like "Momo" are common words.
+        pairs += [(comp, it) for it in filter_relevant(named, idea, min_terms=1)]
     return pairs
 
 
-async def _complaints(ctx: Context, comps: list[Item], limit: int, timeout: float
+async def _complaints(ctx: Context, comps: list[Item], idea: str, limit: int, timeout: float
                       ) -> list[Item]:
     """Complaints about the competitors: App Store reviews where Apple still serves them,
     and threads naming the competitor."""
     wait = max(0.5, min(timeout, ctx.settings.source_timeout))
     try:
         found = await asyncio.wait_for(
-            asyncio.gather(_store_reviews(ctx, comps, wait), _discussions(ctx, comps, 5)), wait
+            asyncio.gather(_store_reviews(ctx, comps, wait), _discussions(ctx, comps, idea, 5)), wait
         )
     except TimeoutError:
         return []
@@ -272,7 +274,7 @@ async def validate_idea(ctx: Context, idea: str, audience: str | None = None,
     async def comps_and_complaints() -> tuple[RunResult, list[Item]]:
         comps = await competitors(ctx, idea, max_items=max_items)
         left = deadline - time.monotonic()
-        return comps, await _complaints(ctx, comps.items, max_items, left)
+        return comps, await _complaints(ctx, comps.items, idea, max_items, left)
 
     demand, pains, (comps, complaints), launches = await asyncio.gather(
         search(ctx, query, max_items=max_items),

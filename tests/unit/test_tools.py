@@ -298,8 +298,9 @@ async def test_complaints_about_named_competitors(ctx, monkeypatch):
         async def search(self, query, limit):
             if "Stessa" in query:
                 return [self._it("Looking for an alternative to Stessa", "a1",
-                                 "Stessa got too expensive for my two units"),
-                        self._it("Stessa tips", "a2", "how I use tags")]
+                                 "Stessa got too expensive for my rent ledger"),
+                        self._it("Stessa tips", "a2", "how I use tags"),
+                        self._it("Alternative to Stessa the singer?", "a3", "music I like")]
             return []
 
         async def pain(self, topic, limit):
@@ -316,3 +317,5 @@ def test_product_name():
     assert tools.product_name("Stessa: Smart Rental Manager") == "Stessa"
     assert tools.product_name("Rent Ledger - Apps on Google Play") == "Rent Ledger"
     assert tools.product_name("jp1337/momo") == "momo"
+    assert tools.product_name("TurboTenant for Renters") == "TurboTenant"
+    assert tools.product_name("Notes by Acme") == "Notes"
