@@ -2,4 +2,6 @@
 
 from __future__ import annotations
 
-SOURCE_CLASSES: list = []
+from .hackernews import HackerNews
+
+SOURCE_CLASSES: list = [HackerNews]
