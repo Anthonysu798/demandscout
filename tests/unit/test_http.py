@@ -82,10 +82,34 @@ async def test_robots_wildcard_allows(http):
 
 
 @respx.mock
-async def test_robots_unreachable_allows(http):
-    respx.get("https://e.test/robots.txt").respond(500)
+async def test_robots_missing_allows(http):
+    # RFC 9309: a 4xx robots.txt means no rules.
+    respx.get("https://e.test/robots.txt").respond(404)
     respx.get("https://e.test/ok").respond(200)
     assert (await http.get("https://e.test/ok", check_robots=True)).status_code == 200
+
+
+@respx.mock
+async def test_robots_server_error_blocks(http):
+    # RFC 9309: a 5xx robots.txt means assume everything is disallowed.
+    respx.get("https://g.test/robots.txt").respond(503)
+    page = respx.get("https://g.test/ok").respond(200)
+    with pytest.raises(Blocked):
+        await http.get("https://g.test/ok", check_robots=True)
+    assert page.call_count == 0
+
+
+@respx.mock
+async def test_robots_unreachable_blocks_then_retries(http, monkeypatch):
+    robots = respx.get("https://h.test/robots.txt").mock(
+        side_effect=[httpx.ConnectError("down"), httpx.Response(200, text="")])
+    respx.get("https://h.test/ok").respond(200)
+    with pytest.raises(Blocked):
+        await http.get("https://h.test/ok", check_robots=True)
+    clock = time.monotonic() + 3600
+    monkeypatch.setattr("demandscout.http.time.monotonic", lambda: clock)
+    assert (await http.get("https://h.test/ok", check_robots=True)).status_code == 200
+    assert robots.call_count == 2
 
 
 @respx.mock
