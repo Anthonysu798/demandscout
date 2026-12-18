@@ -195,3 +195,18 @@ def _interleave(lists: list[list[Item]]) -> list[Item]:
             if i < len(x):
                 out.append(x[i])
     return out
+
+
+def user_agent() -> str:
+    from . import __version__
+
+    return f"DemandScout/{__version__} (+https://github.com/Anthonysu798/demandscout)"
+
+
+def make_context(settings: Settings | None = None) -> Context:
+    settings = settings or Settings.load()
+    return Context(
+        settings=settings,
+        http=Http(user_agent()),
+        store=Store(settings.cache_dir / "demandscout.db"),
+    )

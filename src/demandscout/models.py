@@ -20,7 +20,8 @@ class Capability(StrEnum):
 Window = Literal["day", "week", "month"]
 Via = Literal["api", "feed", "page", "search"]
 Status = Literal[
-    "ok", "empty", "error", "timeout", "needs_setup", "rate_limited", "blocked", "stale"
+    "ok", "empty", "error", "timeout", "needs_setup", "rate_limited", "blocked", "stale",
+    "unchecked",
 ]
 
 
