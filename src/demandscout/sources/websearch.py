@@ -7,8 +7,11 @@ search-route sources below never fetch the target site itself.
 
 from __future__ import annotations
 
+import asyncio
 import html
+import json
 import re
+import weakref
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
@@ -103,6 +106,44 @@ def _hosts(domains: list[str]) -> list[str]:
     return list(dict.fromkeys(d.split("/", 1)[0] for d in domains))
 
 
+MAX_CONCURRENT = 3  # search engines throttle bursts; queue instead of flooding
+ROWS_TTL = 600  # identical searches within 10 minutes reuse the rows
+FETCH_ROWS = 20
+
+_LOOP_STATE: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
+
+
+def _state() -> tuple[asyncio.Semaphore, dict[str, asyncio.Future]]:
+    loop = asyncio.get_running_loop()
+    if loop not in _LOOP_STATE:
+        _LOOP_STATE[loop] = (asyncio.Semaphore(MAX_CONCURRENT), {})
+    return _LOOP_STATE[loop]
+
+
+async def _rows(ctx: Context, name: str, query: str, limit: int, domains: list[str]) -> list[dict]:
+    """Provider rows, shared: one request per identical search (in flight or recent)."""
+    want = max(limit, FETCH_ROWS)
+    key = f"web:{name}:{want}:{json.dumps([query, sorted(domains)])}"
+    hit = ctx.store.get(key)
+    if hit is not None and hit[1]:
+        return hit[0]
+    sem, inflight = _state()
+    pending = inflight.get(key)
+    if pending is None:
+
+        async def fetch() -> list[dict]:
+            async with sem:
+                rows = await _PROVIDERS[name](ctx, query, want, domains)
+            if rows:  # empty often means a throttled engine: ask again next time
+                ctx.store.set(key, rows, ROWS_TTL)
+            return rows
+
+        pending = asyncio.ensure_future(fetch())
+        inflight[key] = pending
+        pending.add_done_callback(lambda _: inflight.pop(key, None))
+    return await asyncio.shield(pending)
+
+
 async def web_search(
     ctx: Context,
     query: str,
@@ -122,7 +163,7 @@ async def web_search(
         domains = [include_domain]
     else:
         domains = list(include_domain)
-    rows = await _PROVIDERS[name](ctx, query, max(1, limit), domains)
+    rows = await _rows(ctx, name, query, max(1, limit), domains)
     items: list[Item] = []
     for row in rows:
         title, url = _clean(row.get("title")), row.get("url")
@@ -269,6 +310,11 @@ class _SearchRoute(Source):
     async def search(self, query: str, limit: int) -> list[Item]:
         return await self._route(query, limit)
 
+    async def pain(self, topic: str, limit: int) -> list[Item]:
+        # One plain query: engines throttle bursts and handle OR badly. The phrase
+        # classifier in pain_points picks out the asks and complaints.
+        return await self._route(topic, limit)
+
     async def health(self) -> int:
         return len(await self.search("side project", 3))
 
@@ -288,6 +334,16 @@ class XWeb(_SearchRoute):
     homepage = "https://x.com"
     capabilities = frozenset({Capability.SEARCH, Capability.PAIN})
     domains = ("x.com", "twitter.com")
+    hosts = frozenset({"x.com", "twitter.com", "www.x.com", "www.twitter.com",
+                       "mobile.x.com", "mobile.twitter.com"})
+
+    def _matches(self, url: str) -> bool:
+        # Only posts and profiles: not developer.x.com, transparency.twitter.com and the like.
+        parts = urlsplit(url)
+        return (parts.hostname or "").lower() in self.hosts and parts.path.strip("/") != ""
+
+    async def pain(self, topic: str, limit: int) -> list[Item]:
+        return [i for i in await super().pain(topic, limit * 2) if "/status/" in i.url][:limit]
 
 
 _SUBREDDIT = re.compile(r"^/r/([A-Za-z0-9_]{2,21})(?:/|$)")

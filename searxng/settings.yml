@@ -26,6 +26,14 @@ search:
 # A second engine that honors the site: operator shares the load with the default
 # Google CSE engine, which pauses itself for a few minutes after a burst of queries.
 # (Tested 2026-12: brave and mwmbl ignore site:; bing, qwant, google and yep were refused.)
+# DuckDuckGo answers automated queries with a CAPTCHA and each try costs a 3 s timeout,
+# so it is off.
 engines:
   - name: yahoo
     disabled: false
+  - name: duckduckgo
+    disabled: true
+
+outgoing:
+  # Answer within DemandScout's 6 s per-source timeout even when an engine stalls.
+  request_timeout: 2.5

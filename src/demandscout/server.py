@@ -6,17 +6,21 @@ import hmac
 import json
 import sys
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.mcpserver.prompts.base import Prompt
 from mcp.types import ToolAnnotations
+from pydantic import Field
 
 from . import __version__, tools
 from .format import render
 from .models import RunResult, Window
 from .registry import Context, make_context
+
+MaxItems = Annotated[int, Field(ge=1, le=tools.MAX_ITEMS)]
+Region = Annotated[str | None, Field(description="Two-letter country code for app stores, e.g. us, gb, ca")]
 
 Format = Literal["compact", "json"]
 
@@ -83,31 +87,31 @@ def build_server(ctx: Context | None = None) -> MCPServer:
             holder["ctx"] = make_context()
         return holder["ctx"]
 
-    async def answer(coro, fmt: Format, title: str) -> str:
+    async def answer(coro, fmt: Format, title: str, status_only: bool = False) -> str:
         try:
             result: RunResult = await coro
         except ValueError as exc:
             raise ToolError(str(exc)) from exc
-        return render(result, fmt, title=title)
+        return render(result, fmt, title=title, status_only=status_only)
 
     @server.tool(annotations=READ_ONLY)
     async def trending(topic: str | None = None, window: Window = "week",
-                       sources: list[str] | None = None, max_items: int = 20,
-                       format: Format = "compact") -> str:
+                       sources: list[str] | None = None, max_items: MaxItems = 20,
+                       region: Region = None, format: Format = "compact") -> str:
         """What's hot right now across Hacker News, GitHub, Product Hunt, Hugging Face, app stores
         and more. Optional topic filter and time window (day/week/month)."""
-        return await answer(tools.trending(get_ctx(), sources, topic, window, max_items), format,
+        return await answer(tools.trending(get_ctx(), sources, topic, window, max_items, region), format,
                             f"Trending{f': {topic}' if topic else ''}")
 
     @server.tool(annotations=READ_ONLY)
-    async def search(query: str, sources: list[str] | None = None, max_items: int = 20,
+    async def search(query: str, sources: list[str] | None = None, max_items: MaxItems = 20,
                      format: Format = "compact") -> str:
         """Search every source in parallel for a query; returns linked, dated results."""
         return await answer(tools.search(get_ctx(), query, sources, max_items), format,
                             f"Search: {query}")
 
     @server.tool(annotations=READ_ONLY)
-    async def pain_points(topic: str, sources: list[str] | None = None, max_items: int = 30,
+    async def pain_points(topic: str, sources: list[str] | None = None, max_items: MaxItems = 30,
                           format: Format = "compact") -> str:
         """Find unmet needs about a topic: posts and reviews saying "I wish there was…", "is there
         an app…", "I'd pay for…", "alternative to…", complaints and 1–2 star reviews, each tagged."""
@@ -115,22 +119,22 @@ def build_server(ctx: Context | None = None) -> MCPServer:
                             f"Pain points: {topic}")
 
     @server.tool(annotations=READ_ONLY)
-    async def validate_idea(idea: str, audience: str | None = None, region: str | None = None,
-                            max_items: int = 15, format: Format = "compact") -> str:
+    async def validate_idea(idea: str, audience: str | None = None, region: Region = None,
+                            max_items: MaxItems = 15, format: Format = "compact") -> str:
         """Evidence pack for an idea: demand, pain points, competitors with prices and ratings,
         complaints about them, and past launches. Score it with the validate-idea prompt's rubric."""
         return await answer(tools.validate_idea(get_ctx(), idea, audience, region, max_items),
                             format, f"Validate: {idea}")
 
     @server.tool(annotations=READ_ONLY)
-    async def competitors(idea: str, max_items: int = 20, format: Format = "compact") -> str:
+    async def competitors(idea: str, max_items: MaxItems = 20, format: Format = "compact") -> str:
         """Who already does this: apps, products, extensions and repos with price, rating and
         review counts where available."""
         return await answer(tools.competitors(get_ctx(), idea, max_items), format,
                             f"Competitors: {idea}")
 
     @server.tool(annotations=READ_ONLY)
-    async def find_users(idea: str, audience: str | None = None, max_items: int = 20,
+    async def find_users(idea: str, audience: str | None = None, max_items: MaxItems = 20,
                          format: Format = "compact") -> str:
         """Where the first users are: communities and hashtags with activity, live discussions,
         and launch directories."""
@@ -138,10 +142,12 @@ def build_server(ctx: Context | None = None) -> MCPServer:
                             f"Find users: {idea}")
 
     @server.tool(name="sources", annotations=READ_ONLY)
-    async def sources_tool(check: bool = False, format: Format = "compact") -> str:
+    async def sources_tool(check: bool = False, max_items: MaxItems = tools.MAX_ITEMS,
+                           format: Format = "compact") -> str:
         """List every source with its status, what it's used for and what key or setup it needs.
         check=true tests each source live (takes a few seconds)."""
-        return await answer(tools.sources_status(get_ctx(), check), format, "Sources")
+        return await answer(tools.sources_status(get_ctx(), check, max_items), format, "Sources",
+                            status_only=True)
 
     for p in skill_prompts():
         server.add_prompt(

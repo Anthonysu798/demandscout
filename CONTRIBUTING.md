@@ -22,7 +22,7 @@ uv run ruff check .
 ## Access policy (required for every source)
 
 - Use an official API or feed when one exists.
-- Fetch public pages only where `robots.txt` allows it (`check_robots=True` for `page` and `feed` sources).
+- Fetch public pages only where `robots.txt` allows it (`check_robots=True` for `page` and `feed` sources). Following RFC 9309, a missing robots.txt (4xx) means no rules, and one that errors (5xx) or cannot be reached means stay away until it answers.
 - All requests go through `ctx.http`, which sends the honest DemandScout User-Agent, paces requests per host and handles `Retry-After`.
 - If a site blocks automated access, use the search route (`websearch.py`) instead of fetching it.
 - No fake browsers, proxy rotation, CAPTCHA solving, logging in as a user, scraping behind a login, or hard-coded result data.

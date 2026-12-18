@@ -14,7 +14,7 @@ def run_cli(tmp_path, *args):
 
 def test_cli_version(tmp_path):
     out = run_cli(tmp_path, "--version")
-    assert out.returncode == 0 and "demandscout 0.2.0" in out.stdout
+    assert out.returncode == 0 and "demandscout 0.2.1" in out.stdout
 
 
 @pytest.mark.live

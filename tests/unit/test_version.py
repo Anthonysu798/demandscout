@@ -2,4 +2,4 @@ import demandscout
 
 
 def test_version():
-    assert demandscout.__version__ == "0.2.0"
+    assert demandscout.__version__ == "0.2.1"

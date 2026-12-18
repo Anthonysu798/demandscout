@@ -12,7 +12,9 @@ STOPWORDS = frozenset(
     """a an and the for of to in on with without my your our their his her its that this these
     those it is are be been was were by as at from or but not no into onto about over under via
     per i me we you they them he she what who whom which how why when where can could should
-    would will do does did done get got make made use using used vs""".split()
+    would will do does did done get got make made use using used vs
+    people person someone everyone anyone users user thing things way ways best good better
+    new simple easy free small big lot lots really very just like""".split()
 )
 _WORD = re.compile(r"\w+")
 
@@ -54,9 +56,10 @@ def relevance(item: Item, terms: list[str]) -> float:
 
 def filter_relevant(items: Iterable[Item], query: str, min_terms: int | None = None
                     ) -> list[Item]:
-    """Keep items matching at least a third of the query's keywords (at least one)."""
+    """Keep items matching enough of the query's keywords: 1 of 1–2, else a third and at least 2."""
     terms = keywords(query)
     if not terms:
         return list(items)
-    need = min_terms if min_terms is not None else max(1, math.ceil(len(terms) / 3))
+    need = min_terms if min_terms is not None else (
+        1 if len(terms) <= 2 else max(2, math.ceil(len(terms) / 3)))
     return [i for i in items if round(relevance(i, terms) * len(terms)) >= need]

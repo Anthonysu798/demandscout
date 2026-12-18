@@ -241,3 +241,69 @@ async def test_googleplay_canonical_url_dedupes_locales(ctx):
     ]})
     items = await GooglePlay(searx(ctx)).competitors("rent ledger", 5)
     assert [i.url for i in items] == ["https://play.google.com/store/apps/details?id=com.x.rent"]
+
+
+@respx.mock
+async def test_xweb_skips_other_twitter_sites_and_pain_needs_posts(ctx):
+    respx.get(f"{SEARX}/search").respond(json={"results": [
+        {"title": "post", "url": "https://x.com/a/status/1", "content": "is there an app"},
+        {"title": "profile", "url": "https://x.com/someone", "content": "bio"},
+        {"title": "NetzDG", "url": "https://transparency.twitter.com/de/reports", "content": "x"},
+        {"title": "dev", "url": "https://developer.x.com/en/docs", "content": "x"},
+    ]})
+    src = XWeb(searx(ctx))
+    assert [i.url for i in await src.search("rent", 10)] == [
+        "https://x.com/a/status/1", "https://x.com/someone"]
+    assert [i.url for i in await src.pain("rent", 10)] == ["https://x.com/a/status/1"]
+
+
+@respx.mock
+async def test_search_route_pain_is_one_plain_query(ctx):
+    # Engines behind SearXNG handle OR badly; the phrase classifier picks the asks out.
+    route = respx.get(f"{SEARX}/search").respond(json={"results": []})
+    await RedditWeb(searx(ctx)).pain("rent ledger", 5)
+    assert route.call_count == 1
+    q = route.calls[0].request.url.params["q"]
+    assert "rent ledger" in q and " OR " not in q
+
+
+@respx.mock
+async def test_identical_searches_share_one_request(ctx):
+    import asyncio
+
+    from demandscout.sources.websearch import web_search
+
+    async def slow(request):
+        await asyncio.sleep(0.05)
+        return httpx.Response(200, json={"results": [
+            {"title": "t", "url": "https://www.reddit.com/r/a/comments/1/x", "content": "c"}]})
+
+    route = respx.get(f"{SEARX}/search").mock(side_effect=slow)
+    c = searx(ctx)
+    a, b = await asyncio.gather(web_search(c, "rent ledger", 5, "reddit.com"),
+                                web_search(c, "rent ledger", 8, "reddit.com"))
+    again = await web_search(c, "rent ledger", 5, "reddit.com")
+    assert route.call_count == 1
+    assert [i.url for i in a] == [i.url for i in b] == [i.url for i in again]
+
+
+@respx.mock
+async def test_provider_concurrency_capped(ctx):
+    import asyncio
+
+    from demandscout.sources.websearch import MAX_CONCURRENT, web_search
+
+    live = peak = 0
+
+    async def slow(request):
+        nonlocal live, peak
+        live += 1
+        peak = max(peak, live)
+        await asyncio.sleep(0.05)
+        live -= 1
+        return httpx.Response(200, json={"results": []})
+
+    respx.get(f"{SEARX}/search").mock(side_effect=slow)
+    c = searx(ctx)
+    await asyncio.gather(*(web_search(c, f"q{i}", 5) for i in range(8)))
+    assert peak == MAX_CONCURRENT == 3

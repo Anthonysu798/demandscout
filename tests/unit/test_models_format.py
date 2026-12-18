@@ -72,3 +72,11 @@ def test_render_sections():
     out = render(r)
     assert out.index("## Demand") < out.index("## Competitors")
     assert out.index("**A**") < out.index("## Competitors") < out.index("**B**")
+
+
+def test_status_only_report_has_no_empty_line():
+    from demandscout.models import RunResult, SourceStatus
+
+    r = RunResult(statuses=[SourceStatus(source="hn", status="ok", count=3)], notes=["29 sources"])
+    out = render(r, title="Sources", status_only=True)
+    assert "_No results._" not in out and "- hn: ok (3)" in out

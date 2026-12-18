@@ -14,6 +14,7 @@ RETRY_STATUSES = {429, 502, 503, 504}
 MAX_RETRIES = 2
 MAX_RETRY_AFTER = 5.0
 ROBOTS_TOKEN = "DemandScout"
+ROBOTS_RETRY = 600.0  # seconds before re-reading a robots.txt that could not be read
 
 
 class Blocked(Exception):
@@ -37,7 +38,7 @@ class Http:
         )
         self._last_start: dict[str, float] = {}
         self._host_locks: dict[str, asyncio.Lock] = {}
-        self._robots: dict[str, urllib.robotparser.RobotFileParser | None] = {}
+        self._robots: dict[str, tuple[str, Any]] = {}
 
     async def aclose(self) -> None:
         await self._client.aclose()
@@ -53,20 +54,29 @@ class Http:
             self._last_start[host] = time.monotonic()
 
     async def _allowed(self, url: str) -> bool:
+        """robots.txt per RFC 9309: 4xx means no rules; 5xx or unreachable means disallow all,
+        retried after ROBOTS_RETRY seconds."""
         parts = urlsplit(url)
         origin = f"{parts.scheme}://{parts.netloc}"
-        if origin not in self._robots:
-            parser: urllib.robotparser.RobotFileParser | None = None
+        cached = self._robots.get(origin)
+        if cached is None or (cached[0] == "unreachable" and time.monotonic() >= cached[1]):
             try:
                 r = await self._client.get(f"{origin}/robots.txt", timeout=5.0)
-                if r.status_code == 200:
+                if r.status_code >= 500:
+                    cached = ("unreachable", time.monotonic() + ROBOTS_RETRY)
+                elif r.status_code == 200:
                     parser = urllib.robotparser.RobotFileParser()
                     parser.parse(r.text.splitlines())
+                    cached = ("rules", parser)
+                else:
+                    cached = ("none", None)
             except httpx.HTTPError:
-                parser = None
-            self._robots[origin] = parser
-        parser = self._robots[origin]
-        return True if parser is None else parser.can_fetch(ROBOTS_TOKEN, url)
+                cached = ("unreachable", time.monotonic() + ROBOTS_RETRY)
+            self._robots[origin] = cached
+        kind, value = cached
+        if kind == "unreachable":
+            raise Blocked(f"could not read {origin}/robots.txt; not fetching until it answers")
+        return True if kind == "none" else value.can_fetch(ROBOTS_TOKEN, url)
 
     async def request(
         self, method: str, url: str, *, check_robots: bool = False, timeout: float = 6.0, **kw: Any

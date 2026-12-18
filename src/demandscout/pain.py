@@ -23,6 +23,20 @@ PATTERNS: dict[PhraseType, list[str]] = {
         r"\bhow do you (all )?(track|manage|handle)",
         r"\bwhat (apps?|software|tools?|programs?) (do|did|would|should) (you|people|i)\b",
         r"\b(can|could) (anyone|someone|you) (suggest|recommend)",
+        r"\bwhat (\w+ )?(apps?|software|tools?|programs?|services?|platforms?) (are|do|did|is) "
+        r"(you|people|everyone|everybody|y'?all|landlords|folks)",
+        r"\bwhat (is|are) (everyone|everybody|people|you( guys)?|y'?all|folks) using",
+        r"\blooking for (suggestions|recommendations|advice)",
+        r"\bhow do (you|people|y'?all|others) (\w+ )?(keep track|track|manage|handle|organi[sz]e)",
+        r"\bpoint me in the (right )?direction",
+        r"\bhow (do|can|would|should) i (create|make|build|set up|automate)\b",
+        r"\b(need|want) help (with|making|creating|building|setting)\b",
+        r"\b(i'?m|i am) trying to (make|build|create|figure out|set up)\b",
+        r"\bany (good |free )?(apps?|tools?|software|spreadsheets?|templates?) (for|to|that)\b",
+        r"\brecommendations?\s*\?",
+        r"\bbest\b[^.?!:]{0,60}\b(apps?|tools?|software|programs?|services?|platforms?)\s*\?",
+        r"\bwhat\b[^.?!]{0,40}\bdo (you|people|y'?all) (all )?use\b",
+        r"\b(must[- ]use|best|favou?rite) (apps?|software|tools?|programs?)\b.*\?",
     ],
     "would_pay": [
         r"\bi(?:'d| would) (happily |gladly |definitely )?pay",
@@ -37,6 +51,9 @@ PATTERNS: dict[PhraseType, list[str]] = {
         r"\btoo expensive\b",
         r"\b(annoying|painful|tedious) (to|that|when)\b",
         r"\bwaste of (time|money)\b",
+        r"\bkilling (me|my)\b",
+        r"\b(doesn'?t|does not|won'?t|refuses to|not) (give|giving|provide|providing|send|sending)\b",
+        r"\bdriving me (crazy|nuts|insane|mad)\b",
     ],
 }
 
@@ -61,3 +78,16 @@ def queries_for(topic: str) -> list[str]:
         f'"alternative to" {topic}',
         f'{topic} "would pay"',
     ]
+
+
+def excerpt(text: str, width: int = 200) -> str:
+    """About `width` characters of `text`, centred on the first pain phrase if there is one."""
+    text = " ".join(text.split())
+    if len(text) <= width:
+        return text
+    starts = [m.start() for pats in _COMPILED.values() for p in pats if (m := p.search(text))]
+    if not starts:
+        return text[: width - 1] + "…"
+    begin = max(0, min(starts) - width // 4)
+    end = begin + width - 2
+    return ("…" if begin else "") + text[begin:end].strip() + ("…" if end < len(text) else "")

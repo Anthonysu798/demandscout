@@ -1,0 +1,27 @@
+# Changelog
+
+## 0.2.1 — 2026-12-18
+
+Found by running the tools against real ideas, from Claude and from the CLI.
+
+### Better results
+- **Pain points** come back for most ideas. The detector now recognises how people actually ask online ("what apps are you using…", "recommendations?", "how do I create a … spreadsheet", "need help making…", "…doesn't give me receipts"). Search-engine sources run one plain query instead of five. Previews centre on the matching sentence. Hacker News comments are limited to the last 3 years.
+- **Complaints about competitors** come from threads that name the top competitors ("<name> alternative"), because Apple's review RSS no longer returns reviews. A thread must also be about the idea, so a product called "Momo" doesn't pull in unrelated posts.
+- **Relevance**: generic words (people, small, best, free…) don't count as topic matches. Ideas with 3 or more keywords need 2 matching keywords per result.
+- **X via web search** keeps only x.com and twitter.com posts and profiles, not developer or transparency pages. Pain results from it must be posts.
+
+### Speed and limits
+- The search engine route shares identical searches (between tools, and for 10 minutes) and sends at most 3 requests at a time. The bundled SearXNG drops DuckDuckGo, which answers automated queries with a CAPTCHA, and answers within 2.5 s.
+- Hacker News trending is one request (it was one request per story, which timed out for large requests).
+- `validate_idea` fetches competitor complaints as soon as competitors answer and stops about 1 s after the budget (it could take 14 s).
+- Stack Overflow, GitHub without a token, and search engines get only the plain topic, not the phrase variants, which saves their small quotas. A used-up Stack Exchange quota shows as `rate_limited`. The optional new `STACKEXCHANGE_KEY` raises its limit from 300 to 10,000 requests a day.
+
+### Correctness
+- `max_items` is limited to 1–100 in every tool (it was negative-sliceable).
+- `trending` takes `region`. The `sources` tool takes `max_items`. `find_users` clips the combined idea and audience to 200 characters.
+- Naming a source that can't do the request (for example `search` with `juejin`) adds a note instead of silently returning nothing.
+- robots.txt follows RFC 9309: a 4xx response means no rules; a 5xx response or an unreachable file blocks the site, and it is checked again after 10 minutes.
+
+## 0.2.0 — 2026-12-18
+
+First release as DemandScout: 7 tools, 29 sources, 4 skills. See [docs/VERIFICATION.md](docs/VERIFICATION.md).

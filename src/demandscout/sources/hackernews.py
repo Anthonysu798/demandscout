@@ -1,8 +1,7 @@
-"""Hacker News: front page via the official Firebase API, search via the Algolia HN API."""
+"""Hacker News via the Algolia HN Search API (front page, ranked stories, search, comments)."""
 
 from __future__ import annotations
 
-import asyncio
 import html
 import re
 from datetime import UTC, datetime
@@ -10,7 +9,6 @@ from datetime import UTC, datetime
 from ..models import Capability, Item, Window
 from ..registry import Source
 
-FIREBASE = "https://hacker-news.firebaseio.com/v0"
 ALGOLIA = "https://hn.algolia.com/api/v1/search"
 ITEM_URL = "https://news.ycombinator.com/item?id={}"
 _TAG = re.compile(r"<[^>]+>")
@@ -36,45 +34,31 @@ class HackerNews(Source):
     async def trending(self, topic: str | None, window: Window, limit: int) -> list[Item]:
         if topic:
             return await self._algolia(topic, "story", limit, window=window)
-        feed = "topstories" if window == "day" else "beststories"
-        ids = (await self.http.get(f"{FIREBASE}/{feed}.json")).json()[:limit]
-        stories = await asyncio.gather(
-            *(self.http.get(f"{FIREBASE}/item/{i}.json") for i in ids), return_exceptions=True
-        )
-        items = []
-        for resp in stories:
-            if isinstance(resp, BaseException):
-                continue
-            s = resp.json() or {}
-            if not s.get("title"):
-                continue
-            items.append(
-                self.item(
-                    title=s["title"],
-                    url=s.get("url") or ITEM_URL.format(s["id"]),
-                    author=s.get("by"),
-                    published=_ts(s.get("time")),
-                    snippet=_text(s.get("text")),
-                    engagement={"points": s.get("score", 0), "comments": s.get("descendants", 0)},
-                    extra={"discussion": ITEM_URL.format(s["id"])},
-                )
-            )
-        return items
+        if window == "day":
+            return await self._algolia("", "front_page", limit)
+        # One request: with an empty query Algolia ranks the window's stories by points.
+        return await self._algolia("", "story", limit, window=window, min_points=20)
 
     async def search(self, query: str, limit: int) -> list[Item]:
         return await self._algolia(query, "story", limit)
 
     async def pain(self, topic: str, limit: int) -> list[Item]:
-        return await self._algolia(topic, "comment", limit)
+        # Comments from the last three years: older complaints are often solved by now.
+        return await self._algolia(topic, "comment", limit, since_days=3 * 365)
 
     async def _algolia(
-        self, query: str, tags: str, limit: int, window: Window | None = None
+        self, query: str, tags: str, limit: int, window: Window | None = None,
+        min_points: int | None = None, since_days: int | None = None,
     ) -> list[Item]:
         params: dict = {"query": query, "tags": tags, "hitsPerPage": limit}
-        if window:
-            days = {"day": 1, "week": 7, "month": 30}[window]
-            since = int(datetime.now(UTC).timestamp()) - days * 86400
-            params["numericFilters"] = f"created_at_i>{since}"
+        filters = []
+        days = {"day": 1, "week": 7, "month": 30}[window] if window else since_days
+        if days:
+            filters.append(f"created_at_i>{int(datetime.now(UTC).timestamp()) - days * 86400}")
+        if min_points:
+            filters.append(f"points>{min_points}")
+        if filters:
+            params["numericFilters"] = ",".join(filters)
         data = (await self.http.get(ALGOLIA, params=params)).json()
         items = []
         for h in data.get("hits", [])[:limit]:

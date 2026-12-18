@@ -42,3 +42,25 @@ async def test_stackexchange_unescapes_titles(ctx):
 async def test_stackexchange_bad_payload(ctx):
     respx.get(URL).respond(json={})
     assert await StackExchange(ctx).search("x", 3) == []
+
+
+@respx.mock
+async def test_stackexchange_throttle_is_rate_limited(ctx):
+    import pytest
+
+    from demandscout.http import RateLimited
+
+    respx.get(URL).respond(400, json={
+        "error_id": 502, "error_name": "throttle_violation",
+        "error_message": "too many requests from this IP, more requests available in 79678 seconds"})
+    with pytest.raises(RateLimited, match="STACKEXCHANGE_KEY"):
+        await StackExchange(ctx).search("side project", 3)
+
+
+@respx.mock
+async def test_stackexchange_key_sent_when_set(ctx):
+    from tests.conftest import with_settings
+
+    route = respx.get(URL).respond(json={"items": []})
+    await StackExchange(with_settings(ctx, stackexchange_key="abc")).search("x", 3)
+    assert route.calls[0].request.url.params["key"] == "abc"

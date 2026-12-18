@@ -159,3 +159,179 @@ async def test_pain_points_non_latin_topic_not_empty(ctx, monkeypatch):
     monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Rec])
     await tools.pain_points(ctx, "记账应用")
     assert seen and all("记账应用" in t for t in seen)
+
+
+@pytest.mark.parametrize("asked, got", [(-3, 1), (0, 1), (2, 2)])
+async def test_max_items_bounded_low(ctx, asked, got):
+    r = await tools.search(ctx, "habit tracker", sources=["fakeforum"], max_items=asked)
+    assert len(r.items) == got
+
+
+def test_max_items_bounded_high():
+    assert tools.bound(10_000) == tools.MAX_ITEMS == 100
+    assert tools.bound(-1) == 1
+
+
+async def test_find_users_clips_combined_query(ctx, monkeypatch):
+    seen = []
+
+    class Rec(FakeForum):
+        name = "rec"
+
+        async def communities(self, idea, limit):
+            seen.append(idea)
+            return []
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Rec])
+    await tools.find_users(ctx, "tip pool calculator " * 15, audience="restaurant staff " * 20)
+    assert seen and all(len(q) <= tools.TEXT_MAX for q in seen)
+
+
+async def test_named_source_without_capability_is_noted(ctx, monkeypatch):
+    from demandscout.models import Capability
+
+    class OnlyTrend(FakeForum):
+        name = "onlytrend"
+        capabilities = frozenset({Capability.TRENDING})
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [OnlyTrend, FakeForum])
+    r = await tools.search(ctx, "habit tracker", sources=["onlytrend", "fakeforum"])
+    assert any("onlytrend" in n and "search" in n for n in r.notes)
+
+
+async def test_trending_region(ctx, monkeypatch):
+    seen = []
+
+    class Rec(FakeForum):
+        name = "rec"
+
+        async def trending(self, topic, window, limit):
+            seen.append(self.settings.region)
+            return []
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Rec])
+    await tools.trending(ctx, sources=["rec"], region="GB")
+    assert seen == ["gb"]
+
+
+async def test_sources_status_max_items(ctx):
+    r = await tools.sources_status(ctx, max_items=1)
+    assert len(r.statuses) == 1
+
+
+async def test_validate_idea_stays_near_budget(ctx, monkeypatch):
+    import asyncio
+    import time
+
+    from tests.conftest import with_settings
+
+    class SlowReviews(FakeForum):
+        name = "appstore"
+
+        async def competitors(self, idea, limit):
+            return [self._it("Rent Receipts Pro", "a1", "rent receipts app", extra={"app_id": "1"})]
+
+        async def reviews(self, app_id, limit):
+            await asyncio.sleep(4)
+            return []
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [SlowReviews])
+    c = with_settings(ctx, source_timeout=5.0, budget=1.0)
+    t = time.monotonic()
+    r = await tools.validate_idea(c, "rent receipts")
+    assert time.monotonic() - t < 2.5
+    assert r.sections["Competitors"]
+
+
+async def test_pain_points_search_route_called_once(ctx, monkeypatch):
+    calls = []
+
+    class Routed(FakeForum):
+        name = "routed"
+        via = "search"
+
+        async def pain(self, topic, limit):
+            calls.append(topic)
+            return []
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Routed, FakeForum])
+    await tools.pain_points(ctx, "rent ledger")
+    assert calls == ["rent ledger"]
+
+
+async def test_pain_points_need_two_idea_keywords(ctx, monkeypatch):
+    class Mixed(FakeForum):
+        name = "mixed"
+
+        async def pain(self, topic, limit):
+            return [
+                self._it("Why do I have to tip Walmart delivery? Is there an app", "w"),
+                self._it("Is there an app to split the tip pool among restaurant staff?", "r"),
+            ]
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Mixed])
+    r = await tools.pain_points(ctx, "tip pool calculator for restaurant staff")
+    assert [i.url.rsplit("/", 1)[-1] for i in r.items] == ["r"]
+
+
+async def test_pain_points_snippet_shows_the_phrase(ctx, monkeypatch):
+    long = "Unrelated opening. " * 30 + "I wish there was a habit tracker for ADHD brains."
+
+    class Long(FakeForum):
+        name = "long"
+
+        async def pain(self, topic, limit):
+            return [self._it("Ask HN: something else", "l", long)]
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Long])
+    r = await tools.pain_points(ctx, "habit tracker for ADHD")
+    assert "I wish there was" in r.items[0].snippet
+
+
+async def test_complaints_about_named_competitors(ctx, monkeypatch):
+    class Market(FakeForum):
+        name = "reddit_web"
+
+        async def competitors(self, idea, limit):
+            return [self._it("Stessa: Smart Rental Manager", "c1", "rent ledger for landlords")]
+
+        async def search(self, query, limit):
+            if "Stessa" in query:
+                return [self._it("Looking for an alternative to Stessa", "a1",
+                                 "Stessa got too expensive for my rent ledger"),
+                        self._it("Stessa tips", "a2", "how I use tags"),
+                        self._it("Alternative to Stessa the singer?", "a3", "music I like")]
+            return []
+
+        async def pain(self, topic, limit):
+            return []
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Market])
+    r = await tools.validate_idea(ctx, "rent ledger for landlords")
+    got = r.sections["Complaints about competitors"]
+    assert [i.title for i in got] == ["Looking for an alternative to Stessa"]
+    assert got[0].tags[0] == "alternative_to"
+
+
+def test_product_name():
+    assert tools.product_name("Stessa: Smart Rental Manager") == "Stessa"
+    assert tools.product_name("Rent Ledger - Apps on Google Play") == "Rent Ledger"
+    assert tools.product_name("jp1337/momo") == "momo"
+    assert tools.product_name("TurboTenant for Renters") == "TurboTenant"
+    assert tools.product_name("Notes by Acme") == "Notes"
+
+
+async def test_pain_phrase_variants_only_for_phrase_sources(ctx, monkeypatch):
+    calls = []
+
+    class Plain(FakeForum):
+        name = "plain"
+        phrase_queries = False
+
+        async def pain(self, topic, limit):
+            calls.append(topic)
+            return []
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Plain, FakeForum])
+    await tools.pain_points(ctx, "rent ledger")
+    assert calls == ["rent ledger"]
