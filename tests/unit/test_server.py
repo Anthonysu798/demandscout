@@ -73,3 +73,18 @@ async def test_http_requires_token(ctx):
 def test_http_refuses_without_token(ctx):
     with pytest.raises(SystemExit):
         http_app(ctx)
+
+
+async def test_max_items_schema_bounded(ctx):
+    async with Client(build_server(ctx)) as c:
+        tools = (await c.list_tools()).tools
+    for t in tools:
+        prop = t.input_schema["properties"].get("max_items")
+        assert prop is not None, t.name
+        assert prop.get("minimum") == 1 and prop.get("maximum") == 100, t.name
+
+
+async def test_trending_has_region(ctx):
+    async with Client(build_server(ctx)) as c:
+        tools = {t.name: t for t in (await c.list_tools()).tools}
+    assert "region" in tools["trending"].input_schema["properties"]

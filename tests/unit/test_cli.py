@@ -50,3 +50,20 @@ def test_http_library_logs_quiet():
     logging.getLogger("httpx").setLevel(logging.INFO)
     cli.quiet_libraries()
     assert logging.getLogger("httpx").level == logging.WARNING
+
+
+def test_cli_trending_region_and_sources_lists_all(capsys, monkeypatch, tmp_path):
+    from demandscout import cli, tools
+
+    seen = {}
+
+    async def fake_trending(ctx, sources, topic, window, max_items, region=None):
+        seen["region"] = region
+        return tools.RunResult()
+
+    monkeypatch.setattr(tools, "trending", fake_trending)
+    monkeypatch.setenv("DEMANDSCOUT_CACHE_DIR", str(tmp_path))
+    assert cli.main(["trending", "--region", "gb"]) == 0
+    assert seen["region"] == "gb"
+    args = cli._parser().parse_args(["sources"])
+    assert args.max_items == tools.MAX_ITEMS

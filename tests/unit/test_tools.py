@@ -159,3 +159,61 @@ async def test_pain_points_non_latin_topic_not_empty(ctx, monkeypatch):
     monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Rec])
     await tools.pain_points(ctx, "记账应用")
     assert seen and all("记账应用" in t for t in seen)
+
+
+@pytest.mark.parametrize("asked, got", [(-3, 1), (0, 1), (2, 2)])
+async def test_max_items_bounded_low(ctx, asked, got):
+    r = await tools.search(ctx, "habit tracker", sources=["fakeforum"], max_items=asked)
+    assert len(r.items) == got
+
+
+def test_max_items_bounded_high():
+    assert tools.bound(10_000) == tools.MAX_ITEMS == 100
+    assert tools.bound(-1) == 1
+
+
+async def test_find_users_clips_combined_query(ctx, monkeypatch):
+    seen = []
+
+    class Rec(FakeForum):
+        name = "rec"
+
+        async def communities(self, idea, limit):
+            seen.append(idea)
+            return []
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Rec])
+    await tools.find_users(ctx, "tip pool calculator " * 15, audience="restaurant staff " * 20)
+    assert seen and all(len(q) <= tools.TEXT_MAX for q in seen)
+
+
+async def test_named_source_without_capability_is_noted(ctx, monkeypatch):
+    from demandscout.models import Capability
+
+    class OnlyTrend(FakeForum):
+        name = "onlytrend"
+        capabilities = frozenset({Capability.TRENDING})
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [OnlyTrend, FakeForum])
+    r = await tools.search(ctx, "habit tracker", sources=["onlytrend", "fakeforum"])
+    assert any("onlytrend" in n and "search" in n for n in r.notes)
+
+
+async def test_trending_region(ctx, monkeypatch):
+    seen = []
+
+    class Rec(FakeForum):
+        name = "rec"
+
+        async def trending(self, topic, window, limit):
+            seen.append(self.settings.region)
+            return []
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Rec])
+    await tools.trending(ctx, sources=["rec"], region="GB")
+    assert seen == ["gb"]
+
+
+async def test_sources_status_max_items(ctx):
+    r = await tools.sources_status(ctx, max_items=1)
+    assert len(r.statuses) == 1

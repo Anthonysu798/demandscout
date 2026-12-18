@@ -11,10 +11,13 @@ from collections.abc import Sequence
 from .http import Blocked, RateLimited
 from .models import Capability, Item, RunResult, SourceStatus, Window
 from .pain import classify, queries_for
-from .registry import Context, NeedsSetup, Source, all_sources, run
+from .registry import OP_CAPABILITY, Context, NeedsSetup, Source, all_sources, run
 from .relevance import filter_relevant, keywords
 
 TEXT_MAX = 200
+MAX_ITEMS = 100
+OP_VERB = {"trending": "show trending", "search": "search", "pain": "find pain points",
+           "competitors": "list competitors", "communities": "list communities"}
 
 DEFAULT_TRENDING = [
     "hackernews", "github", "producthunt", "huggingface", "devto", "appstore", "mastodon",
@@ -52,6 +55,30 @@ def clean(text: str | None, field: str) -> str:
     return text[:TEXT_MAX]
 
 
+def bound(max_items: int) -> int:
+    """Clamp a requested result count to 1..MAX_ITEMS."""
+    return max(1, min(int(max_items), MAX_ITEMS))
+
+
+def _with_region(ctx: Context, region: str | None) -> Context:
+    if not region or not region.strip():
+        return ctx
+    return dataclasses.replace(
+        ctx, settings=dataclasses.replace(ctx.settings, region=region.strip().lower()[:2])
+    )
+
+
+def _unsupported(srcs: Sequence[Source], names: Sequence[str] | None, op: str) -> list[str]:
+    """A note for sources the caller named that can't do this operation."""
+    if not names:
+        return []
+    cap = OP_CAPABILITY[op]
+    missing = [s.name for s in srcs if cap not in s.capabilities]
+    if not missing:
+        return []
+    return [f"{', '.join(missing)} can't {OP_VERB[op]}; the sources tool lists what each does."]
+
+
 def _select(ctx: Context, names: Sequence[str] | None, default: Sequence[str] | None = None
             ) -> tuple[list[Source], list[str]]:
     wanted = list(names or default or [])
@@ -62,6 +89,12 @@ def _select(ctx: Context, names: Sequence[str] | None, default: Sequence[str] | 
         if unknown:
             notes.append(f"Unknown source(s): {', '.join(unknown)}. Use the sources tool to list them.")
     return srcs, notes
+
+
+def _with_audience(idea: str, audience: str | None) -> str:
+    if not audience or not audience.strip():
+        return idea
+    return clean(f"{idea} {clean(audience, 'audience')}", "idea")
 
 
 def _per_source(max_items: int, srcs: Sequence[Source]) -> int:
@@ -96,8 +129,12 @@ def merge(results: Sequence[RunResult]) -> RunResult:
 
 
 async def trending(ctx: Context, sources: Sequence[str] | None = None, topic: str | None = None,
-                   window: Window = "week", max_items: int = 20) -> RunResult:
+                   window: Window = "week", max_items: int = 20, region: str | None = None
+                   ) -> RunResult:
+    max_items = bound(max_items)
+    ctx = _with_region(ctx, region)
     srcs, notes = _select(ctx, sources, None if sources else DEFAULT_TRENDING)
+    notes += _unsupported(srcs, sources, "trending")
     topic = clean(topic, "topic") if topic and topic.strip() else None
     r = await run(ctx, srcs, "trending", limit=_per_source(max_items, srcs), topic=topic,
                   window=window)
@@ -106,8 +143,10 @@ async def trending(ctx: Context, sources: Sequence[str] | None = None, topic: st
 
 async def search(ctx: Context, query: str, sources: Sequence[str] | None = None,
                  max_items: int = 20) -> RunResult:
+    max_items = bound(max_items)
     query = clean(query, "query")
     srcs, notes = _select(ctx, sources)
+    notes += _unsupported(srcs, sources, "search")
     r = await run(ctx, srcs, "search", limit=_per_source(max_items, srcs), query=query)
     items = _unique(filter_relevant(r.items, query))
     return r.model_copy(update={"items": items[:max_items], "notes": notes})
@@ -115,8 +154,10 @@ async def search(ctx: Context, query: str, sources: Sequence[str] | None = None,
 
 async def pain_points(ctx: Context, topic: str, sources: Sequence[str] | None = None,
                       max_items: int = 30) -> RunResult:
+    max_items = bound(max_items)
     topic = clean(topic, "topic")
     srcs, notes = _select(ctx, sources)
+    notes += _unsupported(srcs, sources, "pain")
     limit = _per_source(max_items, srcs)
     # Phrase searches need a short topic: long ideas match nothing on most forums.
     short = " ".join(keywords(topic, 3)) or topic
@@ -137,6 +178,7 @@ async def pain_points(ctx: Context, topic: str, sources: Sequence[str] | None = 
 
 
 async def competitors(ctx: Context, idea: str, max_items: int = 20) -> RunResult:
+    max_items = bound(max_items)
     idea = clean(idea, "idea")
     srcs, notes = _select(ctx, None)
     r = await run(ctx, srcs, "competitors", limit=_per_source(max_items, srcs), idea=idea)
@@ -167,12 +209,10 @@ async def _complaints(ctx: Context, comps: list[Item], limit: int) -> list[Item]
 
 async def validate_idea(ctx: Context, idea: str, audience: str | None = None,
                         region: str | None = None, max_items: int = 15) -> RunResult:
+    max_items = bound(max_items)
     idea = clean(idea, "idea")
-    if region and region.strip():
-        ctx = dataclasses.replace(
-            ctx, settings=dataclasses.replace(ctx.settings, region=region.strip().lower()[:2])
-        )
-    query = f"{idea} {clean(audience, 'audience')}" if audience and audience.strip() else idea
+    ctx = _with_region(ctx, region)
+    query = _with_audience(idea, audience)
     demand, pains, comps, launches = await asyncio.gather(
         search(ctx, query, max_items=max_items),
         pain_points(ctx, query, max_items=max_items),
@@ -203,8 +243,9 @@ async def validate_idea(ctx: Context, idea: str, audience: str | None = None,
 
 async def find_users(ctx: Context, idea: str, audience: str | None = None,
                      max_items: int = 20) -> RunResult:
+    max_items = bound(max_items)
     idea = clean(idea, "idea")
-    query = f"{idea} {clean(audience, 'audience')}" if audience and audience.strip() else idea
+    query = _with_audience(idea, audience)
     srcs, _ = _select(ctx, None)
     comms, talk = await asyncio.gather(
         run(ctx, srcs, "communities", limit=_per_source(max_items, srcs), idea=query),
@@ -251,7 +292,8 @@ def _describe(src: Source) -> str:
     return f"{src.title} — {caps} — via {src.via}"
 
 
-async def sources_status(ctx: Context, check: bool = False) -> RunResult:
+async def sources_status(ctx: Context, check: bool = False, max_items: int = MAX_ITEMS
+                         ) -> RunResult:
     srcs = all_sources(ctx)
     configured = [s for s in srcs if s.configured()]
     checked: dict[str, SourceStatus] = {}
@@ -277,4 +319,4 @@ async def sources_status(ctx: Context, check: bool = False) -> RunResult:
     ]
     if not check:
         notes.append("Call with check=true to test every source live.")
-    return RunResult(statuses=statuses, notes=notes)
+    return RunResult(statuses=statuses[:bound(max_items)], notes=notes)

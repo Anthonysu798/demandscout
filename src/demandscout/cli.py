@@ -39,6 +39,7 @@ def _parser() -> argparse.ArgumentParser:
     t.add_argument("--topic")
     t.add_argument("--window", choices=["day", "week", "month"], default="week")
     t.add_argument("--sources")
+    t.add_argument("--region", help="two-letter country code for app stores")
     tool("search", "query", "search every source").add_argument("--sources")
     tool("pain-points", "topic", "unmet needs about a topic").add_argument("--sources")
     v = tool("validate", "idea", "evidence pack for an idea")
@@ -46,7 +47,9 @@ def _parser() -> argparse.ArgumentParser:
     v.add_argument("--region")
     tool("competitors", "idea", "who already does this")
     tool("find-users", "idea", "where the first users are").add_argument("--audience")
-    tool("sources", None, "list sources and what they need").add_argument("--check", action="store_true")
+    src = tool("sources", None, "list sources and what they need")
+    src.add_argument("--check", action="store_true")
+    src.set_defaults(max_items=tools.MAX_ITEMS)
     d = sub.add_parser("doctor", help="test every source live; exit 1 if any errors")
     d.add_argument("--json", action="store_true")
     return p
@@ -62,7 +65,8 @@ async def _run(args: argparse.Namespace) -> tuple[str, int]:
         n = getattr(args, "max_items", 20)
         match args.cmd:
             case "trending":
-                r = await tools.trending(ctx, _split(args.sources), args.topic, args.window, n)
+                r = await tools.trending(ctx, _split(args.sources), args.topic, args.window, n,
+                                        args.region)
             case "search":
                 r = await tools.search(ctx, args.query, _split(args.sources), n)
             case "pain-points":
@@ -74,7 +78,7 @@ async def _run(args: argparse.Namespace) -> tuple[str, int]:
             case "find-users":
                 r = await tools.find_users(ctx, args.idea, args.audience, n)
             case "sources":
-                r = await tools.sources_status(ctx, args.check)
+                r = await tools.sources_status(ctx, args.check, n)
             case "doctor":
                 r = await tools.sources_status(ctx, check=True)
                 code = 1 if any(s.status == "error" for s in r.statuses) else 0
