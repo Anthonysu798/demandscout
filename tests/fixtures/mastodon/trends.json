@@ -1,0 +1,62 @@
+[
+ {
+  "id": "117805359856306112",
+  "created_at": "2026-12-18T04:12:16.491Z",
+  "spoiler_text": "",
+  "language": "en",
+  "uri": "https://mastodon.social/users/donni/statuses/117805359856306112",
+  "url": "https://mastodon.social/@donni/117805359856306112",
+  "replies_count": 3,
+  "reblogs_count": 47,
+  "favourites_count": 57,
+  "content": "<p>All I need is a good night\u2019s sleep and a vastly improved world to live in</p>",
+  "account": {
+   "id": "425618",
+   "username": "donni",
+   "acct": "donni",
+   "display_name": "donni saphire",
+   "url": "https://mastodon.social/@donni"
+  },
+  "tags": []
+ },
+ {
+  "id": "117805003785082973",
+  "created_at": "2026-12-18T02:41:43.266Z",
+  "spoiler_text": "",
+  "language": "en",
+  "uri": "https://mastodon.social/users/nixCraft/statuses/117805003785082973",
+  "url": "https://mastodon.social/@nixCraft/117805003785082973",
+  "replies_count": 10,
+  "reblogs_count": 97,
+  "favourites_count": 62,
+  "content": "<p>1Password got compromised through an employee doing a fake interview <a href=\"https://news.thesurface.ai/1password-fake-interview/\" target=\"_blank\" rel=\"nofollow noopener\" translate=\"no\"><span class=\"invisible\">https://</span><span class=\"ellipsis\">news.thesurface.ai/1password-f</span><span class=\"invisible\">ake-interview/</span></a> </p><p>You can\u2019t make this up \ud83e\udd23 a fake recruiter&#39;s coding challenge, run on a developer&#39;s personal computer, became within five days a stolen GitHub token, attacker code in production and customer account records downloaded.</p>",
+  "account": {
+   "id": "38659",
+   "username": "nixCraft",
+   "acct": "nixCraft",
+   "display_name": "nixCraft \ud83d\udc27",
+   "url": "https://mastodon.social/@nixCraft"
+  },
+  "tags": []
+ },
+ {
+  "id": "117804838933647369",
+  "created_at": "2026-12-18T01:59:47.829Z",
+  "spoiler_text": "",
+  "language": "en",
+  "uri": "https://mastodon.social/users/glyph/statuses/117804838933647369",
+  "url": "https://mastodon.social/@glyph/117804838933647369",
+  "replies_count": 4,
+  "reblogs_count": 53,
+  "favourites_count": 71,
+  "content": "<p>I think I just realized why this last month in particular has made me feel so much *more* miserable than the rest of the year of AI crap.</p><p>It\u2019s really the intensifying cycle that lead me to write <a href=\"https://blog.glyph.im/2026/10/programming-isnt-special.html\" target=\"_blank\" rel=\"nofollow noopener\" translate=\"no\"><span class=\"invisible\">https://</span><span class=\"ellipsis\">blog.glyph.im/2026/10/programm</span><span class=\"invisible\">ing-isnt-special.html</span></a> finally coming to a head: the public has uncritically accepted that AI is \u201cgood for programming\u201d, while simultaneously denouncing it for every other creative endeavor, and not enough programmers are disagreeing, and this makes me feel like my life\u2019s project is a failure \ud83e\uddf5</p>",
+  "account": {
+   "id": "23457",
+   "username": "glyph",
+   "acct": "glyph",
+   "display_name": "Glyph",
+   "url": "https://mastodon.social/@glyph"
+  },
+  "tags": []
+ }
+]

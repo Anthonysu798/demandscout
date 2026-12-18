@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xml:lang="en-US" xmlns="http://www.w3.org/2005/Atom">
+  <id>tag:www.producthunt.com,2005:/feed?category=ai</id>
+  <link rel="alternate" type="text/html" href="https://www.producthunt.com"/>
+  <link rel="self" type="application/atom+xml" href="https://www.producthunt.com/feed?category=ai"/>
+  <title>Product Hunt — The best new products, every day</title>
+  <updated>2026-12-17T00:01:00-08:00</updated>
+  <entry>
+    <id>tag:www.producthunt.com,2005:Post/1354525</id>
+    <published>2026-12-10T09:02:46-08:00</published>
+    <updated>2026-12-17T21:01:32-08:00</updated>
+    <link rel="alternate" type="text/html" href="https://www.producthunt.com/products/perfai-security-for-vibe-coded-apps"/>
+    <title>Free AI pentest for Replit, Claude Code</title>
+    <content type="html">          &lt;p&gt;
+            1-Prompt Security + Fixes for Replit (and other vibe tools)
+          &lt;/p&gt;
+          &lt;p&gt;
+            &lt;a href="https://www.producthunt.com/products/perfai-security-for-vibe-coded-apps?utm_campaign=producthunt-atom-posts-feed&amp;amp;utm_medium=rss-feed&amp;amp;utm_source=producthunt-atom-posts-feed"&gt;Discussion&lt;/a&gt;
+            |
+            &lt;a href="https://www.producthunt.com/r/p/1354525?app_id=339"&gt;Link&lt;/a&gt;
+          &lt;/p&gt;
+</content>
+    <author>
+      <name>Rohan Chaubey</name>
+    </author>
+  </entry>
+  <entry>
+    <id>tag:www.producthunt.com,2005:Post/1365541</id>
+    <published>2026-12-16T07:28:29-08:00</published>
+    <updated>2026-12-17T14:48:47-08:00</updated>
+    <link rel="alternate" type="text/html" href="https://www.producthunt.com/products/zplayer"/>
+    <title>ZPLAYER</title>
+    <content type="html">          &lt;p&gt;
+            Zune HD-inspired Spotify player for Windows, Android and TV
+          &lt;/p&gt;
+          &lt;p&gt;
+            &lt;a href="https://www.producthunt.com/products/zplayer?utm_campaign=producthunt-atom-posts-feed&amp;amp;utm_medium=rss-feed&amp;amp;utm_source=producthunt-atom-posts-feed"&gt;Discussion&lt;/a&gt;
+            |
+            &lt;a href="https://www.producthunt.com/r/p/1365541?app_id=339"&gt;Link&lt;/a&gt;
+          &lt;/p&gt;
+</content>
+    <author>
+      <name>Piyush Dubey</name>
+    </author>
+  </entry>
+  <entry>
+    <id>tag:www.producthunt.com,2005:Post/1365023</id>
+    <published>2026-12-16T02:11:37-08:00</published>
+    <updated>2026-12-17T18:35:34-08:00</updated>
+    <link rel="alternate" type="text/html" href="https://www.producthunt.com/products/asa-calendar"/>
+    <title>Asa: Calendar</title>
+    <content type="html">          &lt;p&gt;
+            A calm calendar for iCloud, Google and Outlook
+          &lt;/p&gt;
+          &lt;p&gt;
+            &lt;a href="https://www.producthunt.com/products/asa-calendar?utm_campaign=producthunt-atom-posts-feed&amp;amp;utm_medium=rss-feed&amp;amp;utm_source=producthunt-atom-posts-feed"&gt;Discussion&lt;/a&gt;
+            |
+            &lt;a href="https://www.producthunt.com/r/p/1365023?app_id=339"&gt;Link&lt;/a&gt;
+          &lt;/p&gt;
+</content>
+    <author>
+      <name>Lorand R. Minyo</name>
+    </author>
+  </entry>
+  <entry>
+    <id>tag:www.producthunt.com,2005:Post/1355196</id>
+    <published>2026-12-10T19:48:42-08:00</published>
+    <updated>2026-12-17T18:44:44-08:00</updated>
+    <link rel="alternate" type="text/html" href="https://www.producthunt.com/products/madiroom-studio"/>
+    <title>Madiroom Studio</title>
+    <content type="html">          &lt;p&gt;
+            AI multitrack MIDI studio for DAWs, Synth V &amp; Suno Cover
+          &lt;/p&gt;
+          &lt;p&gt;
+            &lt;a href="https://www.producthunt.com/products/madiroom-studio?utm_campaign=producthunt-atom-posts-feed&amp;amp;utm_medium=rss-feed&amp;amp;utm_source=producthunt-atom-posts-feed"&gt;Discussion&lt;/a&gt;
+            |
+            &lt;a href="https://www.producthunt.com/r/p/1355196?app_id=339"&gt;Link&lt;/a&gt;
+          &lt;/p&gt;
+</content>
+    <author>
+      <name>SeungHwan Cha</name>
+    </author>
+  </entry>
+  <entry>
+    <id>tag:www.producthunt.com,2005:Post/1366370</id>
+    <published>2026-12-16T17:31:27-08:00</published>
+    <updated>2026-12-17T20:01:37-08:00</updated>
+    <link rel="alternate" type="text/html" href="https://www.producthunt.com/products/metergraph"/>
+    <title>Metergraph Fine Tuned Models</title>
+    <content type="html">          &lt;p&gt;
+            Fine-tune open-weight models on your production traces
+          &lt;/p&gt;
+          &lt;p&gt;
+            &lt;a href="https://www.producthunt.com/products/metergraph?utm_campaign=producthunt-atom-posts-feed&amp;amp;utm_medium=rss-feed&amp;amp;utm_source=producthunt-atom-posts-feed"&gt;Discussion&lt;/a&gt;
+            |
+            &lt;a href="https://www.producthunt.com/r/p/1366370?app_id=339"&gt;Link&lt;/a&gt;
+          &lt;/p&gt;
+</content>
+    <author>
+      <name>Samuel Bretz</name>
+    </author>
+  </entry>
+</feed>

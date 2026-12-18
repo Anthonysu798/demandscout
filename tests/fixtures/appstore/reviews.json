@@ -1,0 +1,259 @@
+{
+ "feed": {
+  "author": {
+   "name": {
+    "label": "iTunes Store"
+   },
+   "uri": {
+    "label": "http://www.apple.com/itunes/"
+   }
+  },
+  "entry": [
+   {
+    "author": {
+     "uri": {
+      "label": "https://itunes.apple.com/us/reviews/id1033106540"
+     },
+     "name": {
+      "label": ".catherin."
+     },
+     "label": ""
+    },
+    "updated": {
+     "label": "2026-12-16T16:06:30-07:00"
+    },
+    "im:rating": {
+     "label": "2"
+    },
+    "im:version": {
+     "label": "459.0.0"
+    },
+    "id": {
+     "label": "14922193152"
+    },
+    "title": {
+     "label": "Bad"
+    },
+    "content": {
+     "label": "Don\u2019t get instagram. they\u2019ve suspended about 4 accounts of mine without a warning when i was posting complete normal content. \ud83e\udee1",
+     "attributes": {
+      "type": "text"
+     }
+    },
+    "link": {
+     "attributes": {
+      "rel": "related",
+      "href": "https://itunes.apple.com/us/review?id=389801252&type=Purple%20Software"
+     }
+    },
+    "im:voteSum": {
+     "label": "0"
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "im:voteCount": {
+     "label": "0"
+    }
+   },
+   {
+    "author": {
+     "uri": {
+      "label": "https://itunes.apple.com/us/reviews/id1912988092"
+     },
+     "name": {
+      "label": "&;&,$;&&;"
+     },
+     "label": ""
+    },
+    "updated": {
+     "label": "2026-12-16T15:56:25-07:00"
+    },
+    "im:rating": {
+     "label": "1"
+    },
+    "im:version": {
+     "label": "459.0.0"
+    },
+    "id": {
+     "label": "14922165247"
+    },
+    "title": {
+     "label": "Suspension"
+    },
+    "content": {
+     "label": "Bye this dumb app suspended me for no damn reason acting like it was all brand new don\u2019t even",
+     "attributes": {
+      "type": "text"
+     }
+    },
+    "link": {
+     "attributes": {
+      "rel": "related",
+      "href": "https://itunes.apple.com/us/review?id=389801252&type=Purple%20Software"
+     }
+    },
+    "im:voteSum": {
+     "label": "0"
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "im:voteCount": {
+     "label": "0"
+    }
+   },
+   {
+    "author": {
+     "uri": {
+      "label": "https://itunes.apple.com/us/reviews/id312519929"
+     },
+     "name": {
+      "label": "Jackson jacson"
+     },
+     "label": ""
+    },
+    "updated": {
+     "label": "2026-12-16T15:46:09-07:00"
+    },
+    "im:rating": {
+     "label": "1"
+    },
+    "im:version": {
+     "label": "459.0.0"
+    },
+    "id": {
+     "label": "14922138801"
+    },
+    "title": {
+     "label": "Suspended for no reason"
+    },
+    "content": {
+     "label": "This app is like a total trash they suspended you from no reason they ban people over the age of 13 and still proceed to do it It ai ai ruin the world",
+     "attributes": {
+      "type": "text"
+     }
+    },
+    "link": {
+     "attributes": {
+      "rel": "related",
+      "href": "https://itunes.apple.com/us/review?id=389801252&type=Purple%20Software"
+     }
+    },
+    "im:voteSum": {
+     "label": "0"
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "im:voteCount": {
+     "label": "0"
+    }
+   },
+   {
+    "author": {
+     "uri": {
+      "label": "https://itunes.apple.com/us/reviews/id2003198224"
+     },
+     "name": {
+      "label": "Justice for Skylar"
+     },
+     "label": ""
+    },
+    "updated": {
+     "label": "2026-12-16T15:33:55-07:00"
+    },
+    "im:rating": {
+     "label": "1"
+    },
+    "im:version": {
+     "label": "459.0.0"
+    },
+    "id": {
+     "label": "14922107076"
+    },
+    "title": {
+     "label": "Justice for Skylar"
+    },
+    "content": {
+     "label": "My friends account was hacked and instagram did nothing about it. I am very disappointed in this app. My friends spam account was locked and instagram will only talk to her through meta AI so she can\u2019t get access to her account. This review will be changed to 5 stars if she gets access to it.",
+     "attributes": {
+      "type": "text"
+     }
+    },
+    "link": {
+     "attributes": {
+      "rel": "related",
+      "href": "https://itunes.apple.com/us/review?id=389801252&type=Purple%20Software"
+     }
+    },
+    "im:voteSum": {
+     "label": "0"
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "im:voteCount": {
+     "label": "0"
+    }
+   }
+  ],
+  "title": {
+   "label": "iTunes Store: Customer Reviews"
+  },
+  "link": [
+   {
+    "attributes": {
+     "rel": "alternate",
+     "type": "text/html",
+     "href": "https://music.apple.com/WebObjects/MZStore.woa/wa/viewGrouping?cc=us&id=1"
+    }
+   },
+   {
+    "attributes": {
+     "rel": "self",
+     "href": "https://itunes.apple.com/us/rss/customerreviews/id=389801252/sortby=mostrecent/json"
+    }
+   },
+   {
+    "attributes": {
+     "rel": "first",
+     "href": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=389801252/sortby=mostrecent/xml?urlDesc=/customerreviews/id=389801252/sortby=mostrecent/json"
+    }
+   },
+   {
+    "attributes": {
+     "rel": "last",
+     "href": "https://itunes.apple.com/us/rss/customerreviews/page=10/id=389801252/sortby=mostrecent/xml?urlDesc=/customerreviews/id=389801252/sortby=mostrecent/json"
+    }
+   },
+   {
+    "attributes": {
+     "rel": "previous",
+     "href": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=389801252/sortby=mostrecent/xml?urlDesc=/customerreviews/id=389801252/sortby=mostrecent/json"
+    }
+   },
+   {
+    "attributes": {
+     "rel": "next",
+     "href": "https://itunes.apple.com/us/rss/customerreviews/page=2/id=389801252/sortby=mostrecent/xml?urlDesc=/customerreviews/id=389801252/sortby=mostrecent/json"
+    }
+   }
+  ],
+  "id": {
+   "label": "https://itunes.apple.com/us/rss/customerreviews/id=389801252/sortby=mostrecent/json"
+  }
+ }
+}
