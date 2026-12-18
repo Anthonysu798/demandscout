@@ -1,6 +1,30 @@
-# Verification — v0.2.0
+# Verification — v0.2.1
 
-Run on 2026-12-18, macOS, Python 3.12, local SearXNG on `http://localhost:8888`, no API keys.
+Run on 2026-12-18, macOS, Python 3.12, local SearXNG on `http://localhost:8888`, no API keys. The 0.2.1 results are first; the 0.2.0 report follows.
+
+## 0.2.1
+
+| Check | Result |
+|---|---|
+| `uv run pytest` | 290 passed |
+| `uv run ruff check .` | clean |
+| `pytest -m live` | 34 passed, 5 skipped (Bluesky, Reddit API and X API need keys; Stack Exchange's keyless quota was used up by testing; Semantic Scholar rate-limits keyless clients) |
+| `demandscout doctor` | exit 0 |
+| Claude Code (`claude mcp get demandscout`) | Connected |
+| Claude Code session calling `validate_idea` | worked (v0.2.0 server, before these fixes) |
+| MCP client on the registered command, every tool | all answered; `max_items: 0` rejected with a validation error; a Chinese query returned Chinese apps; naming a source that can't search returned a note |
+
+Live `validate_idea` runs, each about 5 s:
+
+| Idea | Pain points found |
+|---|---|
+| tip pool calculator for restaurant staff | "Tip pool calculator its killing my brain" (r/sheets), "Employee Tip Pool Calculator" (r/excel), "How do I create a tip pooling spreadsheet?" (r/excel), "[REQUEST] Need help making tip pool calculation more fair!" |
+| habit tracker for people with ADHD | "What is the best app for habit tracking/task managing?" (r/ADHD), "Habit Trackers/helpful apps for AuDHD" |
+| rent receipts and a rent ledger for small Ontario landlords | "Landlord Not Providing Tenants Receipts and Ledgers", "My landlord doesn't give me rent receipts" (r/Brooklyn) |
+
+Competitors were on topic for all three ideas, for example Habjour, EasyDo and Ember for ADHD, and Rent Ledger, Stessa and RentRedi for landlords. See [CHANGELOG.md](../CHANGELOG.md) for what changed.
+
+## 0.2.0
 
 ## Automated tests
 
@@ -47,7 +71,7 @@ Each fix has a test that failed first.
 
 ## Not verified yet
 
-- **A full chat with Claude using the tools.** The account's weekly usage limit was reached during this session (it resets Dec 20, 3 am Toronto time). Headless `claude -p` runs on every model returned that limit. After it resets, run:
+- **A full headless chat (`claude -p`).** New sessions hit the account's weekly usage limit (it resets Dec 20, 3 am Toronto time). The tools were called from an open Claude Code session instead. After the reset, run:
 
   ```bash
   claude -p "Use demandscout to validate 'rent receipts for small Ontario landlords' and score it with the validate-idea rubric, citing links" --allowedTools "mcp__demandscout__*"
