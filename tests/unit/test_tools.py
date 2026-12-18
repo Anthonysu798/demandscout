@@ -241,3 +241,19 @@ async def test_validate_idea_stays_near_budget(ctx, monkeypatch):
     r = await tools.validate_idea(c, "rent receipts")
     assert time.monotonic() - t < 2.5
     assert r.sections["Competitors"]
+
+
+async def test_pain_points_search_route_called_once(ctx, monkeypatch):
+    calls = []
+
+    class Routed(FakeForum):
+        name = "routed"
+        via = "search"
+
+        async def pain(self, topic, limit):
+            calls.append(topic)
+            return []
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Routed, FakeForum])
+    await tools.pain_points(ctx, "rent ledger")
+    assert calls == ["rent ledger"]

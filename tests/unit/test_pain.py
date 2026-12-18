@@ -1,6 +1,6 @@
 import pytest
 
-from demandscout.pain import classify, queries_for
+from demandscout.pain import classify, or_query, queries_for
 
 POSITIVE = [
     ("I wish there was an app that tracked my tips", "wish"),
@@ -64,3 +64,29 @@ def test_queries_for_clips_topic():
 ])
 def test_classify_asking_for_tools(text):
     assert classify(text) == "looking_for"
+
+
+@pytest.mark.parametrize("text", [
+    "Landlords, what mobile apps are you using to collect rent",
+    "What is everyone using to collect rent? Looking for online",
+    "Looking for suggestions on an app to use for tracking",
+    "[Landlord] How do you keep track of expenses/income? US-WI",
+    "I'm hoping someone can point me in the direction of a good spreadsheet option",
+    "What software do you use to manage your rentals?",
+    "What are some must use apps/programs for a landlord?",
+])
+def test_classify_more_tool_requests(text):
+    assert classify(text) == "looking_for"
+
+
+@pytest.mark.parametrize("text", [
+    "Rental property income and expense tracking software",
+    "Just launched PropertyLedger. Rental property accounting for small landlords",
+])
+def test_classify_statements_stay_untagged(text):
+    assert classify(text) is None
+
+
+def test_or_query():
+    q = or_query("rent ledger")
+    assert q.startswith("rent ledger (") and '"is there an app" OR' in q and q.endswith(")")
