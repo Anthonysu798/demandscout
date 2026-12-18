@@ -15,7 +15,7 @@ from .registry import Context, NeedsSetup, Source, all_sources, run
 TEXT_MAX = 200
 
 DEFAULT_TRENDING = [
-    "hackernews", "github", "producthunt", "huggingface", "devto", "appstore", "lobsters",
+    "hackernews", "github", "producthunt", "huggingface", "devto", "appstore", "mastodon",
 ]
 DISCUSSION_SOURCES = [
     "hackernews", "reddit", "reddit_web", "bluesky", "mastodon", "indiehackers", "x", "x_web",

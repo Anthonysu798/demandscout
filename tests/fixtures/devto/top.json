@@ -1,0 +1,113 @@
+[
+ {
+  "type_of": "article",
+  "id": 5234801,
+  "title": "TypeScript Is Not Your Friend: The Illusion of Safety",
+  "description": "Is TypeScript really a reliable tool that will protect us from all the evil in the universe? Let's...",
+  "readable_publish_date": "Dec 11",
+  "slug": "typescript-is-not-your-friend-the-illusion-of-safety-5d58",
+  "path": "/sylwia-lask/typescript-is-not-your-friend-the-illusion-of-safety-5d58",
+  "url": "https://dev.to/sylwia-lask/typescript-is-not-your-friend-the-illusion-of-safety-5d58",
+  "comments_count": 121,
+  "public_reactions_count": 210,
+  "collection_id": null,
+  "published_timestamp": "2026-12-11T07:08:23Z",
+  "language": "en",
+  "subforem_id": 1,
+  "ai_disclosure_level": "not_disclosed",
+  "ai_disclosure_label": "Not Disclosed",
+  "positive_reactions_count": 210,
+  "canonical_url": "https://dev.to/sylwia-lask/typescript-is-not-your-friend-the-illusion-of-safety-5d58",
+  "created_at": "2026-12-10T23:28:58Z",
+  "edited_at": null,
+  "crossposted_at": null,
+  "published_at": "2026-12-11T07:08:23Z",
+  "last_comment_at": "2026-12-17T14:41:42Z",
+  "reading_time_minutes": 7,
+  "tag_list": [
+   "typescript",
+   "javascript",
+   "webdev",
+   "beginners"
+  ],
+  "tags": "typescript, javascript, webdev, beginners",
+  "user": {
+   "name": "Sylwia Laskowska",
+   "username": "sylwia-lask"
+  }
+ },
+ {
+  "type_of": "article",
+  "id": 5273962,
+  "title": "📚 Year-End Book Exchange: Share the Books You Love!",
+  "description": "TL;DR  With the year coming to an end, let's exchange some book recommendations ❤️  What's ONE book...",
+  "readable_publish_date": "Dec 15",
+  "slug": "year-end-book-exchange-share-the-books-you-love-c4d",
+  "path": "/hemapriya_kanagala/year-end-book-exchange-share-the-books-you-love-c4d",
+  "url": "https://dev.to/hemapriya_kanagala/year-end-book-exchange-share-the-books-you-love-c4d",
+  "comments_count": 81,
+  "public_reactions_count": 132,
+  "collection_id": null,
+  "published_timestamp": "2026-12-15T15:40:19Z",
+  "language": "en",
+  "subforem_id": 1,
+  "ai_disclosure_level": "not_disclosed",
+  "ai_disclosure_label": "Not Disclosed",
+  "positive_reactions_count": 132,
+  "canonical_url": "https://dev.to/hemapriya_kanagala/year-end-book-exchange-share-the-books-you-love-c4d",
+  "created_at": "2026-12-15T15:40:19Z",
+  "edited_at": null,
+  "crossposted_at": null,
+  "published_at": "2026-12-15T15:40:19Z",
+  "last_comment_at": "2026-12-17T08:25:48Z",
+  "reading_time_minutes": 3,
+  "tag_list": [
+   "discuss",
+   "community",
+   "watercooler",
+   "books"
+  ],
+  "tags": "discuss, community, watercooler, books",
+  "user": {
+   "name": "Hemapriya Kanagala",
+   "username": "hemapriya_kanagala"
+  }
+ },
+ {
+  "type_of": "article",
+  "id": 5269716,
+  "title": "The Third Cup Has a New Door: Now on GitHub ☕",
+  "description": "Some cafés have only one door.  You walk in, order a coffee, find a seat, listen to someone else's...",
+  "readable_publish_date": "Dec 16",
+  "slug": "the-third-cup-has-a-new-door-now-on-github-30he",
+  "path": "/thethirdcup/the-third-cup-has-a-new-door-now-on-github-30he",
+  "url": "https://dev.to/thethirdcup/the-third-cup-has-a-new-door-now-on-github-30he",
+  "comments_count": 41,
+  "public_reactions_count": 123,
+  "collection_id": null,
+  "published_timestamp": "2026-12-16T05:53:03Z",
+  "language": "en",
+  "subforem_id": 1,
+  "ai_disclosure_level": "not_disclosed",
+  "ai_disclosure_label": "Not Disclosed",
+  "positive_reactions_count": 123,
+  "canonical_url": "https://dev.to/thethirdcup/the-third-cup-has-a-new-door-now-on-github-30he",
+  "created_at": "2026-12-15T07:28:46Z",
+  "edited_at": null,
+  "crossposted_at": null,
+  "published_at": "2026-12-16T05:53:03Z",
+  "last_comment_at": "2026-12-17T10:09:51Z",
+  "reading_time_minutes": 4,
+  "tag_list": [
+   "discuss",
+   "programming",
+   "community",
+   "opensource"
+  ],
+  "tags": "discuss, programming, community, opensource",
+  "user": {
+   "name": "xulingfeng",
+   "username": "xulingfeng"
+  }
+ }
+]

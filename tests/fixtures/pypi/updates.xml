@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>PyPI recent updates</title>
+    <link>https://pypi.org/</link>
+    <description>Recent updates to the Python Package Index</description>
+    <language>en</language>    <item>
+      <title>urban-sequence 2.2.1</title>
+      <link>https://pypi.org/project/urban-sequence/2.2.1/</link>
+      <description>Sequence diagram editor web component (&lt;urban-sequence&gt;), served from FastAPI / Starlette</description>
+      <pubDate>Fri, 18 Dec 2026 05:04:18 GMT</pubDate>
+    </item>    <item>
+      <title>chaosllm 0.3.0</title>
+      <link>https://pypi.org/project/chaosllm/0.3.0/</link>
+      <description>Chaos testing for LLM apps and AI agents: inject rate limits, outages, hangs and broken tool calls, then get a resilience score.</description>
+      <pubDate>Fri, 18 Dec 2026 05:04:14 GMT</pubDate>
+    </item>    <item>
+      <title>vibedata-domain-hooks 1.5.0rc6</title>
+      <link>https://pypi.org/project/vibedata-domain-hooks/1.5.0rc6/</link>
+      <description>Domain repo git hooks (vibedata-pre-commit, vibedata-pre-push), run through pre-commit</description>
+      <pubDate>Fri, 18 Dec 2026 05:04:07 GMT</pubDate>
+    </item>    <item>
+      <title>vibedata-domain-ci 1.5.0rc6</title>
+      <link>https://pypi.org/project/vibedata-domain-ci/1.5.0rc6/</link>
+      <description>Domain CI engine: check catalog, test map, CI plan and check result contracts</description>
+      <pubDate>Fri, 18 Dec 2026 05:04:06 GMT</pubDate>
+    </item>    <item>
+      <title>bppicker 0.3.2</title>
+      <link>https://pypi.org/project/bppicker/0.3.2/</link>
+      <description>Local-first photo curation tool — score, deduplicate, and select the best photos from large collections</description>
+      <pubDate>Fri, 18 Dec 2026 05:03:38 GMT</pubDate>
+    </item>      </channel>
+</rss>

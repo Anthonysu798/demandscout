@@ -1,0 +1,128 @@
+{
+ "objects": [
+  {
+   "downloads": {
+    "monthly": 49472148,
+    "weekly": 13432191
+   },
+   "dependents": "198",
+   "updated": "2026-12-17T23:33:07.271Z",
+   "searchScore": 292.99408,
+   "package": {
+    "name": "@playwright/mcp",
+    "keywords": [],
+    "version": "0.0.88",
+    "description": "Playwright Tools for MCP",
+    "sanitized_name": "@playwright/mcp",
+    "publisher": {
+     "username": "GitHub Actions"
+    },
+    "license": "Apache-2.0",
+    "date": "2026-12-17T23:32:35.159Z",
+    "links": {
+     "homepage": "https://playwright.dev",
+     "repository": "git+https://github.com/microsoft/playwright-mcp.git",
+     "bugs": "https://github.com/microsoft/playwright-mcp/issues",
+     "npm": "https://www.npmjs.com/package/@playwright/mcp"
+    }
+   },
+   "score": {
+    "final": 292.99408,
+    "detail": {
+     "popularity": 1,
+     "quality": 1,
+     "maintenance": 1
+    }
+   },
+   "flags": {
+    "insecure": 0
+   }
+  },
+  {
+   "downloads": {
+    "monthly": 5736538,
+    "weekly": 1133897
+   },
+   "dependents": "12",
+   "updated": "2026-12-17T11:47:15.590Z",
+   "searchScore": 261.96838,
+   "package": {
+    "name": "@upstash/context7-mcp",
+    "keywords": [
+     "modelcontextprotocol",
+     "mcp",
+     "context7",
+     "vibe-coding",
+     "developer tools",
+     "documentation",
+     "context"
+    ],
+    "version": "4.9.14",
+    "description": "MCP server for Context7",
+    "sanitized_name": "@upstash/context7-mcp",
+    "publisher": {
+     "username": "fahreddin.ozcan"
+    },
+    "license": "MIT",
+    "date": "2026-12-17T10:30:36.646Z",
+    "links": {
+     "homepage": "https://github.com/upstash/context7#readme",
+     "repository": "git+https://github.com/upstash/context7.git",
+     "bugs": "https://github.com/upstash/context7/issues",
+     "npm": "https://www.npmjs.com/package/@upstash/context7-mcp"
+    }
+   },
+   "score": {
+    "final": 261.96838,
+    "detail": {
+     "popularity": 1,
+     "quality": 1,
+     "maintenance": 1
+    }
+   },
+   "flags": {
+    "insecure": 0
+   }
+  },
+  {
+   "downloads": {
+    "monthly": 13066577,
+    "weekly": 3463730
+   },
+   "dependents": "81",
+   "updated": "2026-12-17T15:59:13.297Z",
+   "searchScore": 255.08888,
+   "package": {
+    "name": "chrome-devtools-mcp",
+    "keywords": [],
+    "version": "1.17.0",
+    "description": "MCP server for Chrome DevTools",
+    "sanitized_name": "chrome-devtools-mcp",
+    "publisher": {
+     "username": "GitHub Actions"
+    },
+    "license": "BSD-3-Clause",
+    "date": "2026-12-17T15:58:41.904Z",
+    "links": {
+     "homepage": "https://github.com/ChromeDevTools/chrome-devtools-mcp#readme",
+     "repository": "git+https://github.com/ChromeDevTools/chrome-devtools-mcp.git",
+     "bugs": "https://issues.chromium.org/issues?q=componentid:2369434",
+     "npm": "https://www.npmjs.com/package/chrome-devtools-mcp"
+    }
+   },
+   "score": {
+    "final": 255.08888,
+    "detail": {
+     "popularity": 1,
+     "quality": 1,
+     "maintenance": 1
+    }
+   },
+   "flags": {
+    "insecure": 0
+   }
+  }
+ ],
+ "total": 162840,
+ "time": "2026-12-18T05:04:30.588Z"
+}

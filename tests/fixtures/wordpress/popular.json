@@ -1,0 +1,108 @@
+{
+ "info": {
+  "page": 1,
+  "pages": 26463,
+  "results": 79389
+ },
+ "plugins": [
+  {
+   "name": "Elementor Agent Ready Website Builder",
+   "slug": "elementor",
+   "version": "4.4.3",
+   "author": "<a href=\"https://profiles.wordpress.org/elemntor/\">Elementor</a>",
+   "requires": "6.8",
+   "tested": "7.2",
+   "requires_php": "7.4",
+   "requires_plugins": [],
+   "rating": 90,
+   "ratings": {
+    "5": 6166,
+    "4": 233,
+    "3": 123,
+    "2": 122,
+    "1": 695
+   },
+   "num_ratings": 7339,
+   "support_threads": 57,
+   "support_threads_resolved": 39,
+   "active_installs": 10000000,
+   "downloaded": 932907807,
+   "last_updated": "2026-12-08 2:29pm GMT",
+   "added": "2016-05-30",
+   "short_description": "The Elementor Website Builder has it all: drag and drop page builder, Atomic Editor, pixel perfect design, global and reusable style systems, mobile r &hellip;",
+   "download_link": "https://downloads.wordpress.org/plugin/elementor.4.4.3.zip",
+   "tags": {
+    "ai": "AI",
+    "drag-and-drop": "drag-and-drop",
+    "editor": "editor",
+    "landing-page": "landing page",
+    "mcp": "mcp"
+   }
+  },
+  {
+   "name": "Yoast SEO &#8211; Advanced SEO with real-time guidance and built-in AI",
+   "slug": "wordpress-seo",
+   "version": "29.1",
+   "author": "<a href=\"https://profiles.wordpress.org/yoast/\">Yoast</a>",
+   "requires": "7.0",
+   "tested": "7.2",
+   "requires_php": "7.4",
+   "requires_plugins": [],
+   "rating": 96,
+   "ratings": {
+    "5": 25998,
+    "4": 642,
+    "3": 202,
+    "2": 139,
+    "1": 848
+   },
+   "num_ratings": 27829,
+   "support_threads": 52,
+   "support_threads_resolved": 47,
+   "active_installs": 10000000,
+   "downloaded": 1035223185,
+   "last_updated": "2026-12-14 8:50am GMT",
+   "added": "2010-10-11",
+   "short_description": "Real-time SEO guidance, schema, and AI built in. Help search engines and AI systems understand your content. All AI tools included, no hidden fees.",
+   "download_link": "https://downloads.wordpress.org/plugin/wordpress-seo.29.1.zip",
+   "tags": {
+    "llms-txt": "llms.txt",
+    "readability": "Readability",
+    "schema": "schema",
+    "seo": "seo",
+    "xml-sitemap": "xml sitemap"
+   }
+  },
+  {
+   "name": "Contact Form 7",
+   "slug": "contact-form-7",
+   "version": "6.2.6",
+   "author": "<a href=\"https://profiles.wordpress.org/rocklobsterinc/\">Rock Lobster Inc.</a>",
+   "requires": "7.1",
+   "tested": "7.2",
+   "requires_php": "8.3",
+   "requires_plugins": [],
+   "rating": 80,
+   "ratings": {
+    "5": 1480,
+    "4": 157,
+    "3": 80,
+    "2": 68,
+    "1": 409
+   },
+   "num_ratings": 2194,
+   "support_threads": 62,
+   "support_threads_resolved": 24,
+   "active_installs": 10000000,
+   "downloaded": 437301389,
+   "last_updated": "2026-11-23 2:28am GMT",
+   "added": "2007-08-02",
+   "short_description": "Just another contact form plugin. Simple but flexible.",
+   "download_link": "https://downloads.wordpress.org/plugin/contact-form-7.6.2.6.zip",
+   "tags": {
+    "contact-form": "contact form",
+    "schema-woven-validation": "schema-woven validation"
+   }
+  }
+ ]
+}
