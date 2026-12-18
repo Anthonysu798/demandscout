@@ -1,0 +1,74 @@
+from datetime import UTC, datetime
+
+from demandscout.format import render
+from demandscout.models import Item, RunResult, SourceStatus
+
+
+def make_item(**kw):
+    base = dict(
+        title="Title",
+        url="https://example.com/a",
+        source="hackernews",
+        via="api",
+        fetched_at=datetime(2026, 12, 17, tzinfo=UTC),
+    )
+    base.update(kw)
+    return Item(**base)
+
+
+def test_render_compact_line():
+    r = RunResult(
+        items=[make_item(engagement={"points": 120, "comments": 30})],
+        statuses=[SourceStatus(source="hackernews", status="ok", count=1)],
+    )
+    out = render(r)
+    assert "**Title**" in out
+    assert "hackernews" in out
+    assert "120 points" in out
+    assert "https://example.com/a" in out
+
+
+def test_render_truncates_unicode():
+    r = RunResult(items=[make_item(snippet="字" * 5000)], statuses=[])
+    out = render(r)
+    line = next(ln for ln in out.splitlines() if "字" in ln)
+    snippet = line.split("字", 1)[0]  # prefix before snippet
+    rendered = line[len(snippet):]
+    rendered = rendered[: rendered.index("…") + 1]
+    assert len(rendered) <= 201
+    assert rendered.endswith("…")
+
+
+def test_render_json_roundtrip():
+    r = RunResult(
+        items=[make_item(published=datetime(2026, 1, 1, tzinfo=UTC))],
+        statuses=[SourceStatus(source="hackernews", status="ok", count=1, ms=12)],
+        notes=["n"],
+    )
+    assert RunResult.model_validate_json(render(r, "json")) == r
+
+
+def test_render_lists_statuses():
+    r = RunResult(
+        items=[],
+        statuses=[
+            SourceStatus(source="hackernews", status="ok", count=3),
+            SourceStatus(source="x", status="needs_setup", message="Set X_BEARER_TOKEN"),
+        ],
+    )
+    out = render(r)
+    assert "Sources:" in out
+    assert "hackernews: ok (3)" in out
+    assert "x: needs_setup" in out
+    assert "Set X_BEARER_TOKEN" in out
+
+
+def test_render_sections():
+    r = RunResult(
+        items=[],
+        statuses=[],
+        sections={"Demand": [make_item(title="A")], "Competitors": [make_item(title="B")]},
+    )
+    out = render(r)
+    assert out.index("## Demand") < out.index("## Competitors")
+    assert out.index("**A**") < out.index("## Competitors") < out.index("**B**")
