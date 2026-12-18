@@ -1,6 +1,6 @@
 import pytest
 
-from demandscout.pain import classify, or_query, queries_for
+from demandscout.pain import classify, excerpt, or_query, queries_for
 
 POSITIVE = [
     ("I wish there was an app that tracked my tips", "wish"),
@@ -90,3 +90,14 @@ def test_classify_statements_stay_untagged(text):
 def test_or_query():
     q = or_query("rent ledger")
     assert q.startswith("rent ledger (") and '"is there an app" OR' in q and q.endswith(")")
+
+
+def test_excerpt_centres_on_phrase():
+    text = "Intro words. " * 40 + "Honestly I wish there was a habit tracker that works with ADHD. " + "Tail. " * 40
+    ex = excerpt(text)
+    assert "I wish there was a habit tracker" in ex
+    assert len(ex) <= 200
+
+
+def test_excerpt_without_phrase_is_start():
+    assert excerpt("short text") == "short text"

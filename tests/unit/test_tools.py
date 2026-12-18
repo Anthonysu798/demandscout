@@ -272,3 +272,17 @@ async def test_pain_points_need_two_idea_keywords(ctx, monkeypatch):
     monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Mixed])
     r = await tools.pain_points(ctx, "tip pool calculator for restaurant staff")
     assert [i.url.rsplit("/", 1)[-1] for i in r.items] == ["r"]
+
+
+async def test_pain_points_snippet_shows_the_phrase(ctx, monkeypatch):
+    long = "Unrelated opening. " * 30 + "I wish there was a habit tracker for ADHD brains."
+
+    class Long(FakeForum):
+        name = "long"
+
+        async def pain(self, topic, limit):
+            return [self._it("Ask HN: something else", "l", long)]
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Long])
+    r = await tools.pain_points(ctx, "habit tracker for ADHD")
+    assert "I wish there was" in r.items[0].snippet

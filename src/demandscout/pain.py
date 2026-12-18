@@ -80,3 +80,16 @@ def queries_for(topic: str) -> list[str]:
         f'"alternative to" {topic}',
         f'{topic} "would pay"',
     ]
+
+
+def excerpt(text: str, width: int = 200) -> str:
+    """About `width` characters of `text`, centred on the first pain phrase if there is one."""
+    text = " ".join(text.split())
+    if len(text) <= width:
+        return text
+    starts = [m.start() for pats in _COMPILED.values() for p in pats if (m := p.search(text))]
+    if not starts:
+        return text[: width - 1] + "…"
+    begin = max(0, min(starts) - width // 4)
+    end = begin + width - 2
+    return ("…" if begin else "") + text[begin:end].strip() + ("…" if end < len(text) else "")

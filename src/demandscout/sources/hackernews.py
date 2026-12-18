@@ -43,16 +43,17 @@ class HackerNews(Source):
         return await self._algolia(query, "story", limit)
 
     async def pain(self, topic: str, limit: int) -> list[Item]:
-        return await self._algolia(topic, "comment", limit)
+        # Comments from the last three years: older complaints are often solved by now.
+        return await self._algolia(topic, "comment", limit, since_days=3 * 365)
 
     async def _algolia(
         self, query: str, tags: str, limit: int, window: Window | None = None,
-        min_points: int | None = None,
+        min_points: int | None = None, since_days: int | None = None,
     ) -> list[Item]:
         params: dict = {"query": query, "tags": tags, "hitsPerPage": limit}
         filters = []
-        if window:
-            days = {"day": 1, "week": 7, "month": 30}[window]
+        days = {"day": 1, "week": 7, "month": 30}[window] if window else since_days
+        if days:
             filters.append(f"created_at_i>{int(datetime.now(UTC).timestamp()) - days * 86400}")
         if min_points:
             filters.append(f"points>{min_points}")

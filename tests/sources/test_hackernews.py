@@ -53,3 +53,10 @@ async def test_hackernews_pain_uses_comments(ctx):
 async def test_hackernews_bad_payload(ctx):
     respx.get(ALGOLIA).respond(json={})
     assert await HackerNews(ctx).search("x", 3) == []
+
+
+@respx.mock
+async def test_hackernews_pain_recent_comments_only(ctx):
+    route = respx.get(ALGOLIA).respond(json=load("algolia_comments.json"))
+    await HackerNews(ctx).pain("habit tracker", 5)
+    assert "created_at_i>" in route.calls[0].request.url.params["numericFilters"]

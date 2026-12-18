@@ -10,7 +10,7 @@ from collections.abc import Sequence
 
 from .http import Blocked, RateLimited
 from .models import Capability, Item, RunResult, SourceStatus, Window
-from .pain import classify, queries_for
+from .pain import classify, excerpt, queries_for
 from .registry import OP_CAPABILITY, Context, NeedsSetup, Source, all_sources, run
 from .relevance import filter_relevant, keywords
 
@@ -173,7 +173,8 @@ async def pain_points(ctx: Context, topic: str, sources: Sequence[str] | None = 
     for it in filter_relevant(merged.items, topic):
         kind = classify(f"{it.title} {it.snippet or ''}", it.engagement.get("rating"))
         if kind:
-            tagged.append(it.model_copy(update={"tags": [kind, *it.tags]}))
+            snippet = excerpt(it.snippet) if it.snippet else None
+            tagged.append(it.model_copy(update={"tags": [kind, *it.tags], "snippet": snippet}))
     notes.append(
         f"{len(tagged)} of {len(merged.items)} results matched a pain-point phrase; "
         "each is tagged #wish, #looking_for, #would_pay, #alternative_to, #complaint or #low_review."
