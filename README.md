@@ -112,7 +112,39 @@ demandscout sources --check
 
 Works with **zero keys**. Keys and setup unlock more. Run `demandscout sources` to see what you have.
 
-SOURCE_TABLE_PLACEHOLDER
+| Source | Used for | How it's reached | Needs |
+|---|---|---|---|
+| [Hacker News](https://news.ycombinator.com) | trending, search, pain | official API | nothing |
+| [GitHub](https://github.com) | trending, search, pain, competitors | official API + trending page (robots.txt checked) | optional `GITHUB_TOKEN` (higher limits) |
+| [Product Hunt](https://www.producthunt.com) | trending, search, competitors | RSS/Atom feed | nothing |
+| [Apple App Store](https://apps.apple.com) | trending, search, competitors | official API | nothing |
+| [Hugging Face](https://huggingface.co) | trending, search | official API | nothing |
+| [Stack Overflow](https://stackoverflow.com) | search, pain | official API | nothing |
+| [Mastodon](https://joinmastodon.org) | trending, search, community | official API | nothing |
+| [Bluesky](https://bsky.app) | search, pain, community | official API | `BLUESKY_HANDLE` + `BLUESKY_APP_PASSWORD` (free) |
+| [Reddit (official API)](https://www.reddit.com) | search, pain, community | official API | `REDDIT_CLIENT_ID` + `REDDIT_CLIENT_SECRET` (approved app) |
+| [X (official API)](https://x.com) | search, pain | official API | `X_BEARER_TOKEN` (pay-per-use; capped by `X_DAILY_BUDGET_USD`) |
+| [Indie Hackers (via web search)](https://www.indiehackers.com) | search, pain | search route | a search provider (SearXNG, Brave, Tavily or Exa) |
+| [X / Twitter (via web search)](https://x.com) | search, pain | search route | a search provider (SearXNG, Brave, Tavily or Exa) |
+| [Reddit (via web search)](https://www.reddit.com) | search, pain, community | search route | a search provider (SearXNG, Brave, Tavily or Exa) |
+| [Google Play (via web search)](https://play.google.com/store/apps) | search, competitors | search route | a search provider (SearXNG, Brave, Tavily or Exa) |
+| [Chrome Web Store (via web search)](https://chromewebstore.google.com) | search, competitors | search route | a search provider (SearXNG, Brave, Tavily or Exa) |
+| [DEV Community](https://dev.to) | trending, search | official API | nothing |
+| [Medium](https://medium.com) | trending, search | RSS/Atom feed | nothing |
+| [BetaList](https://betalist.com) | trending, search, competitors | RSS/Atom feed | nothing |
+| [npm](https://www.npmjs.com) | trending, search, competitors | official API | nothing |
+| [PyPI](https://pypi.org) | trending, search | RSS/Atom feed | nothing |
+| [WordPress Plugins](https://wordpress.org/plugins/) | trending, search, competitors | official API | nothing |
+| [Replicate](https://replicate.com/explore) | trending | public page (robots.txt checked) | nothing |
+| [arXiv](https://arxiv.org) | trending, search | official API | nothing |
+| [Semantic Scholar](https://www.semanticscholar.org) | search | official API | optional `SEMANTIC_SCHOLAR_API_KEY` (keyless is heavily rate-limited) |
+| [Echo JS](https://www.echojs.com) | trending | official API | nothing |
+| [Remote OK](https://remoteok.com) | trending, search | official API | nothing |
+| [We Work Remotely](https://weworkremotely.com) | trending, search | RSS/Atom feed | nothing |
+| [Juejin (稀土掘金)](https://juejin.cn) | trending | official API | nothing |
+| [V2EX](https://www.v2ex.com) | trending | official API | nothing |
+
+Dropped from the original project because they block automated access, retired their free API or served fake data: Lobsters, AlternativeTo, Hashnode, VS Code Marketplace, There's An AI For That, OpenReview, Papers with Code, Gumroad, TrustMRR, CodePen, Nitter-based Twitter.
 
 ### The search route (free with SearXNG)
 
