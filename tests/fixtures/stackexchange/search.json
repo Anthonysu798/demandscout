@@ -1,0 +1,80 @@
+{
+ "items": [
+  {
+   "tags": [
+    "javascript",
+    "css",
+    "wkhtmltopdf",
+    "css-paged-media"
+   ],
+   "owner": {
+    "display_name": "Tam&#225;s Barta"
+   },
+   "is_answered": true,
+   "view_count": 130839,
+   "accepted_answer_id": 7174900,
+   "answer_count": 11,
+   "score": 67,
+   "last_activity_date": 1716883584,
+   "creation_date": 1314183626,
+   "question_id": 7174359,
+   "content_license": "CC BY-SA 3.0",
+   "link": "https://stackoverflow.com/questions/7174359/how-to-do-page-numbering-in-header-footer-htmls-with-wkhtmltopdf",
+   "title": "How to do page numbering in header/footer htmls with wkhtmltopdf?",
+   "body": "<p>I'm developing an electronic invoicing system, and one of our features is generating PDFs of the invoices, and mailing them. We have multiple templates for invoices, and will create more later, so we decided to use HTML templates, generate HTML document, and then convert it to PDF. But we're facing a problem with wkhtmltopdf, that as far as I know (I've been Googleing for days to find the solution) we cannot simply both use HTML as header/footer, and show page numbers in them.</p>\n\n<p>In a bug report (or such) ( <a href=\"http://code.google.com/p/wkhtmltopdf/issues/detail?id=140\" rel=\"norefe"
+  },
+  {
+   "tags": [
+    "javascript",
+    "google-chrome",
+    "pdf",
+    "ecmascript-6",
+    "blob"
+   ],
+   "owner": {
+    "display_name": "false_azure"
+   },
+   "is_answered": true,
+   "view_count": 64010,
+   "protected_date": 1746563246,
+   "accepted_answer_id": 53593453,
+   "answer_count": 5,
+   "score": 61,
+   "last_activity_date": 1746561219,
+   "creation_date": 1543528518,
+   "last_edit_date": 1543797836,
+   "question_id": 53548182,
+   "content_license": "CC BY-SA 4.0",
+   "link": "https://stackoverflow.com/questions/53548182/can-i-set-the-filename-of-a-pdf-object-displayed-in-chrome",
+   "title": "Can I set the filename of a PDF object displayed in Chrome?",
+   "body": "<p>In my Vue app I receive a PDF as a blob, and want to display it using the browser's PDF viewer.</p>\n\n<p>I convert it to a file, and generate an object url:</p>\n\n<pre><code>const blobFile = new File([blob], `my-file-name.pdf`, { type: 'application/pdf' })\nthis.invoiceUrl = window.URL.createObjectURL(blobFile)\n</code></pre>\n\n<p>Then I display it by setting that URL as the <code>data</code> attribute of an object element.</p>\n\n<pre><code>&lt;object\n  :data=\"invoiceUrl\"\n  type=\"application/pdf\"\n  width=\"100%\"\n  style=\"height: 100vh;\"&gt;\n&lt;/object&gt;\n</code></pre>\n\n<p>The browser then displa"
+  },
+  {
+   "tags": [
+    "php",
+    "pdf",
+    "pdf-generation"
+   ],
+   "owner": {
+    "display_name": "Ali"
+   },
+   "is_answered": true,
+   "view_count": 166752,
+   "closed_date": 1325259424,
+   "accepted_answer_id": 733326,
+   "answer_count": 1,
+   "score": 56,
+   "last_activity_date": 1504142604,
+   "creation_date": 1239262884,
+   "last_edit_date": 1495540445,
+   "question_id": 733219,
+   "link": "https://stackoverflow.com/questions/733219/converting-html-to-pdf-using-php",
+   "closed_reason": "exact duplicate",
+   "title": "Converting HTML to PDF using PHP?",
+   "body": "<blockquote>\n  <p><strong>Possible Duplicate:</strong><br>\n  <a href=\"https://stackoverflow.com/questions/391005/convert-html-css-to-pdf-with-php\">Convert HTML + CSS to PDF with PHP?</a>  </p>\n</blockquote>\n\n\n\n<p>Is it possible to convert a HTML page to PDF using PHP, and if so, how can it be done?</p>\n\n<p>Specifically, the page is an invoice generated dynamically. So I would like it loaded using:</p>\n\n<pre><code>http://example.com/invoices/3333\n</code></pre>\n\n<p>And the HTML output would have to be converted to PDF.</p>\n\n<p>Any good libraries that do this will be fine.</p>\n"
+  }
+ ],
+ "has_more": true,
+ "quota_max": 300,
+ "quota_remaining": 297
+}

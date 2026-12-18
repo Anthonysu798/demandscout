@@ -1,0 +1,59 @@
+[
+ {
+  "_id": "6acd0fa581901cf66e0c70d3",
+  "id": "givia/whisper-large-v3-turbo-persian",
+  "likes": 39,
+  "trendingScore": 18,
+  "private": false,
+  "downloads": 2083,
+  "tags": [
+   "transformers",
+   "safetensors",
+   "whisper",
+   "automatic-speech-recognition",
+   "persian"
+  ],
+  "pipeline_tag": "automatic-speech-recognition",
+  "library_name": "transformers",
+  "createdAt": "2026-10-12T16:49:41.000Z",
+  "modelId": "givia/whisper-large-v3-turbo-persian"
+ },
+ {
+  "_id": "654a84cadff2f49007ce6c37",
+  "id": "openai/whisper-large-v3",
+  "likes": 6572,
+  "trendingScore": 17,
+  "private": false,
+  "downloads": 3175771,
+  "tags": [
+   "transformers",
+   "pytorch",
+   "jax",
+   "safetensors",
+   "whisper"
+  ],
+  "pipeline_tag": "automatic-speech-recognition",
+  "library_name": "transformers",
+  "createdAt": "2023-11-07T18:41:14.000Z",
+  "modelId": "openai/whisper-large-v3"
+ },
+ {
+  "_id": "66fba7309482f97131bf08d6",
+  "id": "openai/whisper-large-v3-turbo",
+  "likes": 3549,
+  "trendingScore": 14,
+  "private": false,
+  "downloads": 4395258,
+  "tags": [
+   "transformers",
+   "safetensors",
+   "whisper",
+   "automatic-speech-recognition",
+   "audio"
+  ],
+  "pipeline_tag": "automatic-speech-recognition",
+  "library_name": "transformers",
+  "createdAt": "2024-10-01T07:39:28.000Z",
+  "modelId": "openai/whisper-large-v3-turbo"
+ }
+]

@@ -1,0 +1,62 @@
+# Verification — v0.2.0
+
+Run on 2026-12-18, macOS, Python 3.12, local SearXNG on `http://localhost:8888`, no API keys.
+
+## Automated tests
+
+| Suite | Command | Result |
+|---|---|---|
+| Unit + recorded-fixture source tests | `uv run pytest` | 223 passed |
+| Lint | `uv run ruff check .` | clean |
+| Live end-to-end (real internet) | `SEARXNG_URL=http://localhost:8888 uv run pytest -m live` | 35 passed, 4 skipped |
+| Wheel | `uv build`, install into a clean venv | wheel contains `demandscout/skills/*/SKILL.md`; installed server serves all 4 prompts |
+
+The 4 live skips are expected: Bluesky, Reddit's official API and X's official API need your own keys, and Semantic Scholar answers 429 to keyless clients most of the time. Each reports `needs_setup` or `rate_limited`, not an error. Without keys, `reddit_web` and `x_web` cover Reddit and X through the search route.
+
+The live e2e suite starts the real server over stdio and calls every tool, runs the CLI (`doctor`, `validate`), and checks the SearXNG route.
+
+## Sources (`demandscout doctor`, live)
+
+29 sources: 25 `ok`, 3 `needs_setup` (bluesky, reddit, x), 1 `rate_limited` (semanticscholar). Exit code 0.
+
+## As an MCP client sees it
+
+The exact command registered in Claude Code and Claude Desktop (`uv --directory /Users/toni798/demandscout run demandscout`, `SEARXNG_URL=http://localhost:8888`) was started by an MCP client over stdio:
+
+- 7 tools: `trending`, `search`, `pain_points`, `validate_idea`, `competitors`, `find_users`, `sources`, all marked read-only.
+- 4 prompts: `find-an-idea`, `first-100-users`, `validate-idea`, `weekly-brief`.
+
+| Call | Time | Output |
+|---|---|---|
+| `validate_idea` "rent receipts and a rent ledger for small Ontario landlords", region `ca` | 4.3 s | 17 links |
+| `find_users` "tip pool calculator for restaurant staff" | 3.4 s | 22 links; top communities `#restaurant` (Mastodon), r/excel, r/sheets |
+| `trending` | 2.6 s | 8 links |
+| `sources` | <0.1 s | status of all 29 |
+
+`claude mcp get demandscout` → `Status: ✔ Connected`. Claude Code started the server and completed the MCP handshake.
+
+## Problems the live runs found, now fixed
+
+Each fix has a test that failed first.
+
+1. **Off-topic results.** Trending feeds returned unrelated items, such as a calendar app or a crypto-wallet npm package, for a rent-ledger idea. Fix: results must share at least a third of the idea's keywords (`relevance.py`).
+2. **Empty pain points.** Long ideas wrapped in phrase quotes matched nothing. In `validate_idea`, the local search engine was also paced past the time budget. Fixes: phrase searches use the idea's 3 main keywords, the user's own `localhost` search engine is not paced, and new phrases ("what apps do you use…", "can anyone suggest…") were added.
+3. **Duplicate store entries.** The same Play Store app appeared once per locale link. Fix: one canonical URL per app ID.
+4. **`doctor` failed when a source was rate-limited.** Fix: health checks report `rate_limited` or `blocked`, not `error`.
+5. **Noisy logs.** httpx logged every request into the MCP client's log. Fix: silenced below WARNING.
+
+## Not verified yet
+
+- **A full chat with Claude using the tools.** The account's weekly usage limit was reached during this session (it resets Dec 20, 3 am Toronto time). Headless `claude -p` runs on every model returned that limit. After it resets, run:
+
+  ```bash
+  claude -p "Use demandscout to validate 'rent receipts for small Ontario landlords' and score it with the validate-idea rubric, citing links" --allowedTools "mcp__demandscout__*"
+  ```
+
+- **Claude Desktop.** `demandscout` is added to `claude_desktop_config.json` (the `trending` and `ida-pro-mcp` entries are kept). Desktop loads MCP servers only at startup, so restart the app once to pick it up.
+- **Bluesky, Reddit API and X API live.** They need your keys. Their tests use recorded responses in each API's documented format.
+
+## Known limits
+
+- Search-route results depend on SearXNG's upstream engines. Bursts of queries can make Google or DuckDuckGo pause; the source then shows `rate_limited`. Brave, Tavily or Exa keys are steadier.
+- A one-word ambiguity can slip through the relevance filter: "ledger" also matches the Ledger crypto wallet. The AI reading the results drops these easily.

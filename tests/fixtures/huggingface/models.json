@@ -1,0 +1,57 @@
+[
+ {
+  "_id": "6b1d6b085124cfa875222e01",
+  "id": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+  "likes": 3651,
+  "trendingScore": 3015,
+  "private": false,
+  "downloads": 66827,
+  "tags": [
+   "transformers",
+   "safetensors",
+   "deepseek_v41",
+   "text-generation",
+   "image-text-to-text"
+  ],
+  "pipeline_tag": "image-text-to-text",
+  "library_name": "transformers",
+  "createdAt": "2026-12-12T15:40:56.000Z",
+  "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1214"
+ },
+ {
+  "_id": "6b10d7dae96eddf4ca6ce4ed",
+  "id": "Qwen/Qwen4-35B-A3B",
+  "likes": 10475,
+  "trendingScore": 1441,
+  "private": false,
+  "downloads": 378565,
+  "tags": [
+   "transformers",
+   "safetensors",
+   "qwen4_moe",
+   "image-text-to-text",
+   "license:apache-2.0"
+  ],
+  "pipeline_tag": "image-text-to-text",
+  "library_name": "transformers",
+  "createdAt": "2026-12-03T02:45:46.000Z",
+  "modelId": "Qwen/Qwen4-35B-A3B"
+ },
+ {
+  "_id": "6b22922f801802b2a3b60d20",
+  "id": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+  "likes": 938,
+  "trendingScore": 878,
+  "private": false,
+  "downloads": 0,
+  "tags": [
+   "vLLM",
+   "en",
+   "fr",
+   "de",
+   "es"
+  ],
+  "createdAt": "2026-12-16T13:29:19.000Z",
+  "modelId": "mistralai/NemoChonk-Nano-95B-A7B-Preview"
+ }
+]

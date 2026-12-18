@@ -1,30 +1,25 @@
-"""Test configuration for pytest."""
+"""Shared pytest fixtures."""
 
-import os
-import sys
+import dataclasses
 
 import pytest
 
-# Add src to path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+from demandscout.cache import Store
+from demandscout.config import Settings
+from demandscout.http import Http
+from demandscout.registry import Context
 
-# Configure pytest-asyncio to automatically handle async test functions
-pytest_plugins = ("pytest_asyncio",)
-
-
-@pytest.fixture
-def mock_cache():
-    """Mock cache for testing."""
-    from utils import SimpleCache
-
-    return SimpleCache(default_ttl=60)
+UA = "DemandScout/test (+https://github.com/Anthonysu798/demandscout)"
 
 
 @pytest.fixture
-async def mock_http_client():
-    """Mock HTTP client for testing."""
-    from utils import HTTPClient
+async def ctx(tmp_path):
+    settings = Settings(cache_dir=tmp_path, source_timeout=1.0, budget=2.0)
+    http = Http(UA, min_interval=0, retry_base=0)
+    c = Context(settings=settings, http=http, store=Store(tmp_path / "cache.db"))
+    yield c
+    await http.aclose()
 
-    client = HTTPClient(timeout=5.0)
-    yield client
-    await client.close()
+
+def with_settings(c: Context, **changes) -> Context:
+    return dataclasses.replace(c, settings=dataclasses.replace(c.settings, **changes))

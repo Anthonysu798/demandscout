@@ -1,0 +1,7 @@
+{
+ "data": [
+  {"id": "1867000000000000001", "text": "I wish there was a habit tracker that didn't nag me with 10 notifications a day. Would pay for a calm one.", "created_at": "2026-12-16T18:04:11.000Z", "author_id": "2244994945", "edit_history_tweet_ids": ["1867000000000000001"], "public_metrics": {"retweet_count": 3, "reply_count": 12, "like_count": 87, "quote_count": 1, "bookmark_count": 4, "impression_count": 5400}},
+  {"id": "1867000000000000002", "text": "Shipped v2 of my habit tracker today. 400 users, $310 MRR. #buildinpublic", "created_at": "2026-12-15T09:30:00.000Z", "author_id": "783214", "edit_history_tweet_ids": ["1867000000000000002"], "public_metrics": {"retweet_count": 9, "reply_count": 20, "like_count": 140, "quote_count": 2, "bookmark_count": 11, "impression_count": 12000}}
+ ],
+ "meta": {"newest_id": "1867000000000000001", "oldest_id": "1867000000000000002", "result_count": 2}
+}

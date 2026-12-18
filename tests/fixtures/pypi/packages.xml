@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>PyPI newest packages</title>
+    <link>https://pypi.org/</link>
+    <description>Newest packages registered at the Python Package Index</description>
+    <language>en</language>    <item>
+      <title>browze-rs added to PyPI</title>
+      <link>https://pypi.org/project/browze-rs/</link>
+      <guid>https://pypi.org/project/browze-rs/</guid>
+      <description>Async Python bindings for browze: hosted browser sessions (Steel, Browserbase, Kernel) and local Chromium behind one API</description>
+      <pubDate>Fri, 18 Dec 2026 04:44:02 GMT</pubDate>
+    </item>    <item>
+      <title>rustlift-django added to PyPI</title>
+      <link>https://pypi.org/project/rustlift-django/</link>
+      <guid>https://pypi.org/project/rustlift-django/</guid>
+      <description>Optional Django integration for RustLift.</description>
+      <pubDate>Fri, 18 Dec 2026 04:40:46 GMT</pubDate>
+    </item>    <item>
+      <title>hschunk added to PyPI</title>
+      <link>https://pypi.org/project/hschunk/</link>
+      <guid>https://pypi.org/project/hschunk/</guid>
+      <description>Universal document and text chunking library for RAG, agents, and semantic search.</description>
+      <pubDate>Fri, 18 Dec 2026 04:40:40 GMT</pubDate>
+    </item>    <item>
+      <title>lammps2gmx added to PyPI</title>
+      <link>https://pypi.org/project/lammps2gmx/</link>
+      <guid>https://pypi.org/project/lammps2gmx/</guid>
+      <description>Validated conversion of LAMMPS force-field data to GROMACS topologies and coordinates</description>
+      <pubDate>Fri, 18 Dec 2026 04:34:02 GMT</pubDate>
+    </item>    <item>
+      <title>leakagelab added to PyPI</title>
+      <link>https://pypi.org/project/leakagelab/</link>
+      <guid>https://pypi.org/project/leakagelab/</guid>
+      <description>An experimental framework and Python API for auditing data leakage, evaluation bias, and financial cost in imbalanced ML.</description>
+      <pubDate>Fri, 18 Dec 2026 04:32:34 GMT</pubDate>
+    </item>      </channel>
+</rss>

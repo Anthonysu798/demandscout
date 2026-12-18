@@ -1,0 +1,125 @@
+[
+ {
+  "id": "117805549912562560",
+  "created_at": "2026-12-18T05:00:36.515Z",
+  "spoiler_text": "",
+  "language": "hu",
+  "uri": "https://mastodon.social/ap/users/117382902816767235/statuses/117805549912562560",
+  "url": "https://mastodon.social/@cspeter/117805549912562560",
+  "replies_count": 1,
+  "reblogs_count": 0,
+  "favourites_count": 0,
+  "content": "<p>Why You Should Not Chase Trends on Social Media</p><p>Thousands of followers does not mean victory. Trending topics bring likes and giveaways bring crowds, but they leave you with a ghost town of silent followers who do not buy. </p><p>Not every post should aim for everyone. Content for everyone is content for no one. Stop chasing empty clicks. Ask yourself: Is this for your target audience?</p><p>Bigger is not better. Target is better.<br /><a href=\"https://mastodon.social/tags/saas\" class=\"mention hashtag\" rel=\"tag\">#<span>saas</span></a>, <a href=\"https://mastodon.social/tags/socialmediamarketing\" class=\"mention hashtag\" rel=\"tag\">#<span>socialmediamarketing</span></a>, <a href=\"https://mastodon.social/tags/indiehackers\" class=\"mention hashtag\" rel=\"tag\">#<span>indiehackers</span></a>, <a href=\"https://mastodon.social/tags/BuildInPublic\" class=\"mention hashtag\" rel=\"tag\">#<span>BuildInPublic</span></a>, <a href=\"https://mastodon.social/tags/PayAsYouPost\" class=\"mention hashtag\" rel=\"tag\">#<span>PayAsYouPost</span></a></p>",
+  "account": {
+   "id": "117382902816767235",
+   "username": "cspeter",
+   "acct": "cspeter",
+   "display_name": "P\u00e9ter Cseg\u00e9ny",
+   "url": "https://mastodon.social/@cspeter"
+  },
+  "tags": [
+   {
+    "name": "saas",
+    "url": "https://mastodon.social/tags/saas"
+   },
+   {
+    "name": "socialmediamarketing",
+    "url": "https://mastodon.social/tags/socialmediamarketing"
+   },
+   {
+    "name": "indiehackers",
+    "url": "https://mastodon.social/tags/indiehackers"
+   },
+   {
+    "name": "BuildInPublic",
+    "url": "https://mastodon.social/tags/BuildInPublic"
+   },
+   {
+    "name": "payasyoupost",
+    "url": "https://mastodon.social/tags/payasyoupost"
+   }
+  ]
+ },
+ {
+  "id": "117805549471510908",
+  "created_at": "2026-12-18T05:00:29.784Z",
+  "spoiler_text": "",
+  "language": "hu",
+  "uri": "https://mastodon.social/ap/users/117692391437456722/statuses/117805549471510908",
+  "url": "https://mastodon.social/@cekiva/117805549471510908",
+  "replies_count": 1,
+  "reblogs_count": 0,
+  "favourites_count": 0,
+  "content": "<p>Why You Should Not Chase Trends on Social Media</p><p>Thousands of followers does not mean victory. Trending topics bring likes and giveaways bring crowds, but they leave you with a ghost town of silent followers who do not buy. </p><p>Not every post should aim for everyone. Content for everyone is content for no one. Stop chasing empty clicks. Ask yourself: Is this for your target audience?</p><p>Bigger is not better. Target is better.<br /><a href=\"https://mastodon.social/tags/saas\" class=\"mention hashtag\" rel=\"tag\">#<span>saas</span></a>, <a href=\"https://mastodon.social/tags/socialmediamarketing\" class=\"mention hashtag\" rel=\"tag\">#<span>socialmediamarketing</span></a>, <a href=\"https://mastodon.social/tags/indiehackers\" class=\"mention hashtag\" rel=\"tag\">#<span>indiehackers</span></a>, <a href=\"https://mastodon.social/tags/BuildInPublic\" class=\"mention hashtag\" rel=\"tag\">#<span>BuildInPublic</span></a>, <a href=\"https://mastodon.social/tags/PayAsYouPost\" class=\"mention hashtag\" rel=\"tag\">#<span>PayAsYouPost</span></a></p>",
+  "account": {
+   "id": "117692391437456722",
+   "username": "cekiva",
+   "acct": "cekiva",
+   "display_name": "CEKIVA | Pay-As-You-Go Social Scheduler",
+   "url": "https://mastodon.social/@cekiva"
+  },
+  "tags": [
+   {
+    "name": "saas",
+    "url": "https://mastodon.social/tags/saas"
+   },
+   {
+    "name": "socialmediamarketing",
+    "url": "https://mastodon.social/tags/socialmediamarketing"
+   },
+   {
+    "name": "indiehackers",
+    "url": "https://mastodon.social/tags/indiehackers"
+   },
+   {
+    "name": "BuildInPublic",
+    "url": "https://mastodon.social/tags/BuildInPublic"
+   },
+   {
+    "name": "payasyoupost",
+    "url": "https://mastodon.social/tags/payasyoupost"
+   }
+  ]
+ },
+ {
+  "id": "117805459157519393",
+  "created_at": "2026-12-18T04:37:31.698Z",
+  "spoiler_text": "",
+  "language": "en",
+  "uri": "https://mastodon.social/ap/users/117773557561412269/statuses/117805459157519393",
+  "url": "https://mastodon.social/@devwajidpro/117805459157519393",
+  "replies_count": 0,
+  "reblogs_count": 0,
+  "favourites_count": 0,
+  "content": "<p>A Next.js page has four states, not one: loaded, loading, crashed, and not found. loading.tsx, error.tsx and not-found.tsx give each its own UI \u2014 but remember boundaries only protect what is inside them. Your error.tsx cannot catch its own layout.<br />More of my work: <a href=\"https://www.devwajidpro.com\" target=\"_blank\" rel=\"nofollow noopener\" translate=\"no\"><span class=\"invisible\">https://www.</span><span class=\"\">devwajidpro.com</span><span class=\"invisible\"></span></a><br /><a href=\"https://mastodon.social/tags/NextJS\" class=\"mention hashtag\" rel=\"tag\">#<span>NextJS</span></a> <a href=\"https://mastodon.social/tags/React\" class=\"mention hashtag\" rel=\"tag\">#<span>React</span></a> <a href=\"https://mastodon.social/tags/TypeScript\" class=\"mention hashtag\" rel=\"tag\">#<span>TypeScript</span></a> <a href=\"https://mastodon.social/tags/WebDev\" class=\"mention hashtag\" rel=\"tag\">#<span>WebDev</span></a> <a href=\"https://mastodon.social/tags/BuildInPublic\" class=\"mention hashtag\" rel=\"tag\">#<span>BuildInPublic</span></a></p>",
+  "account": {
+   "id": "117773557561412269",
+   "username": "devwajidpro",
+   "acct": "devwajidpro",
+   "display_name": "Wajid Ali \u2014 Dev Wajid Pro",
+   "url": "https://mastodon.social/@devwajidpro"
+  },
+  "tags": [
+   {
+    "name": "nextjs",
+    "url": "https://mastodon.social/tags/nextjs"
+   },
+   {
+    "name": "react",
+    "url": "https://mastodon.social/tags/react"
+   },
+   {
+    "name": "typescript",
+    "url": "https://mastodon.social/tags/typescript"
+   },
+   {
+    "name": "webdev",
+    "url": "https://mastodon.social/tags/webdev"
+   },
+   {
+    "name": "BuildInPublic",
+    "url": "https://mastodon.social/tags/BuildInPublic"
+   }
+  ]
+ }
+]

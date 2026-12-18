@@ -1,0 +1,12 @@
+{
+ "type": "search",
+ "query": {"original": "site:indiehackers.com habit tracker"},
+ "web": {
+  "type": "search",
+  "results": [
+   {"title": "From 0 to $1k MRR in 8 months: bootstrapping a <strong>habit tracker</strong>", "url": "https://www.indiehackers.com/post/from-0-to-1k-mrr-in-8-months-bootstrapping-habit-pixel", "description": "How I grew my <strong>habit tracker</strong> to $1k MRR as a solo developer.", "page_age": "2026-10-02T09:15:00", "age": "October 2, 2026"},
+   {"title": "Testing a cozy RPG habit tracker before I build it", "url": "https://www.indiehackers.com/post/testing-a-cozy-rpg-habit-tracker-before-i-build-it", "description": "10 days, 150 signups on a landing page.", "age": "3 weeks ago"},
+   {"title": "", "url": "https://www.indiehackers.com/post/no-title", "description": "junk without a title"}
+  ]
+ }
+}

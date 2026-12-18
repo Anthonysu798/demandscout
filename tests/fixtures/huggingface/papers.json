@@ -1,0 +1,96 @@
+[
+ {
+  "paper": {
+   "id": "2612.11030",
+   "authors": [
+    {
+     "name": "Haoyu Wang"
+    },
+    {
+     "name": "Zhiyu Yang"
+    },
+    {
+     "name": "Zhen Wang"
+    }
+   ],
+   "publishedAt": "2026-12-07T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-12-18T00:00:00.000Z",
+   "title": "Remembering Is Not Being Right: Long-Horizon Agents Hold State but Do Not Check It",
+   "summary": "Language agents are now given work that runs far longer than one context window. Such work depends on state, what has been received, decided and promised so far, and agent systems hold it by compacting the context and by letting the agent write files. Whether held state stays correct is hard to stud",
+   "upvotes": 0,
+   "discussionId": "6b23538d775ca18a581a4325",
+   "githubRepo": "https://github.com/R0k1e/vendor-onboarding",
+   "ai_summary": "A controllable testbed for long-horizon language agents shows that failures can stem from missing actions as context grows or from acting on incorrect held state, which compaction does not resolve, indicating that agent harnesses should verify state against its source."
+  },
+  "publishedAt": "2026-12-06T19:00:00.000Z",
+  "title": "Remembering Is Not Being Right: Long-Horizon Agents Hold State but Do Not Check It",
+  "summary": "Language agents are now given work that runs far longer than one context window. Such work depends on state, what has been received, decided and promised so far, and agent systems hold it by compacting the context and by letting the agent write files. Whether held state stays correct is hard to stud",
+  "numComments": 1,
+  "isAuthorParticipating": false
+ },
+ {
+  "paper": {
+   "id": "2612.29142",
+   "authors": [
+    {
+     "name": "Advait Gupta"
+    },
+    {
+     "name": "Hasin Us Sami"
+    },
+    {
+     "name": "Basak Guler"
+    }
+   ],
+   "publishedAt": "2026-12-17T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-12-18T00:00:00.000Z",
+   "title": "EMCoP: Efficient Multi-Task Cooperative Perception",
+   "summary": "Cooperative perception helps connected agents understand their surroundings by exchanging information from different viewpoints. Existing cooperative perception methods often optimize sharing for individual perception tasks. However, agents need to run multiple tasks simultaneously to support safety",
+   "upvotes": 3,
+   "discussionId": "6b24ba4e19398564638e92d9",
+   "projectPage": "https://ucr-vision-and-learning-group.github.io/EMCoP/",
+   "githubRepo": "https://github.com/UCR-Vision-and-Learning-Group/EMCoP"
+  },
+  "publishedAt": "2026-12-16T19:00:00.000Z",
+  "title": "EMCoP: Efficient Multi-Task Cooperative Perception",
+  "summary": "Cooperative perception helps connected agents understand their surroundings by exchanging information from different viewpoints. Existing cooperative perception methods often optimize sharing for individual perception tasks. However, agents need to run multiple tasks simultaneously to support safety",
+  "numComments": 1,
+  "isAuthorParticipating": false
+ },
+ {
+  "paper": {
+   "id": "2612.29072",
+   "authors": [
+    {
+     "name": "Zigeng Chen"
+    },
+    {
+     "name": "Zhenxiong Tan"
+    },
+    {
+     "name": "Ruonan Yu"
+    }
+   ],
+   "mediaUrls": [
+    "https://cdn-uploads.huggingface.co/production/uploads/65811eeaa2284a018e51f1ba/HOSSP106ADMW6R71PC3jv.mp4"
+   ],
+   "publishedAt": "2026-12-17T16:26:37.000Z",
+   "submittedOnDailyAt": "2026-12-18T00:00:00.000Z",
+   "title": "PEAR-Go: Learning to Use Robots Efficiently",
+   "summary": "Robot-use agents (RUAs) control robots with general-purpose reasoning models. Reinforcement learning with a binary success reward trains them well but at a high cost. We trace this cost to two limitations of the binary reward. It cannot separate failures that nearly succeed from those that make no p",
+   "upvotes": 14,
+   "discussionId": "6b24b4c519398564638e92b7",
+   "projectPage": "https://czg1225.github.io/PEAR-Go-Project-Page/",
+   "githubRepo": "https://github.com/czg1225/PEAR-Go",
+   "ai_summary": "PEAR-Go is an efficient post-training method that improves robot-use agents' success rates while cutting training and inference costs by using atomic-task training, a thinking allowance reward, and action-aware context dropping."
+  },
+  "publishedAt": "2026-12-17T11:26:37.000Z",
+  "title": "PEAR-Go: Learning to Use Robots Efficiently",
+  "summary": "Robot-use agents (RUAs) control robots with general-purpose reasoning models. Reinforcement learning with a binary success reward trains them well but at a high cost. We trace this cost to two limitations of the binary reward. It cannot separate failures that nearly succeed from those that make no p",
+  "mediaUrls": [
+   "https://cdn-uploads.huggingface.co/production/uploads/65811eeaa2284a018e51f1ba/HOSSP106ADMW6R71PC3jv.mp4"
+  ],
+  "numComments": 1,
+  "isAuthorParticipating": false
+ }
+]

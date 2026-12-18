@@ -1,0 +1,109 @@
+[
+ {
+  "id": "117794816759548027",
+  "created_at": "2026-12-16T07:31:01.595Z",
+  "spoiler_text": "",
+  "language": "de",
+  "uri": "https://mastodon.social/ap/users/117287216711656793/statuses/117794816759548027",
+  "url": "https://mastodon.social/@neuroticken/117794816759548027",
+  "replies_count": 1,
+  "reblogs_count": 0,
+  "favourites_count": 1,
+  "content": "<p>Tag 47. Dann ein Tag Pause.</p><p>F\u00fcr solche Tage gibt es in Habjour den Streak Freeze: alle sieben Serientage einen, h\u00f6chstens sieben auf Vorrat. Ein verpasster Tag verbraucht einen, und die Serie l\u00e4uft weiter.</p><p>Vor 4 Uhr wird keiner verbraucht, bis dahin l\u00e4sst sich der Vortag nachtragen. Eine Pause darf sein, die Serie wartet. Die Zahlen im Bild sind Beispieldaten.</p><p><a href=\"https://mastodon.social/tags/autismus\" class=\"mention hashtag\" rel=\"tag\">#<span>autismus</span></a> <a href=\"https://mastodon.social/tags/adhs\" class=\"mention hashtag\" rel=\"tag\">#<span>adhs</span></a> <a href=\"https://mastodon.social/tags/neurodivergent\" class=\"mention hashtag\" rel=\"tag\">#<span>neurodivergent</span></a> <a href=\"https://mastodon.social/tags/elternsein\" class=\"mention hashtag\" rel=\"tag\">#<span>elternsein</span></a> <a href=\"https://mastodon.social/tags/habittracker\" class=\"mention hashtag\" rel=\"tag\">#<span>habittracker</span></a></p>",
+  "account": {
+   "id": "117287216711656793",
+   "username": "neuroticken",
+   "acct": "neuroticken",
+   "display_name": "",
+   "url": "https://mastodon.social/@neuroticken"
+  },
+  "tags": [
+   {
+    "name": "autismus",
+    "url": "https://mastodon.social/tags/autismus"
+   },
+   {
+    "name": "adhs",
+    "url": "https://mastodon.social/tags/adhs"
+   },
+   {
+    "name": "neurodivergent",
+    "url": "https://mastodon.social/tags/neurodivergent"
+   },
+   {
+    "name": "elternsein",
+    "url": "https://mastodon.social/tags/elternsein"
+   },
+   {
+    "name": "habittracker",
+    "url": "https://mastodon.social/tags/habittracker"
+   }
+  ]
+ },
+ {
+  "id": "117792565031263317",
+  "created_at": "2026-12-15T21:58:22.947Z",
+  "spoiler_text": "",
+  "language": "en",
+  "uri": "https://mastodon.social/ap/users/117736640543401918/statuses/117792565031263317",
+  "url": "https://mastodon.social/@aphanyx/117792565031263317",
+  "replies_count": 0,
+  "reblogs_count": 1,
+  "favourites_count": 0,
+  "content": "<p>Aphanyx is here.</p><p>We make Android apps that hold no internet permission, so they can&#39;t send your data anywhere. Not even to us. No account, no ads, no analytics. Everything is encrypted on your phone, and export is always free, in open formats.</p><p>If Aphanyx disappeared tomorrow, your data would still be on your phone.</p><p>First up is Forge, a habit tracker, in testing now. Pay once, own it.</p><p><a href=\"https://aphanyx.ca\" target=\"_blank\" rel=\"nofollow noopener\" translate=\"no\"><span class=\"invisible\">https://</span><span class=\"\">aphanyx.ca</span><span class=\"invisible\"></span></a></p><p><a href=\"https://mastodon.social/tags/Android\" class=\"mention hashtag\" rel=\"tag\">#<span>Android</span></a> <a href=\"https://mastodon.social/tags/Privacy\" class=\"mention hashtag\" rel=\"tag\">#<span>Privacy</span></a> <a href=\"https://mastodon.social/tags/HabitTracker\" class=\"mention hashtag\" rel=\"tag\">#<span>HabitTracker</span></a> <a href=\"https://mastodon.social/tags/DeGoogle\" class=\"mention hashtag\" rel=\"tag\">#<span>DeGoogle</span></a></p>",
+  "account": {
+   "id": "117736640543401918",
+   "username": "aphanyx",
+   "acct": "aphanyx",
+   "display_name": "",
+   "url": "https://mastodon.social/@aphanyx"
+  },
+  "tags": [
+   {
+    "name": "android",
+    "url": "https://mastodon.social/tags/android"
+   },
+   {
+    "name": "privacy",
+    "url": "https://mastodon.social/tags/privacy"
+   },
+   {
+    "name": "habittracker",
+    "url": "https://mastodon.social/tags/habittracker"
+   },
+   {
+    "name": "degoogle",
+    "url": "https://mastodon.social/tags/degoogle"
+   }
+  ]
+ },
+ {
+  "id": "117792336163516704",
+  "created_at": "2026-12-15T21:00:10.701Z",
+  "spoiler_text": "",
+  "language": "en",
+  "uri": "https://mastodon.social/ap/users/117742406760374529/statuses/117792336163516704",
+  "url": "https://mastodon.social/@caesoose_studios/117792336163516704",
+  "replies_count": 0,
+  "reblogs_count": 0,
+  "favourites_count": 0,
+  "content": "<p>Habits are easier to keep when you can see the streak.</p><p>Tickbase tracks habits with streaks and a heatmap. Three are free. tickbase.app/md</p><p><a href=\"https://mastodon.social/tags/Habits\" class=\"mention hashtag\" rel=\"tag\">#<span>Habits</span></a> <a href=\"https://mastodon.social/tags/HabitTracker\" class=\"mention hashtag\" rel=\"tag\">#<span>HabitTracker</span></a></p>",
+  "account": {
+   "id": "117742406760374529",
+   "username": "caesoose_studios",
+   "acct": "caesoose_studios",
+   "display_name": "Caesoose Studios",
+   "url": "https://mastodon.social/@caesoose_studios"
+  },
+  "tags": [
+   {
+    "name": "habits",
+    "url": "https://mastodon.social/tags/habits"
+   },
+   {
+    "name": "habittracker",
+    "url": "https://mastodon.social/tags/habittracker"
+   }
+  ]
+ }
+]

@@ -1,0 +1,64 @@
+{
+ "resultCount": 3,
+ "results": [
+  {
+   "kind": "software",
+   "averageUserRating": 4.79023,
+   "formattedPrice": "Free",
+   "trackViewUrl": "https://apps.apple.com/us/app/habit-tracker/id1438388363?uo=4",
+   "artistName": "InnerGrow",
+   "genres": [
+    "Productivity",
+    "Health & Fitness"
+   ],
+   "price": 0.0,
+   "primaryGenreName": "Productivity",
+   "sellerName": "Inner Grow Limited",
+   "releaseDate": "2019-01-31T09:10:14Z",
+   "trackId": 1438388363,
+   "trackName": "Habit Tracker",
+   "currentVersionReleaseDate": "2026-12-18T02:12:58Z",
+   "description": "Habit Tracker: A simple daily planner to schedule and track your routine, making it easy to build lasting habits.\u00a0\nJoin 15M+ happy users, achieve your goals, and make every day count!\nMore than a self-care companion, it lets you share with others to grow and improve together. \n\n----Useful Features----\n\nSync with Apple Health: Track water intake, steps, sleep, exercise, and calories to seamlessly monitor your wellness journey.  \n\nBuild & Quit Habits: Create positive routines or break free from ba",
+   "userRatingCount": 149876
+  },
+  {
+   "kind": "software",
+   "averageUserRating": 4.84052,
+   "formattedPrice": "Free",
+   "trackViewUrl": "https://apps.apple.com/us/app/habit-tracker-habitkit/id6443918070?uo=4",
+   "artistName": "Sebastian Roehl",
+   "genres": [
+    "Productivity"
+   ],
+   "price": 0.0,
+   "primaryGenreName": "Productivity",
+   "sellerName": "Sebastian Roehl",
+   "releaseDate": "2022-11-26T08:00:00Z",
+   "trackId": 6443918070,
+   "trackName": "Habit Tracker - HabitKit",
+   "currentVersionReleaseDate": "2026-12-10T06:44:26Z",
+   "description": "Big life changes do not start big. They start with one small habit, done today, done again tomorrow. HabitKit turns those daily wins into a colorful grid of tiles, one square for every day you show up, so you can finally see yourself becoming the person you want to be.\n\nThat visible progress is the whole secret behind HabitKit, a beautifully simple habit tracker. When your grid looks this good, you will not want to stop. Fill the tiles, protect your streak, and let consistency do the heavy lifti",
+   "userRatingCount": 2715
+  },
+  {
+   "kind": "software",
+   "averageUserRating": 4.94715,
+   "formattedPrice": "Free",
+   "trackViewUrl": "https://apps.apple.com/us/app/finch-self-care-pet/id1528595748?uo=4",
+   "artistName": "Finch Care Public Benefit Corporation",
+   "genres": [
+    "Health & Fitness",
+    "Lifestyle"
+   ],
+   "price": 0.0,
+   "primaryGenreName": "Health & Fitness",
+   "sellerName": "Finch Care Public Benefit Corporation",
+   "releaseDate": "2021-05-12T07:00:00Z",
+   "trackId": 1528595748,
+   "trackName": "Finch: Self-Care Pet",
+   "currentVersionReleaseDate": "2026-12-17T02:20:56Z",
+   "description": "Meet your new self-care best friend! Finch is a self-care pet app that helps you feel prepared and positive, one day at a time. Take care of your pet by taking care of yourself! Choose from a wide variety of self-care exercises personalized for you.\n\nTHE BEST DAILY SELF-CARE APP\n\nStruggling with stress, mental health, or need motivation? Is self-care a chore? Finch makes self-care finally feel rewarding, lightweight, and fun. Complete quick self-care exercises to grow your pet, earn rewards, and",
+   "userRatingCount": 786492
+  }
+ ]
+}

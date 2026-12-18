@@ -1,0 +1,83 @@
+{
+ "total_count": 69962,
+ "incomplete_results": false,
+ "items": [
+  {
+   "id": 4578898,
+   "name": "habitica",
+   "full_name": "HabitRPG/habitica",
+   "owner": {
+    "login": "HabitRPG"
+   },
+   "html_url": "https://github.com/HabitRPG/habitica",
+   "description": "A habit tracker app which treats your goals like a Role Playing Game.",
+   "created_at": "2012-06-06T22:49:48Z",
+   "updated_at": "2026-12-17T23:45:32Z",
+   "pushed_at": "2026-12-17T16:18:04Z",
+   "stargazers_count": 14379,
+   "language": "JavaScript",
+   "forks_count": 4457,
+   "open_issues_count": 132,
+   "topics": [
+    "css",
+    "express",
+    "habitica",
+    "hacktoberfest",
+    "html",
+    "javascript",
+    "mongodb",
+    "node",
+    "nodejs",
+    "vue",
+    "vuejs"
+   ]
+  },
+  {
+   "id": 26357991,
+   "name": "uhabits",
+   "full_name": "iSoron/uhabits",
+   "owner": {
+    "login": "iSoron"
+   },
+   "html_url": "https://github.com/iSoron/uhabits",
+   "description": "Loop Habit Tracker, a mobile app for creating and maintaining long-term positive habits",
+   "created_at": "2014-11-08T11:07:12Z",
+   "updated_at": "2026-12-18T03:30:44Z",
+   "pushed_at": "2026-10-22T03:29:33Z",
+   "stargazers_count": 10525,
+   "language": "Kotlin",
+   "forks_count": 1315,
+   "open_issues_count": 32,
+   "topics": [
+    "android",
+    "habit-tracker",
+    "habits",
+    "java",
+    "kotlin",
+    "streak"
+   ]
+  },
+  {
+   "id": 276295300,
+   "name": "dijo",
+   "full_name": "oppiliappan/dijo",
+   "owner": {
+    "login": "oppiliappan"
+   },
+   "html_url": "https://github.com/oppiliappan/dijo",
+   "description": "scriptable, curses-based, digital habit tracker",
+   "created_at": "2020-07-01T06:27:48Z",
+   "updated_at": "2026-12-15T02:36:19Z",
+   "pushed_at": "2024-08-13T21:18:39Z",
+   "stargazers_count": 2922,
+   "language": "Rust",
+   "forks_count": 61,
+   "open_issues_count": 36,
+   "topics": [
+    "rust",
+    "tracker",
+    "tui"
+   ]
+  }
+ ]
+}

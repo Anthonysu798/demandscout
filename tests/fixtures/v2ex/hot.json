@@ -1,0 +1,142 @@
+[
+ {
+  "node": {
+   "avatar_large": "https://cdn.v2ex.com/navatar/94f6/d7e0/300_large.png?m=1733731195",
+   "name": "programmer",
+   "avatar_normal": "https://cdn.v2ex.com/navatar/94f6/d7e0/300_normal.png?m=1733731195",
+   "title": "程序员",
+   "url": "https://www.v2ex.com/go/programmer",
+   "topics": 75028,
+   "footer": "",
+   "header": "While code monkeys are not eating bananas, they're coding.",
+   "title_alternative": "Programmer",
+   "avatar_mini": "https://cdn.v2ex.com/navatar/94f6/d7e0/300_mini.png?m=1733731195",
+   "stars": 9850,
+   "founder_id": 0,
+   "aliases": [],
+   "root": false,
+   "id": 300,
+   "parent_node_name": "computer"
+  },
+  "member": {
+   "id": 118588,
+   "username": "zhilin",
+   "url": "https://www.v2ex.com/u/zhilin"
+  },
+  "last_reply_by": "erwin985211",
+  "last_touched": 1797569635,
+  "title": "个人微信自动收款，终于跑通了！",
+  "url": "https://www.v2ex.com/t/1265537",
+  "created": 1797506460,
+  "deleted": 0,
+  "content": "我因为拖欠银行的贷款，征信受损，无法注册公司，可是挣钱还债得先开一家公司，想开公司就得先把银行的钱还了……这就陷了死循环。\r\nAI 时代来临后，开发网站变的非常容易，只要你有一个点子，三天就能让网站上线，我也开发了好几个网站，但这些网站都面临同一个问题：怎么收款？\r\n没有公司账户，申请不了微信支付接口，我只能把自己的微信个人收款码放到网站上，用户扫码付费后，我在手机上看到收款消息，就在网站后台手动给用户开通服务。\r\n这样行是行，但问题是，我必须时刻盯着手机，一有收款消息，不管当时在干什么，都得连滚带爬地跑过来给用户开通服务，要说白天辛苦点就辛苦点吧，可是晚上睡觉时用户付费了怎么办？总不能觉也不",
+  "last_modified": 1797506460,
+  "replies": 74,
+  "id": 1265537
+ },
+ {
+  "node": {
+   "avatar_large": "https://cdn.v2ex.com/navatar/4ea0/6fbc/770_large.png?m=1768280127",
+   "name": "career",
+   "avatar_normal": "https://cdn.v2ex.com/navatar/4ea0/6fbc/770_normal.png?m=1768280127",
+   "title": "职场话题",
+   "url": "https://www.v2ex.com/go/career",
+   "topics": 25088,
+   "footer": "",
+   "header": "这里，我们聊聊那些工作中遇到的开心和不开心的事。",
+   "title_alternative": "Career",
+   "avatar_mini": "https://cdn.v2ex.com/navatar/4ea0/6fbc/770_mini.png?m=1768280127",
+   "stars": 3782,
+   "founder_id": 0,
+   "aliases": [],
+   "root": false,
+   "id": 770,
+   "parent_node_name": ""
+  },
+  "member": {
+   "id": 512350,
+   "username": "5boy",
+   "url": "https://www.v2ex.com/u/5boy"
+  },
+  "last_reply_by": "aweim",
+  "last_touched": 1797566637,
+  "title": "全民 AI 时代，为什么大厂反而裁员少了？",
+  "url": "https://www.v2ex.com/t/1265454",
+  "created": 1797489378,
+  "deleted": 0,
+  "content": "全民 ai 时代，今年大厂反而没有出现很大的裁员消息，我记得反倒是几年前大概是口罩过去后的几年，大厂裁员幅度比较大。\r\n那时候我记得经常刷到阿里裁员、腾讯裁员。现在反而少了。\r\n是什么原因呢，因为经济好转了？大家都在观望？还是上面限制大厂控制裁员规模了？大家有什么想法吗",
+  "last_modified": 1797489378,
+  "replies": 72,
+  "id": 1265454
+ },
+ {
+  "node": {
+   "avatar_large": "https://cdn.v2ex.com/navatar/df0a/ab05/1148_large.png?m=1751736790",
+   "name": "claude",
+   "avatar_normal": "https://cdn.v2ex.com/navatar/df0a/ab05/1148_normal.png?m=1751736790",
+   "title": "Claude",
+   "url": "https://www.v2ex.com/go/claude",
+   "topics": 1445,
+   "footer": "",
+   "header": "",
+   "title_alternative": "Claude",
+   "avatar_mini": "https://cdn.v2ex.com/navatar/df0a/ab05/1148_mini.png?m=1751736790",
+   "stars": 894,
+   "founder_id": 0,
+   "aliases": [],
+   "root": false,
+   "id": 1148,
+   "parent_node_name": "geek"
+  },
+  "member": {
+   "id": 406500,
+   "username": "leegradyllljjjj",
+   "url": "https://www.v2ex.com/u/leegradyllljjjj"
+  },
+  "last_reply_by": "MonoMikan",
+  "last_touched": 1797570078,
+  "title": "一觉醒来，全公司的账号全部被封.....",
+  "url": "https://www.v2ex.com/t/1265609",
+  "created": 1797558637,
+  "deleted": 0,
+  "content": "https://i.imgur.com/t0c82kB.png",
+  "last_modified": 1797567770,
+  "replies": 69,
+  "id": 1265609
+ },
+ {
+  "node": {
+   "avatar_large": "https://cdn.v2ex.com/navatar/38af/8613/176_large.png?m=1644885960",
+   "name": "car",
+   "avatar_normal": "https://cdn.v2ex.com/navatar/38af/8613/176_normal.png?m=1644885960",
+   "title": "汽车",
+   "url": "https://www.v2ex.com/go/car",
+   "topics": 3345,
+   "footer": "",
+   "header": "关于买车、开车及汽车文化的技术讨论",
+   "title_alternative": "Car",
+   "avatar_mini": "https://cdn.v2ex.com/navatar/38af/8613/176_mini.png?m=1644885960",
+   "stars": 2322,
+   "founder_id": 0,
+   "aliases": [],
+   "root": false,
+   "id": 176,
+   "parent_node_name": "life"
+  },
+  "member": {
+   "id": 657174,
+   "username": "hmchen16",
+   "url": "https://www.v2ex.com/u/hmchen16"
+  },
+  "last_reply_by": "sparkpark",
+  "last_touched": 1797569755,
+  "title": "下个月提车了，几个问题请教下大家",
+  "url": "https://www.v2ex.com/t/1265478",
+  "created": 1797493797,
+  "deleted": 0,
+  "content": "- 车是白色外观，考虑到只能租到露天车位，加上怕被开门杀，准备贴车衣。小红书看了一大圈，大部分是广告，已经不知道怎么挑了。官方的 TPU 7.5mil 卖 5399，能直接上么？还是去外面找找其他品牌，预算大概就 4-5k 这样子\r\n- 窗膜畅越 80+35 够用么，销售给的报价是 2200。或者有其他性价比更高的方案？\r\n- 保险是提车的时候直接买，还是去外面找销售买，流程上会有什么区别么，听说外面买会便宜点\r\n\r\n坐标广东，电车，各位可以分享下经验 :)",
+  "last_modified": 1797493797,
+  "replies": 64,
+  "id": 1265478
+ }
+]

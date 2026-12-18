@@ -1,0 +1,58 @@
+{
+ "total_count": 1304,
+ "incomplete_results": false,
+ "items": [
+  {
+   "repository_url": "https://api.github.com/repos/anthropics/claude-code",
+   "html_url": "https://github.com/anthropics/claude-code/issues/18435",
+   "id": 3819477658,
+   "title": "[FEATURE] Add the ability to manage multiple Claude accounts within the Claude Desktop app with easy switching between profiles.",
+   "user": {
+    "login": "Agentic-Marketer"
+   },
+   "state": "open",
+   "comments": 292,
+   "created_at": "2026-01-15T22:31:59Z",
+   "body": "### Preflight Checklist\n\n- [x] I have searched [existing requests](https://github.com/anthropics/claude-code/issues?q=is%3Aissue%20label%3Aenhancement) and this feature hasn't been requested yet\n- [x] This is a single feature request (not multiple features)\n\n### Problem Statement\n\nClaude Desktop currently requires users to sign out and sign back in to switch between different Claude accounts. This creates significant friction for users who maintain separate accounts for work and personal use, or manage multiple organizational accounts.\n\nThe current workflow requires me to manually sign out, re",
+   "reactions": {
+    "total_count": 1667,
+    "+1": 1230
+   }
+  },
+  {
+   "repository_url": "https://api.github.com/repos/anthropics/claude-code",
+   "html_url": "https://github.com/anthropics/claude-code/issues/36151",
+   "id": 4100799379,
+   "title": "[FEATURE] Multi-account switching in Claude Mobile app without shared email",
+   "user": {
+    "login": "CorneAussems"
+   },
+   "state": "closed",
+   "comments": 192,
+   "created_at": "2026-03-19T10:34:27Z",
+   "body": "### Preflight Checklist\n\n- [x] I have searched [existing requests](https://github.com/anthropics/claude-code/issues?q=is%3Aissue%20label%3Aenhancement) and this feature hasn't been requested yet\n- [x] This is a single feature request (not multiple features)\n\n### Problem Statement\n\nThe Claude mobile app (iOS/Android) has no way to switch between multiple accounts that use different email addresses without fully signing out and back in. The built-in account switcher only works when both accounts share the same email.\nMany users have both a personal (Pro/Max) subscription and a company (Team/Ente",
+   "reactions": {
+    "total_count": 1097,
+    "+1": 786
+   }
+  },
+  {
+   "repository_url": "https://api.github.com/repos/anthropics/claude-code",
+   "html_url": "https://github.com/anthropics/claude-code/issues/27302",
+   "id": 3971066923,
+   "title": "[FEATURE] Support multiple Connector accounts (same connector, different accounts) in Claude and Claude Code on the web (claude.ai/code)",
+   "user": {
+    "login": "nathanmargaglio"
+   },
+   "state": "open",
+   "comments": 350,
+   "created_at": "2026-02-21T02:14:14Z",
+   "body": "### Preflight Checklist\n\n- [x] I have searched [existing requests](https://github.com/anthropics/claude-code/issues?q=is%3Aissue%20label%3Aenhancement) and this feature hasn't been requested yet\n- [x] This is a single feature request (not multiple features)\n\n### Problem Statement\n\n**Note:** This is just a duplicate of Issue [#15581](https://github.com/anthropics/claude-code/issues/15581) which was closed due to inactivity. The github-actions bot suggests we open a new issue if this is still relevant.\n\nAs mentioned in another comment, this a more general issue:\n\n> This applies to all connectors",
+   "reactions": {
+    "total_count": 801,
+    "+1": 546
+   }
+  }
+ ],
+ "search_type": "lexical"
+}

@@ -1,0 +1,56 @@
+from demandscout.models import Item
+from demandscout.relevance import filter_relevant, keywords, relevance
+
+Q = "rent receipts and a rent ledger for small Ontario landlords"
+
+
+def it(title, snippet=None):
+    return Item(title=title, url=f"https://x.test/{abs(hash(title))}", source="t", via="api",
+                snippet=snippet)
+
+
+def test_keywords_drops_stopwords_and_dupes():
+    assert keywords(Q) == ["rent", "receipts", "ledger", "small", "ontario", "landlords"]
+
+
+def test_keywords_limit():
+    assert keywords(Q, 3) == ["rent", "receipts", "ledger"]
+
+
+def test_keywords_short_query_kept():
+    assert keywords("ai") == ["ai"]
+
+
+def test_relevance_stems():
+    assert relevance(it("Rent Ledger: Ontario Landlord"), keywords(Q)) >= 0.5
+
+
+def test_off_topic_dropped():
+    items = [
+        it("Asa: Calendar", "A calm calendar for iCloud, Google and Outlook"),
+        it("@ledgerhq/wallet-api-exchange-module", "Wallet-API Exchange Module for Ledger Live"),
+        it("Rent Ledger: Ontario Landlord", "Rent ledger, N4 dates and LTB-ready exports"),
+        it("Rental Receipts : r/OntarioLandlord", "ask for a copy of your ledger"),
+    ]
+    kept = [i.title for i in filter_relevant(items, Q)]
+    assert kept == ["Rent Ledger: Ontario Landlord", "Rental Receipts : r/OntarioLandlord"]
+
+
+def test_one_or_two_word_query_needs_one_match():
+    items = [it("Best habit apps"), it("Weather today")]
+    assert [i.title for i in filter_relevant(items, "habit tracker")] == ["Best habit apps"]
+
+
+def test_chinese_query_kept():
+    items = [it("记账应用 - 鲨鱼记账"), it("天气预报")]
+    assert [i.title for i in filter_relevant(items, "记账应用")] == ["记账应用 - 鲨鱼记账"]
+
+
+def test_no_keywords_keeps_everything():
+    items = [it("anything"), it("else")]
+    assert len(filter_relevant(items, "!!! ???")) == 2
+
+
+def test_short_term_matches_plural():
+    assert [i.title for i in filter_relevant([it("Best CRMs of 2026")], "crm")] == [
+        "Best CRMs of 2026"]
