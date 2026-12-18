@@ -142,3 +142,20 @@ async def test_competitors_deduped(ctx, monkeypatch):
     monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Dupes])
     r = await tools.competitors(ctx, "rent ledger")
     assert len(r.items) == 1
+
+
+async def test_pain_points_non_latin_topic_not_empty(ctx, monkeypatch):
+    from tests.unit.fakes import FakeForum
+
+    seen = []
+
+    class Rec(FakeForum):
+        name = "rec"
+
+        async def pain(self, topic, limit):
+            seen.append(topic)
+            return []
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Rec])
+    await tools.pain_points(ctx, "记账应用")
+    assert seen and all("记账应用" in t for t in seen)

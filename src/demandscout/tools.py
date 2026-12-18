@@ -119,7 +119,7 @@ async def pain_points(ctx: Context, topic: str, sources: Sequence[str] | None = 
     srcs, notes = _select(ctx, sources)
     limit = _per_source(max_items, srcs)
     # Phrase searches need a short topic: long ideas match nothing on most forums.
-    short = " ".join(keywords(topic, 3))
+    short = " ".join(keywords(topic, 3)) or topic
     runs = await asyncio.gather(
         *(run(ctx, srcs, "pain", limit=limit, topic=q) for q in [short, *queries_for(short)])
     )

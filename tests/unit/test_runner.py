@@ -4,6 +4,7 @@ import time
 from demandscout.models import Capability, Item
 from demandscout.registry import NeedsSetup, Source, run
 from tests.conftest import with_settings
+from tests.unit.fakes import FakeForum
 
 
 def item(src, n):
@@ -120,3 +121,41 @@ async def test_all_sources_down_returns_statuses(ctx):
     r = await run(ctx, srcs, "search", limit=5, query="q")
     assert r.items == []
     assert [s.status for s in r.statuses] == ["error"] * 3
+
+
+async def test_cache_key_includes_region(ctx):
+
+
+    calls = []
+
+    class Regional(FakeForum):
+        name = "regional"
+
+        async def search(self, query, limit):
+            calls.append(self.settings.region)
+            return [self._it(f"{query} in {self.settings.region}", self.settings.region)]
+
+    await run(with_settings(ctx, region="us"), [Regional(with_settings(ctx, region="us"))],
+              "search", limit=3, query="habit")
+    r = await run(with_settings(ctx, region="gb"), [Regional(with_settings(ctx, region="gb"))],
+                  "search", limit=3, query="habit")
+    assert calls == ["us", "gb"]
+    assert r.items[0].title == "habit in gb"
+
+
+async def test_bad_cache_entry_is_a_miss(ctx):
+    calls = []
+
+    class Fresh(FakeForum):
+        name = "fresh"
+
+        async def search(self, query, limit):
+            calls.append(query)
+            return [self._it("new", "n")]
+
+    src = Fresh(ctx)
+    r1 = await run(ctx, [src], "search", limit=3, query="q")
+    key = next(k for k in ctx.store._db.execute("SELECT key FROM cache").fetchall())[0]
+    ctx.store.set(key, [{"not": "an item"}], 3600)
+    r2 = await run(ctx, [src], "search", limit=3, query="q")
+    assert r1.items and r2.items[0].title == "new" and len(calls) == 2

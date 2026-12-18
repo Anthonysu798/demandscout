@@ -77,6 +77,8 @@ class Http:
         for attempt in range(MAX_RETRIES + 1):
             await self._pace(host)
             response = await self._client.request(method, url, timeout=timeout, **kw)
+            if response.status_code == 403 and response.headers.get("x-ratelimit-remaining") == "0":
+                raise RateLimited(f"{host} rate limit reached")
             if response.status_code not in RETRY_STATUSES:
                 response.raise_for_status()
                 return response

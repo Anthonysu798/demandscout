@@ -9,6 +9,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
+from pydantic import ValidationError
+
 from .cache import Store
 from .config import Settings
 from .http import Blocked, Http, RateLimited
@@ -115,7 +117,10 @@ async def run(
         if hit is None:
             return None
         value, fresh = hit
-        return [Item.model_validate(v) for v in value], fresh
+        try:
+            return [Item.model_validate(v) for v in value], fresh
+        except (ValidationError, TypeError):  # written by an older version: treat as a miss
+            return None
 
     def fail(src: Source, status: str, message: str | None) -> None:
         ms = int((time.monotonic() - started) * 1000)
@@ -136,7 +141,10 @@ async def run(
         return await asyncio.wait_for(method(limit=limit, **kwargs), ctx.settings.source_timeout)
 
     for src in eligible:
-        cache_keys[src.name] = f"{src.name}:{op}:{json.dumps(kwargs, sort_keys=True)}:{limit}"
+        scope = f"{src.settings.region}:{src.settings.mastodon_instance}"
+        cache_keys[src.name] = (
+            f"{src.name}:{op}:{json.dumps(kwargs, sort_keys=True)}:{limit}:{scope}"
+        )
         if not src.configured():
             statuses[src.name] = SourceStatus(
                 source=src.name, status="needs_setup", message=src.setup_hint

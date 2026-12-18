@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+import httpx
 import pytest
 import respx
 
@@ -99,3 +100,22 @@ async def test_x_bad_payload(ctx):
     assert c.store.spent_today("x") == 0
     respx.get(RECENT).respond(json={"data": [{"id": "1"}, {"text": "no id"}, "junk"]})
     assert await X(c).search("x", 10) == []
+
+
+@respx.mock
+async def test_x_parallel_calls_respect_cap(ctx):
+    import asyncio
+
+    c = with_settings(ctx, x_bearer_token="t", x_daily_budget_usd=1.0)
+    c.store.add_spend("x", 0.95)
+    async def slow(request):  # a real request yields to other tasks while in flight
+        await asyncio.sleep(0.01)
+        return httpx.Response(200, json={"data": [
+            {"id": str(i), "text": f"post {i}"} for i in range(10)]})
+
+    route = respx.get(RECENT).mock(side_effect=slow)
+    got = await asyncio.gather(*(X(c).search("rent ledger", 10) for _ in range(6)),
+                               return_exceptions=True)
+    assert route.call_count == 1
+    assert sum(isinstance(g, list) for g in got) == 1
+    assert c.store.spent_today("x") <= 1.0

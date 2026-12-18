@@ -10,6 +10,7 @@ from datetime import datetime
 
 import httpx
 
+from ..http import RateLimited
 from ..models import Capability, Item
 from ..registry import NeedsSetup, Source
 
@@ -53,11 +54,13 @@ class X(Source):
     async def search(self, query: str, limit: int) -> list[Item]:
         max_results = min(max(limit, 10), 100)
         cap = self.settings.x_daily_budget_usd
-        spent = self.ctx.store.spent_today("x")
-        if round(spent + max_results * USD_PER_POST, 6) > cap:
+        reserved = max_results * USD_PER_POST
+        # Check and reserve with no await in between, so parallel calls can't all pass the check.
+        if round(self.ctx.store.spent_today("x") + reserved, 6) > cap:
             raise NeedsSetup(
                 f"X daily budget of ${cap:.2f} reached; raise X_DAILY_BUDGET_USD to continue"
             )
+        self.ctx.store.add_spend("x", reserved)
         q = " ".join(query.split())[:QUERY_MAX]
         try:
             resp = await self.http.get(
@@ -69,7 +72,12 @@ class X(Source):
                 },
                 headers={"Authorization": f"Bearer {self.settings.x_bearer_token}"},
             )
+        except (httpx.TransportError, RateLimited):  # nothing was read, nothing billed
+            self.ctx.store.add_spend("x", -reserved)
+            raise
         except httpx.HTTPStatusError as exc:
+            if exc.response.status_code in (401, 402, 403, 429):  # not billed
+                self.ctx.store.add_spend("x", -reserved)
             if exc.response.status_code in (401, 403):
                 raise NeedsSetup(
                     f"X API refused the request ({exc.response.status_code}); check "
@@ -79,8 +87,10 @@ class X(Source):
         payload = resp.json()
         data = payload.get("data") if isinstance(payload, dict) else None
         if not isinstance(data, list):
+            data = []
+        self.ctx.store.add_spend("x", len(data) * USD_PER_POST - reserved)  # settle to actual
+        if not data:
             return []
-        self.ctx.store.add_spend("x", len(data) * USD_PER_POST)
         items = []
         for post in data:
             if not isinstance(post, dict):

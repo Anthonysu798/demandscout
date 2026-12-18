@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
 import re
 from collections import Counter
 from datetime import datetime
 from typing import Any
 from urllib.parse import quote
+
+import httpx
 
 from ..models import Capability, Item
 from ..registry import Source
@@ -46,6 +49,10 @@ def _tags(record: dict) -> list[str]:
     return list(seen.values())
 
 
+_TOKENS: dict[str, str] = {}  # handle -> access token (lives about 2 hours)
+_LOGINS: dict[tuple[str, int], asyncio.Future] = {}
+
+
 class Bluesky(Source):
     name = "bluesky"
     title = "Bluesky"
@@ -57,32 +64,50 @@ class Bluesky(Source):
         "(create an app password in Bluesky settings)"
     )
 
-    def __init__(self, ctx):
-        super().__init__(ctx)
-        self._token: str | None = None
-
     def configured(self) -> bool:
         return bool(self.settings.bluesky_handle and self.settings.bluesky_app_password)
 
+    async def _login(self) -> str:
+        body = {
+            "identifier": self.settings.bluesky_handle,
+            "password": self.settings.bluesky_app_password,
+        }
+        data = (await self.http.post(SESSION, json=body)).json()
+        token = data.get("accessJwt") if isinstance(data, dict) else None
+        if not token:
+            raise ValueError("Bluesky createSession returned no accessJwt")
+        return token
+
     async def _auth(self) -> str:
-        if self._token is None:
-            body = {
-                "identifier": self.settings.bluesky_handle,
-                "password": self.settings.bluesky_app_password,
-            }
-            data = (await self.http.post(SESSION, json=body)).json()
-            token = data.get("accessJwt") if isinstance(data, dict) else None
-            if not token:
-                raise ValueError("Bluesky createSession returned no accessJwt")
-            self._token = token
-        return self._token
+        """One login per handle per process: Bluesky rate-limits createSession per account."""
+        handle = self.settings.bluesky_handle or ""
+        if handle in _TOKENS:
+            return _TOKENS[handle]
+        key = (handle, id(asyncio.get_running_loop()))
+        pending = _LOGINS.get(key)
+        if pending is None:
+            pending = asyncio.ensure_future(self._login())
+            _LOGINS[key] = pending
+            pending.add_done_callback(lambda _: _LOGINS.pop(key, None))
+        token = await asyncio.shield(pending)
+        _TOKENS[handle] = token
+        return token
 
     async def _posts(self, query: str, limit: int) -> list[dict]:
-        token = await self._auth()
         params = {"q": query[:200], "limit": max(1, min(limit, 100)), "sort": "top"}
-        data = (
-            await self.http.get(SEARCH, params=params, headers={"Authorization": f"Bearer {token}"})
-        ).json()
+        for attempt in (1, 2):
+            token = await self._auth()
+            try:
+                resp = await self.http.get(
+                    SEARCH, params=params, headers={"Authorization": f"Bearer {token}"}
+                )
+                break
+            except httpx.HTTPStatusError as exc:
+                if attempt == 2 or exc.response.status_code not in (400, 401):
+                    raise
+                if _TOKENS.get(self.settings.bluesky_handle or "") == token:
+                    del _TOKENS[self.settings.bluesky_handle or ""]  # expired: log in again
+        data = resp.json()
         posts = data.get("posts") if isinstance(data, dict) else None
         return [p for p in posts or [] if isinstance(p, dict)]
 

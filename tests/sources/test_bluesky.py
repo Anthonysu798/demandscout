@@ -2,6 +2,8 @@ import copy
 import json
 from pathlib import Path
 
+import httpx
+import pytest
 import respx
 
 from demandscout.sources.bluesky import Bluesky
@@ -14,6 +16,15 @@ SEARCH = "https://bsky.social/xrpc/app.bsky.feed.searchPosts"
 
 def load(name):
     return json.loads((FIX / name).read_text())
+
+
+@pytest.fixture(autouse=True)
+def _fresh_logins():
+    from demandscout.sources import bluesky as bsky_mod
+
+    bsky_mod._TOKENS.clear()
+    yield
+    bsky_mod._TOKENS.clear()
 
 
 def keyed(ctx):
@@ -87,3 +98,33 @@ async def test_bluesky_bad_session(ctx):
     except ValueError:
         return
     raise AssertionError("expected ValueError")
+
+
+@respx.mock
+async def test_bluesky_logs_in_once_across_instances(ctx):
+    import asyncio
+
+    from demandscout.sources import bluesky as bsky_mod
+
+    bsky_mod._TOKENS.clear()
+    login = respx.post(SESSION).respond(json={"accessJwt": "jwt"})
+    respx.get(url__startswith="https://bsky.social/xrpc/app.bsky.feed.searchPosts").respond(
+        json={"posts": []})
+    c = keyed(ctx)
+    await asyncio.gather(*(Bluesky(c).search("rent", 5) for _ in range(5)))
+    await Bluesky(c).search("rent", 5)
+    assert login.call_count == 1
+
+
+@respx.mock
+async def test_bluesky_expired_token_relogs_once(ctx):
+    from demandscout.sources import bluesky as bsky_mod
+
+    bsky_mod._TOKENS.clear()
+    bsky_mod._TOKENS["me.bsky.social"] = "old"
+    login = respx.post(SESSION).respond(json={"accessJwt": "new"})
+    search = respx.get(url__startswith=SEARCH).mock(side_effect=[
+        httpx.Response(400, json={"error": "ExpiredToken"}), httpx.Response(200, json={"posts": []})])
+    assert await Bluesky(keyed(ctx)).search("rent", 5) == []
+    assert login.call_count == 1 and search.call_count == 2
+    assert search.calls[1].request.headers["Authorization"] == "Bearer new"

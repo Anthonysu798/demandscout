@@ -39,3 +39,18 @@ def test_off_topic_dropped():
 def test_one_or_two_word_query_needs_one_match():
     items = [it("Best habit apps"), it("Weather today")]
     assert [i.title for i in filter_relevant(items, "habit tracker")] == ["Best habit apps"]
+
+
+def test_chinese_query_kept():
+    items = [it("记账应用 - 鲨鱼记账"), it("天气预报")]
+    assert [i.title for i in filter_relevant(items, "记账应用")] == ["记账应用 - 鲨鱼记账"]
+
+
+def test_no_keywords_keeps_everything():
+    items = [it("anything"), it("else")]
+    assert len(filter_relevant(items, "!!! ???")) == 2
+
+
+def test_short_term_matches_plural():
+    assert [i.title for i in filter_relevant([it("Best CRMs of 2026")], "crm")] == [
+        "Best CRMs of 2026"]

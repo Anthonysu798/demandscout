@@ -109,3 +109,12 @@ async def test_local_hosts_not_paced():
         await h.get("http://localhost:8888/search")
     assert time.monotonic() - t0 < 0.5
     await h.aclose()
+
+
+@respx.mock
+async def test_403_rate_limit_header_is_rate_limited():
+    h = Http(UA, min_interval=0, retry_base=0)
+    respx.get("https://api.github.test/search").respond(403, headers={"x-ratelimit-remaining": "0"})
+    with pytest.raises(RateLimited):
+        await h.get("https://api.github.test/search")
+    await h.aclose()

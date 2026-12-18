@@ -14,11 +14,11 @@ STOPWORDS = frozenset(
     per i me we you they them he she what who whom which how why when where can could should
     would will do does did done get got make made use using used vs""".split()
 )
-_WORD = re.compile(r"[a-z0-9]+")
+_WORD = re.compile(r"\w+")
 
 
 def _tokens(text: str) -> list[str]:
-    return _WORD.findall(text.lower())
+    return [w for w in _WORD.findall(text.lower()) if w != "_"]
 
 
 def keywords(text: str, limit: int = 6) -> list[str]:
@@ -38,11 +38,16 @@ def relevance(item: Item, terms: list[str]) -> float:
     """Share of query terms that appear (by prefix stem) in the item's title or snippet."""
     if not terms:
         return 1.0
-    words = _tokens(f"{item.title} {item.snippet or ''}")
+    text = f"{item.title} {item.snippet or ''}".lower()
+    words = _tokens(text)
     hits = 0
     for t in terms:
+        if not t.isascii():  # CJK and similar have no spaces between words: match substrings
+            hits += t in text
+            continue
         stem = _stem(t)
-        if any(w == t or (len(t) >= 4 and w.startswith(stem)) for w in words):
+        if any(w == t or w in (t + "s", t + "es") or (len(t) >= 4 and w.startswith(stem))
+               for w in words):
             hits += 1
     return hits / len(terms)
 
@@ -51,5 +56,7 @@ def filter_relevant(items: Iterable[Item], query: str, min_terms: int | None = N
                     ) -> list[Item]:
     """Keep items matching at least a third of the query's keywords (at least one)."""
     terms = keywords(query)
+    if not terms:
+        return list(items)
     need = min_terms if min_terms is not None else max(1, math.ceil(len(terms) / 3))
     return [i for i in items if round(relevance(i, terms) * len(terms)) >= need]
