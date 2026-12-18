@@ -186,14 +186,15 @@ async def competitors(ctx: Context, idea: str, max_items: int = 20) -> RunResult
     return r.model_copy(update={"items": items[:max_items], "notes": notes})
 
 
-async def _complaints(ctx: Context, comps: list[Item], limit: int) -> list[Item]:
+async def _complaints(ctx: Context, comps: list[Item], limit: int, timeout: float
+                      ) -> list[Item]:
     apps = [c for c in comps if c.source == "appstore" and c.extra.get("app_id")][:3]
     store = next(iter(all_sources(ctx, ["appstore"])), None)
     if not apps or store is None or not hasattr(store, "reviews"):
         return []
+    wait = max(0.5, min(timeout, ctx.settings.source_timeout))
     got = await asyncio.gather(
-        *(asyncio.wait_for(store.reviews(a.extra["app_id"], 50), ctx.settings.source_timeout)
-          for a in apps),
+        *(asyncio.wait_for(store.reviews(a.extra["app_id"], 50), wait) for a in apps),
         return_exceptions=True,
     )
     out = []
@@ -213,13 +214,21 @@ async def validate_idea(ctx: Context, idea: str, audience: str | None = None,
     idea = clean(idea, "idea")
     ctx = _with_region(ctx, region)
     query = _with_audience(idea, audience)
-    demand, pains, comps, launches = await asyncio.gather(
+    # Reviews of the top competitors start as soon as competitors answer, and must finish
+    # within about a second of the overall budget.
+    deadline = time.monotonic() + ctx.settings.budget + 1.0
+
+    async def comps_and_complaints() -> tuple[RunResult, list[Item]]:
+        comps = await competitors(ctx, idea, max_items=max_items)
+        left = deadline - time.monotonic()
+        return comps, await _complaints(ctx, comps.items, max_items, left)
+
+    demand, pains, (comps, complaints), launches = await asyncio.gather(
         search(ctx, query, max_items=max_items),
         pain_points(ctx, query, max_items=max_items),
-        competitors(ctx, idea, max_items=max_items),
+        comps_and_complaints(),
         search(ctx, idea, sources=LAUNCH_SOURCES, max_items=max_items),
     )
-    complaints = await _complaints(ctx, comps.items, max_items)
     launch_items = [
         i for i in launches.items if i.source != "hackernews" or i.title.lower().startswith("show hn")
     ]

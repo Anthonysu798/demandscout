@@ -217,3 +217,27 @@ async def test_trending_region(ctx, monkeypatch):
 async def test_sources_status_max_items(ctx):
     r = await tools.sources_status(ctx, max_items=1)
     assert len(r.statuses) == 1
+
+
+async def test_validate_idea_stays_near_budget(ctx, monkeypatch):
+    import asyncio
+    import time
+
+    from tests.conftest import with_settings
+
+    class SlowReviews(FakeForum):
+        name = "appstore"
+
+        async def competitors(self, idea, limit):
+            return [self._it("Rent Receipts Pro", "a1", "rent receipts app", extra={"app_id": "1"})]
+
+        async def reviews(self, app_id, limit):
+            await asyncio.sleep(4)
+            return []
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [SlowReviews])
+    c = with_settings(ctx, source_timeout=5.0, budget=1.0)
+    t = time.monotonic()
+    r = await tools.validate_idea(c, "rent receipts")
+    assert time.monotonic() - t < 2.5
+    assert r.sections["Competitors"]
