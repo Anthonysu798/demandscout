@@ -1,0 +1,57 @@
+import pytest
+
+from demandscout.pain import classify, queries_for
+
+POSITIVE = [
+    ("I wish there was an app that tracked my tips", "wish"),
+    ("Why isn't there a simple invoicing tool for this?", "wish"),
+    ("Is there an app for splitting Costco runs?", "looking_for"),
+    ("Looking for a good tool to track rent receipts", "looking_for"),
+    ("Any recommendations for a habit tracker?", "looking_for"),
+    ("I'd happily pay $5 a month for this", "would_pay"),
+    ("Shut up and take my money", "would_pay"),
+    ("What's a good alternative to Notion for this?", "alternative_to"),
+    ("Need a replacement for Evernote", "alternative_to"),
+    ("It's so frustrating that the export never works", "complaint"),
+    ("I hate how it logs me out every day", "complaint"),
+    ("Way too expensive for a solo founder", "complaint"),
+]
+
+NEGATIVE = [
+    "We shipped version 2 today with dark mode",
+    "Here is my weekly update on revenue",
+    "Thanks for the great write-up",
+]
+
+
+@pytest.mark.parametrize("text,kind", POSITIVE)
+def test_classify_positive(text, kind):
+    assert classify(text) == kind
+
+
+@pytest.mark.parametrize("text", NEGATIVE)
+def test_classify_negative(text):
+    assert classify(text) is None
+
+
+def test_low_review_by_rating():
+    assert classify("Meh, it is fine I guess", rating=1) == "low_review"
+    assert classify("Meh, it is fine I guess", rating=4) is None
+
+
+def test_phrase_beats_rating():
+    assert classify("I wish there was dark mode", rating=2) == "wish"
+
+
+def test_queries_for():
+    qs = queries_for("invoicing")
+    assert qs == [
+        '"I wish there was" invoicing',
+        '"is there an app" invoicing',
+        '"alternative to" invoicing',
+        'invoicing "would pay"',
+    ]
+
+
+def test_queries_for_clips_topic():
+    assert all(len(q) < 200 + 25 for q in queries_for("x" * 500))
