@@ -286,3 +286,33 @@ async def test_pain_points_snippet_shows_the_phrase(ctx, monkeypatch):
     monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Long])
     r = await tools.pain_points(ctx, "habit tracker for ADHD")
     assert "I wish there was" in r.items[0].snippet
+
+
+async def test_complaints_about_named_competitors(ctx, monkeypatch):
+    class Market(FakeForum):
+        name = "reddit_web"
+
+        async def competitors(self, idea, limit):
+            return [self._it("Stessa: Smart Rental Manager", "c1", "rent ledger for landlords")]
+
+        async def search(self, query, limit):
+            if "Stessa" in query:
+                return [self._it("Looking for an alternative to Stessa", "a1",
+                                 "Stessa got too expensive for my two units"),
+                        self._it("Stessa tips", "a2", "how I use tags")]
+            return []
+
+        async def pain(self, topic, limit):
+            return []
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Market])
+    r = await tools.validate_idea(ctx, "rent ledger for landlords")
+    got = r.sections["Complaints about competitors"]
+    assert [i.title for i in got] == ["Looking for an alternative to Stessa"]
+    assert got[0].tags[0] == "alternative_to"
+
+
+def test_product_name():
+    assert tools.product_name("Stessa: Smart Rental Manager") == "Stessa"
+    assert tools.product_name("Rent Ledger - Apps on Google Play") == "Rent Ledger"
+    assert tools.product_name("jp1337/momo") == "momo"

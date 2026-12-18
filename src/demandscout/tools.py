@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import dataclasses
 import math
+import re
 import time
 from collections.abc import Sequence
 
@@ -191,26 +192,71 @@ async def competitors(ctx: Context, idea: str, max_items: int = 20) -> RunResult
     return r.model_copy(update={"items": items[:max_items], "notes": notes})
 
 
-async def _complaints(ctx: Context, comps: list[Item], limit: int, timeout: float
-                      ) -> list[Item]:
+COMPLAINT_SOURCES = ["reddit_web", "reddit", "hackernews", "indiehackers"]
+COMPLAINT_KINDS = ("low_review", "complaint", "wish", "alternative_to")
+_NAME_SPLIT = re.compile(r"\s+[-–—|:]\s+|:\s+|\s+\(")
+
+
+def product_name(title: str) -> str:
+    """The product's name from a listing title: 'Stessa: Smart Rental Manager' -> 'Stessa'."""
+    name = _NAME_SPLIT.split(title.strip(), maxsplit=1)[0].strip()
+    return name.rsplit("/", 1)[-1] if "/" in name and " " not in name else name
+
+
+async def _store_reviews(ctx: Context, comps: list[Item], wait: float) -> list[tuple[Item, Item]]:
     apps = [c for c in comps if c.source == "appstore" and c.extra.get("app_id")][:3]
     store = next(iter(all_sources(ctx, ["appstore"])), None)
     if not apps or store is None or not hasattr(store, "reviews"):
         return []
-    wait = max(0.5, min(timeout, ctx.settings.source_timeout))
     got = await asyncio.gather(
         *(asyncio.wait_for(store.reviews(a.extra["app_id"], 50), wait) for a in apps),
         return_exceptions=True,
     )
+    return [(app, rv) for app, reviews in zip(apps, got, strict=True)
+            if not isinstance(reviews, BaseException) for rv in reviews]
+
+
+async def _discussions(ctx: Context, comps: list[Item], limit: int) -> list[tuple[Item, Item]]:
+    """Threads about the top two competitors by name ("<name> alternative")."""
+    names: list[tuple[Item, str]] = []
+    for c in comps:
+        name = product_name(c.title)
+        if len(name) >= 3 and name.lower() not in {n.lower() for _, n in names}:
+            names.append((c, name))
+        if len(names) == 2:
+            break
+    if not names:
+        return []
+    srcs = all_sources(ctx, COMPLAINT_SOURCES)
+    runs = await asyncio.gather(
+        *(run(ctx, srcs, "search", limit=limit, query=f'"{name}" alternative') for _, name in names)
+    )
+    pairs = []
+    for (comp, name), r in zip(names, runs, strict=True):
+        pairs += [(comp, it) for it in r.items
+                  if name.lower() in f"{it.title} {it.snippet or ''}".lower()]
+    return pairs
+
+
+async def _complaints(ctx: Context, comps: list[Item], limit: int, timeout: float
+                      ) -> list[Item]:
+    """Complaints about the competitors: App Store reviews where Apple still serves them,
+    and threads naming the competitor."""
+    wait = max(0.5, min(timeout, ctx.settings.source_timeout))
+    try:
+        found = await asyncio.wait_for(
+            asyncio.gather(_store_reviews(ctx, comps, wait), _discussions(ctx, comps, 5)), wait
+        )
+    except TimeoutError:
+        return []
     out = []
-    for app, reviews in zip(apps, got, strict=True):
-        if isinstance(reviews, BaseException):
-            continue
-        for rv in reviews:
-            kind = classify(f"{rv.title} {rv.snippet or ''}", rv.engagement.get("rating"))
-            if kind in ("low_review", "complaint", "wish"):
-                out.append(rv.model_copy(update={"tags": [kind], "title": f"{app.title}: {rv.title}"}))
-    return out[:limit]
+    for comp, it in found[0] + found[1]:
+        kind = classify(f"{it.title} {it.snippet or ''}", it.engagement.get("rating"))
+        if kind in COMPLAINT_KINDS:
+            title = it.title if it.source != "appstore" else f"{comp.title}: {it.title}"
+            snippet = excerpt(it.snippet) if it.snippet else None
+            out.append(it.model_copy(update={"tags": [kind], "title": title, "snippet": snippet}))
+    return _unique(out)[:limit]
 
 
 async def validate_idea(ctx: Context, idea: str, audience: str | None = None,
