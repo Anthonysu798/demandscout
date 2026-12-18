@@ -257,3 +257,18 @@ async def test_pain_points_search_route_called_once(ctx, monkeypatch):
     monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Routed, FakeForum])
     await tools.pain_points(ctx, "rent ledger")
     assert calls == ["rent ledger"]
+
+
+async def test_pain_points_need_two_idea_keywords(ctx, monkeypatch):
+    class Mixed(FakeForum):
+        name = "mixed"
+
+        async def pain(self, topic, limit):
+            return [
+                self._it("Why do I have to tip Walmart delivery? Is there an app", "w"),
+                self._it("Is there an app to split the tip pool among restaurant staff?", "r"),
+            ]
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Mixed])
+    r = await tools.pain_points(ctx, "tip pool calculator for restaurant staff")
+    assert [i.url.rsplit("/", 1)[-1] for i in r.items] == ["r"]

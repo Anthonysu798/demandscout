@@ -170,7 +170,7 @@ async def pain_points(ctx: Context, topic: str, sources: Sequence[str] | None = 
     )
     merged = merge(runs)
     tagged = []
-    for it in filter_relevant(merged.items, short):
+    for it in filter_relevant(merged.items, topic):
         kind = classify(f"{it.title} {it.snippet or ''}", it.engagement.get("rating"))
         if kind:
             tagged.append(it.model_copy(update={"tags": [kind, *it.tags]}))
