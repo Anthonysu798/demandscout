@@ -262,7 +262,9 @@ class _SearchRoute(Source):
         found = await web_search(
             self.ctx, query, min(limit * 2, 50), list(self.domains), source=self.name
         )
-        return [self._shape(i) for i in found if self._matches(i.url)][:limit]
+        shaped = [self._shape(i) for i in found if self._matches(i.url)]
+        seen: set[str] = set()
+        return [i for i in shaped if not (i.url in seen or seen.add(i.url))][:limit]
 
     async def search(self, query: str, limit: int) -> list[Item]:
         return await self._route(query, limit)
@@ -340,6 +342,10 @@ class _StoreRoute(_SearchRoute):
             app_id = parts.path.rstrip("/").rsplit("/", 1)[-1]
         if app_id:
             item.extra["app_id"] = app_id
+            if self.id_param:  # one URL per app, whatever locale the engine linked
+                item = item.model_copy(update={
+                    "url": f"{parts.scheme}://{parts.netloc}{parts.path}?{self.id_param}={app_id}"
+                })
         return item
 
 

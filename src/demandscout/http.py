@@ -43,7 +43,7 @@ class Http:
         await self._client.aclose()
 
     async def _pace(self, host: str) -> None:
-        if self.min_interval <= 0:
+        if self.min_interval <= 0 or _is_local(host):
             return
         lock = self._host_locks.setdefault(host, asyncio.Lock())
         async with lock:
@@ -99,6 +99,12 @@ class Http:
         return await self.request(
             "POST", url, json=json, data=data, headers=headers, auth=auth, **kw
         )
+
+
+def _is_local(netloc: str) -> bool:
+    host = netloc.rsplit("@", 1)[-1]
+    host = host[1:].split("]", 1)[0] if host.startswith("[") else host.split(":", 1)[0]
+    return host in ("localhost", "127.0.0.1", "::1") or host.endswith(".localhost")
 
 
 def _retry_after(response: httpx.Response) -> float | None:

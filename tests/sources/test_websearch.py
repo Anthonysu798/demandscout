@@ -229,3 +229,15 @@ async def test_search_route_upstream_error_is_not_crash(ctx):
     respx.get(f"{SEARX}/search").mock(side_effect=httpx.ConnectError("down"))
     with pytest.raises(httpx.HTTPError):
         await IndieHackers(searx(ctx)).search("habit", 3)
+
+
+@respx.mock
+async def test_googleplay_canonical_url_dedupes_locales(ctx):
+    respx.get(f"{SEARX}/search").respond(json={"results": [
+        {"title": "Rent Ledger - Apps on Google Play", "content": "a",
+         "url": "https://play.google.com/store/apps/details?id=com.x.rent&hl=en"},
+        {"title": "Rent Ledger - Apps on Google Play", "content": "b",
+         "url": "https://play.google.com/store/apps/details?id=com.x.rent&hl=en_CA&gl=CA"},
+    ]})
+    items = await GooglePlay(searx(ctx)).competitors("rent ledger", 5)
+    assert [i.url for i in items] == ["https://play.google.com/store/apps/details?id=com.x.rent"]

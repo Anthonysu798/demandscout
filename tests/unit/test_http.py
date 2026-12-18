@@ -97,3 +97,15 @@ async def test_per_host_pacing():
     await h.get("https://f.test/x")
     assert time.monotonic() - t0 >= 0.2
     await h.aclose()
+
+
+@respx.mock
+async def test_local_hosts_not_paced():
+    # Pacing is politeness to other people's servers; the user's own SearXNG is exempt.
+    h = Http(UA, min_interval=0.5, retry_base=0)
+    respx.get("http://localhost:8888/search").respond(200)
+    t0 = time.monotonic()
+    for _ in range(3):
+        await h.get("http://localhost:8888/search")
+    assert time.monotonic() - t0 < 0.5
+    await h.aclose()

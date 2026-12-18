@@ -55,3 +55,12 @@ def test_queries_for():
 
 def test_queries_for_clips_topic():
     assert all(len(q) < 200 + 25 for q in queries_for("x" * 500))
+
+
+@pytest.mark.parametrize("text", [
+    "To all who rent out. What apps do you use to track rent?",
+    "[Landlord] Can anyone suggest a basic and free software for receipts?",
+    "Could someone recommend a good app for rent ledgers",
+])
+def test_classify_asking_for_tools(text):
+    assert classify(text) == "looking_for"

@@ -12,6 +12,7 @@ from .http import Blocked, RateLimited
 from .models import Capability, Item, RunResult, SourceStatus, Window
 from .pain import classify, queries_for
 from .registry import Context, NeedsSetup, Source, all_sources, run
+from .relevance import filter_relevant, keywords
 
 TEXT_MAX = 200
 
@@ -67,6 +68,11 @@ def _per_source(max_items: int, srcs: Sequence[Source]) -> int:
     return max(5, math.ceil(max_items / max(1, len(srcs))))
 
 
+def _unique(items: Sequence[Item]) -> list[Item]:
+    seen: set[str] = set()
+    return [i for i in items if not (i.url in seen or seen.add(i.url))]
+
+
 def merge(results: Sequence[RunResult]) -> RunResult:
     """Combine runs: dedupe items by URL (first wins), keep each source's best status."""
     seen: set[str] = set()
@@ -95,7 +101,7 @@ async def trending(ctx: Context, sources: Sequence[str] | None = None, topic: st
     topic = clean(topic, "topic") if topic and topic.strip() else None
     r = await run(ctx, srcs, "trending", limit=_per_source(max_items, srcs), topic=topic,
                   window=window)
-    return r.model_copy(update={"items": r.items[:max_items], "notes": notes})
+    return r.model_copy(update={"items": _unique(r.items)[:max_items], "notes": notes})
 
 
 async def search(ctx: Context, query: str, sources: Sequence[str] | None = None,
@@ -103,7 +109,8 @@ async def search(ctx: Context, query: str, sources: Sequence[str] | None = None,
     query = clean(query, "query")
     srcs, notes = _select(ctx, sources)
     r = await run(ctx, srcs, "search", limit=_per_source(max_items, srcs), query=query)
-    return r.model_copy(update={"items": r.items[:max_items], "notes": notes})
+    items = _unique(filter_relevant(r.items, query))
+    return r.model_copy(update={"items": items[:max_items], "notes": notes})
 
 
 async def pain_points(ctx: Context, topic: str, sources: Sequence[str] | None = None,
@@ -111,12 +118,14 @@ async def pain_points(ctx: Context, topic: str, sources: Sequence[str] | None = 
     topic = clean(topic, "topic")
     srcs, notes = _select(ctx, sources)
     limit = _per_source(max_items, srcs)
+    # Phrase searches need a short topic: long ideas match nothing on most forums.
+    short = " ".join(keywords(topic, 3))
     runs = await asyncio.gather(
-        *(run(ctx, srcs, "pain", limit=limit, topic=q) for q in [topic, *queries_for(topic)])
+        *(run(ctx, srcs, "pain", limit=limit, topic=q) for q in [short, *queries_for(short)])
     )
     merged = merge(runs)
     tagged = []
-    for it in merged.items:
+    for it in filter_relevant(merged.items, short):
         kind = classify(f"{it.title} {it.snippet or ''}", it.engagement.get("rating"))
         if kind:
             tagged.append(it.model_copy(update={"tags": [kind, *it.tags]}))
@@ -131,7 +140,8 @@ async def competitors(ctx: Context, idea: str, max_items: int = 20) -> RunResult
     idea = clean(idea, "idea")
     srcs, notes = _select(ctx, None)
     r = await run(ctx, srcs, "competitors", limit=_per_source(max_items, srcs), idea=idea)
-    return r.model_copy(update={"items": r.items[:max_items], "notes": notes})
+    items = _unique(filter_relevant(r.items, idea))
+    return r.model_copy(update={"items": items[:max_items], "notes": notes})
 
 
 async def _complaints(ctx: Context, comps: list[Item], limit: int) -> list[Item]:

@@ -94,3 +94,51 @@ async def test_health_rate_limited_is_not_error(ctx, monkeypatch):
     monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Limited])
     r = await tools.sources_status(ctx, check=True)
     assert r.statuses[0].status == "rate_limited"
+
+
+async def test_search_drops_off_topic(ctx, monkeypatch):
+    from tests.unit.fakes import FakeForum
+
+    class Noisy(FakeForum):
+        name = "noisy"
+
+        async def search(self, query, limit):
+            return [self._it("Asa: Calendar", "n1", "A calm calendar for iCloud"),
+                    self._it("Rent ledger for landlords", "n2")]
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Noisy])
+    r = await tools.search(ctx, "rent ledger for small landlords")
+    assert [i.title for i in r.items] == ["Rent ledger for landlords"]
+
+
+async def test_pain_points_uses_keywords(ctx, monkeypatch):
+    from tests.unit.fakes import FakeForum
+
+    seen = []
+
+    class Rec(FakeForum):
+        name = "rec"
+
+        async def pain(self, topic, limit):
+            seen.append(topic)
+            return []
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Rec])
+    await tools.pain_points(ctx, "rent receipts and a rent ledger for small Ontario landlords")
+    assert "rent receipts ledger" in seen
+    assert all(len(t) < 60 for t in seen)
+
+
+async def test_competitors_deduped(ctx, monkeypatch):
+    from tests.unit.fakes import FakeForum
+
+    class Dupes(FakeForum):
+        name = "dupes"
+
+        async def competitors(self, idea, limit):
+            return [self._it("Rent Ledger", "same", "rent ledger app"),
+                    self._it("Rent Ledger", "same", "rent ledger app, newer snippet")]
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Dupes])
+    r = await tools.competitors(ctx, "rent ledger")
+    assert len(r.items) == 1

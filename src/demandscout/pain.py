@@ -21,6 +21,8 @@ PATTERNS: dict[PhraseType, list[str]] = {
         r"\bany recommendations? (for|on)",
         r"\bwhat do you (all )?use (for|to)",
         r"\bhow do you (all )?(track|manage|handle)",
+        r"\bwhat (apps?|software|tools?|programs?) (do|did|would|should) (you|people|i)\b",
+        r"\b(can|could) (anyone|someone|you) (suggest|recommend)",
     ],
     "would_pay": [
         r"\bi(?:'d| would) (happily |gladly |definitely )?pay",

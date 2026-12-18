@@ -25,11 +25,12 @@ class FakeForum(Source):
         return [
             self._it("Invoices", "p1", "I wish there was a simple invoicing app"),
             self._it("Release notes", "p2", "We shipped dark mode today"),
-            self._it("Help", "p3", "Is there an app that sends rent receipts?"),
+            self._it("Help", "p3", "Is there an app that sends rent receipts and invoicing reminders?"),
         ]
 
     async def competitors(self, idea, limit):
-        return [self._it(f"Rival {i}", f"c{i}", extra={"price": "$5"}) for i in range(2)]
+        return [self._it(f"Rival {i}", f"c{i}", f"An app for {idea}", extra={"price": "$5"})
+                for i in range(2)]
 
     async def communities(self, idea, limit):
         return [self._it("r/landlord", "r1", engagement={"votes": 5})]
