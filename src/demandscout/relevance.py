@@ -56,9 +56,10 @@ def relevance(item: Item, terms: list[str]) -> float:
 
 def filter_relevant(items: Iterable[Item], query: str, min_terms: int | None = None
                     ) -> list[Item]:
-    """Keep items matching at least a third of the query's keywords (at least one)."""
+    """Keep items matching enough of the query's keywords: 1 of 1–2, else a third and at least 2."""
     terms = keywords(query)
     if not terms:
         return list(items)
-    need = min_terms if min_terms is not None else max(1, math.ceil(len(terms) / 3))
+    need = min_terms if min_terms is not None else (
+        1 if len(terms) <= 2 else max(2, math.ceil(len(terms) / 3)))
     return [i for i in items if round(relevance(i, terms) * len(terms)) >= need]

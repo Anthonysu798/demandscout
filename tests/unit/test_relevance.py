@@ -59,3 +59,11 @@ def test_short_term_matches_plural():
 def test_generic_words_are_not_keywords():
     assert keywords("habit tracker for people with ADHD") == ["habit", "tracker", "adhd"]
     assert keywords("a simple free app for small landlords") == ["app", "landlords"]
+
+
+def test_three_keywords_need_two():
+    items = [it("canvas-color-tracker", "A utility to track objects on a canvas"),
+             it("Testing My Bad Habit by a band"),
+             it("Habjour: Habit Tracker ADHD")]
+    assert [i.title for i in filter_relevant(items, "habit tracker for people with ADHD")] == [
+        "Habjour: Habit Tracker ADHD"]
