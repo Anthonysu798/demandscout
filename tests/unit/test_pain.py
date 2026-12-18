@@ -109,3 +109,23 @@ def test_excerpt_without_phrase_is_start():
 ])
 def test_classify_forum_asks(text, kind):
     assert classify(text) == kind
+
+
+@pytest.mark.parametrize("text, kind", [
+    ("Habit Tracker Recommendations? : r/todoist", "looking_for"),
+    ("Habit tracker app recommendations? : r/productivity", "looking_for"),
+    ("Best social habit tracker app? : r/Habits", "looking_for"),
+    ("What habit tracker do you use if any and why?", "looking_for"),
+    ("My landlord doesn't give me rent receipts.", "complaint"),
+    ("Landlord Not Providing Tenants Receipts and Ledgers", "complaint"),
+])
+def test_classify_titles_people_post(text, kind):
+    assert classify(text) == kind
+
+
+@pytest.mark.parametrize("text", [
+    "Best practices to modernize an application",
+    "The best habit tracker apps of 2026, reviewed",
+])
+def test_classify_listicles_untagged(text):
+    assert classify(text) is None

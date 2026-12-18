@@ -33,6 +33,9 @@ PATTERNS: dict[PhraseType, list[str]] = {
         r"\b(need|want) help (with|making|creating|building|setting)\b",
         r"\b(i'?m|i am) trying to (make|build|create|figure out|set up)\b",
         r"\bany (good |free )?(apps?|tools?|software|spreadsheets?|templates?) (for|to|that)\b",
+        r"\brecommendations?\s*\?",
+        r"\bbest\b[^.?!:]{0,60}\b(apps?|tools?|software|programs?|services?|platforms?)\s*\?",
+        r"\bwhat\b[^.?!]{0,40}\bdo (you|people|y'?all) (all )?use\b",
         r"\b(must[- ]use|best|favou?rite) (apps?|software|tools?|programs?)\b.*\?",
     ],
     "would_pay": [
@@ -49,6 +52,7 @@ PATTERNS: dict[PhraseType, list[str]] = {
         r"\b(annoying|painful|tedious) (to|that|when)\b",
         r"\bwaste of (time|money)\b",
         r"\bkilling (me|my)\b",
+        r"\b(doesn'?t|does not|won'?t|refuses to|not) (give|giving|provide|providing|send|sending)\b",
         r"\bdriving me (crazy|nuts|insane|mad)\b",
     ],
 }
