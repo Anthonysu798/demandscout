@@ -29,6 +29,10 @@ PATTERNS: dict[PhraseType, list[str]] = {
         r"\blooking for (suggestions|recommendations|advice)",
         r"\bhow do (you|people|y'?all|others) (\w+ )?(keep track|track|manage|handle|organi[sz]e)",
         r"\bpoint me in the (right )?direction",
+        r"\bhow (do|can|would|should) i (create|make|build|set up|automate)\b",
+        r"\b(need|want) help (with|making|creating|building|setting)\b",
+        r"\b(i'?m|i am) trying to (make|build|create|figure out|set up)\b",
+        r"\bany (good |free )?(apps?|tools?|software|spreadsheets?|templates?) (for|to|that)\b",
         r"\b(must[- ]use|best|favou?rite) (apps?|software|tools?|programs?)\b.*\?",
     ],
     "would_pay": [
@@ -44,6 +48,8 @@ PATTERNS: dict[PhraseType, list[str]] = {
         r"\btoo expensive\b",
         r"\b(annoying|painful|tedious) (to|that|when)\b",
         r"\bwaste of (time|money)\b",
+        r"\bkilling (me|my)\b",
+        r"\bdriving me (crazy|nuts|insane|mad)\b",
     ],
 }
 
@@ -58,18 +64,6 @@ def classify(text: str, rating: float | None = None) -> PhraseType | None:
     if rating is not None and rating <= 2:
         return "low_review"
     return None
-
-
-OR_PHRASES = [
-    "is there an app", "I wish there was", "looking for", "what do you use", "recommend",
-    "alternative to", "would pay",
-]
-
-
-def or_query(topic: str) -> str:
-    """One search-engine query that matches any pain phrase about the topic."""
-    topic = " ".join(topic.split())[:TOPIC_MAX]
-    return f"{topic} (" + " OR ".join(f'"{p}"' for p in OR_PHRASES) + ")"
 
 
 def queries_for(topic: str) -> list[str]:

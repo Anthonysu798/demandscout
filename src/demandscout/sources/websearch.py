@@ -23,7 +23,6 @@ import httpx
 from ..config import Settings
 from ..http import RateLimited
 from ..models import Capability, Item
-from ..pain import or_query
 from ..registry import Context, NeedsSetup, Source
 
 QUERY_MAX = 200
@@ -312,8 +311,9 @@ class _SearchRoute(Source):
         return await self._route(query, limit)
 
     async def pain(self, topic: str, limit: int) -> list[Item]:
-        # One query with every pain phrase OR-ed: search engines throttle bursts of queries.
-        return await self._route(or_query(topic), limit)
+        # One plain query: engines throttle bursts and handle OR badly. The phrase
+        # classifier in pain_points picks out the asks and complaints.
+        return await self._route(topic, limit)
 
     async def health(self) -> int:
         return len(await self.search("side project", 3))

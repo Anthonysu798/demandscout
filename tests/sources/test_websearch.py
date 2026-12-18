@@ -258,12 +258,13 @@ async def test_xweb_skips_other_twitter_sites_and_pain_needs_posts(ctx):
 
 
 @respx.mock
-async def test_search_route_pain_is_one_or_query(ctx):
+async def test_search_route_pain_is_one_plain_query(ctx):
+    # Engines behind SearXNG handle OR badly; the phrase classifier picks the asks out.
     route = respx.get(f"{SEARX}/search").respond(json={"results": []})
     await RedditWeb(searx(ctx)).pain("rent ledger", 5)
     assert route.call_count == 1
     q = route.calls[0].request.url.params["q"]
-    assert "rent ledger" in q and " OR " in q
+    assert "rent ledger" in q and " OR " not in q
 
 
 @respx.mock

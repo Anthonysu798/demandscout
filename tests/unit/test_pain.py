@@ -1,6 +1,6 @@
 import pytest
 
-from demandscout.pain import classify, excerpt, or_query, queries_for
+from demandscout.pain import classify, excerpt, queries_for
 
 POSITIVE = [
     ("I wish there was an app that tracked my tips", "wish"),
@@ -87,10 +87,6 @@ def test_classify_statements_stay_untagged(text):
     assert classify(text) is None
 
 
-def test_or_query():
-    q = or_query("rent ledger")
-    assert q.startswith("rent ledger (") and '"is there an app" OR' in q and q.endswith(")")
-
 
 def test_excerpt_centres_on_phrase():
     text = "Intro words. " * 40 + "Honestly I wish there was a habit tracker that works with ADHD. " + "Tail. " * 40
@@ -101,3 +97,15 @@ def test_excerpt_centres_on_phrase():
 
 def test_excerpt_without_phrase_is_start():
     assert excerpt("short text") == "short text"
+
+
+@pytest.mark.parametrize("text, kind", [
+    ("Tip pool calculator its killing my brain", "complaint"),
+    ("Scheduling shifts is driving me crazy", "complaint"),
+    ("How do I create a tip pooling spreadsheet?", "looking_for"),
+    ("[REQUEST] Need help making tip pool calculation more fair!", "looking_for"),
+    ("I am trying to make an excel spreadsheet that splits tips", "looking_for"),
+    ("Any good apps for splitting tips?", "looking_for"),
+])
+def test_classify_forum_asks(text, kind):
+    assert classify(text) == kind
