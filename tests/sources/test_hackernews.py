@@ -6,7 +6,6 @@ import respx
 from demandscout.sources.hackernews import HackerNews
 
 FIX = Path(__file__).parent.parent / "fixtures" / "hackernews"
-FB = "https://hacker-news.firebaseio.com/v0"
 ALGOLIA = "https://hn.algolia.com/api/v1/search"
 
 
@@ -15,15 +14,22 @@ def load(name):
 
 
 @respx.mock
-async def test_hackernews_trending(ctx):
-    ids = load("topstories.json")
-    respx.get(f"{FB}/topstories.json").respond(json=ids)
-    for i in ids:
-        respx.get(f"{FB}/item/{i}.json").respond(json=load(f"item_{i}.json"))
+async def test_hackernews_trending_day_is_one_request(ctx):
+    route = respx.get(ALGOLIA).respond(json=load("algolia_stories.json"))
     items = await HackerNews(ctx).trending(None, "day", 3)
-    assert len(items) == 3
-    assert all(i.title and i.url and i.source == "hackernews" for i in items)
-    assert "points" in items[0].engagement
+    assert route.call_count == 1
+    assert route.calls[0].request.url.params["tags"] == "front_page"
+    assert len(items) == 3 and "points" in items[0].engagement
+
+
+@respx.mock
+async def test_hackernews_trending_week_ranked_window(ctx):
+    route = respx.get(ALGOLIA).respond(json=load("algolia_stories.json"))
+    await HackerNews(ctx).trending(None, "week", 80)
+    params = route.calls[0].request.url.params
+    assert route.call_count == 1
+    assert params["tags"] == "story" and "created_at_i>" in params["numericFilters"]
+    assert int(params["hitsPerPage"]) == 80
 
 
 @respx.mock
