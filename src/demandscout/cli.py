@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import logging
 import sys
 from collections.abc import Sequence
 
@@ -83,7 +84,14 @@ async def _run(args: argparse.Namespace) -> tuple[str, int]:
         await ctx.http.aclose()
 
 
+def quiet_libraries() -> None:
+    """httpx logs every request at INFO; that floods MCP client logs."""
+    for name in ("httpx", "httpcore"):
+        logging.getLogger(name).setLevel(logging.WARNING)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
+    quiet_libraries()
     args = _parser().parse_args(argv)
     if args.cmd is None:
         from .server import serve_stdio

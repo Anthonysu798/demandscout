@@ -40,3 +40,13 @@ def test_cli_doctor_exit_code(capsys):
 def test_cli_empty_query_message(capsys):
     assert cli.main(["search", "  "]) == 2
     assert "must not be empty" in capsys.readouterr().err
+
+
+def test_http_library_logs_quiet():
+    import logging
+
+    from demandscout import cli
+
+    logging.getLogger("httpx").setLevel(logging.INFO)
+    cli.quiet_libraries()
+    assert logging.getLogger("httpx").level == logging.WARNING
