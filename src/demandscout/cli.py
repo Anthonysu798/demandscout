@@ -82,8 +82,9 @@ async def _run(args: argparse.Namespace) -> tuple[str, int]:
             case "doctor":
                 r = await tools.sources_status(ctx, check=True)
                 code = 1 if any(s.status == "error" for s in r.statuses) else 0
-                return render(r, "json" if args.json else "compact"), code
-        return render(r, "json" if args.json else "compact"), 0
+                return render(r, "json" if args.json else "compact", status_only=True), code
+        fmt = "json" if args.json else "compact"
+        return render(r, fmt, status_only=args.cmd == "sources"), 0
     finally:
         await ctx.http.aclose()
 

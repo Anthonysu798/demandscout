@@ -69,8 +69,10 @@ def _items(items: list[Item]) -> list[str]:
 
 
 def render(
-    result: RunResult, fmt: Literal["compact", "json"] = "compact", title: str | None = None
+    result: RunResult, fmt: Literal["compact", "json"] = "compact", title: str | None = None,
+    status_only: bool = False,
 ) -> str:
+    """Markdown (compact) or JSON. status_only: a source report with no result list."""
     if fmt == "json":
         return result.model_dump_json()
     lines: list[str] = []
@@ -79,7 +81,7 @@ def render(
     if result.sections:
         for name, items in result.sections.items():
             lines += [f"## {name}", *_items(items), ""]
-    if result.items or not result.sections:
+    if result.items or not (result.sections or status_only):
         lines += [*_items(result.items), ""]
     if result.notes:
         lines += [f"- {n}" for n in result.notes] + [""]

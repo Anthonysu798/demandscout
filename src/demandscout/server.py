@@ -87,12 +87,12 @@ def build_server(ctx: Context | None = None) -> MCPServer:
             holder["ctx"] = make_context()
         return holder["ctx"]
 
-    async def answer(coro, fmt: Format, title: str) -> str:
+    async def answer(coro, fmt: Format, title: str, status_only: bool = False) -> str:
         try:
             result: RunResult = await coro
         except ValueError as exc:
             raise ToolError(str(exc)) from exc
-        return render(result, fmt, title=title)
+        return render(result, fmt, title=title, status_only=status_only)
 
     @server.tool(annotations=READ_ONLY)
     async def trending(topic: str | None = None, window: Window = "week",
@@ -146,7 +146,8 @@ def build_server(ctx: Context | None = None) -> MCPServer:
                            format: Format = "compact") -> str:
         """List every source with its status, what it's used for and what key or setup it needs.
         check=true tests each source live (takes a few seconds)."""
-        return await answer(tools.sources_status(get_ctx(), check, max_items), format, "Sources")
+        return await answer(tools.sources_status(get_ctx(), check, max_items), format, "Sources",
+                            status_only=True)
 
     for p in skill_prompts():
         server.add_prompt(
