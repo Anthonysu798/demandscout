@@ -1,0 +1,17 @@
+# Free, keyless search route for DemandScout: a private SearXNG instance on localhost.
+#   docker compose -f docker-compose.searxng.yml up -d
+#   export SEARXNG_URL=http://localhost:8888
+services:
+  searxng:
+    image: searxng/searxng:latest
+    container_name: demandscout-searxng
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8888:8080"
+    volumes:
+      - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
+    environment:
+      # Overrides server.secret_key in settings.yml. Set your own random value:
+      #   export SEARXNG_SECRET=$(openssl rand -hex 32)
+      - SEARXNG_SECRET=${SEARXNG_SECRET:-change-me-demandscout-local-only}
+      - SEARXNG_BASE_URL=http://localhost:8888/

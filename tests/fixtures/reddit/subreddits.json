@@ -1,0 +1,10 @@
+{
+ "kind": "Listing",
+ "data": {
+  "children": [
+   {"kind": "t5", "data": {"display_name": "productivity", "display_name_prefixed": "r/productivity", "url": "/r/productivity/", "public_description": "Tips and tools for getting things done.", "subscribers": 3200000, "over18": false, "created_utc": 1209000000.0}},
+   {"kind": "t5", "data": {"display_name": "habits", "display_name_prefixed": "r/habits", "url": "/r/habits/", "public_description": "Build good habits, break bad ones.", "subscribers": 410000, "over18": false, "created_utc": 1300000000.0}},
+   {"kind": "t5", "data": {"display_name": "nsfwhabits", "display_name_prefixed": "r/nsfwhabits", "url": "/r/nsfwhabits/", "public_description": "", "subscribers": 10, "over18": true}}
+  ]
+ }
+}

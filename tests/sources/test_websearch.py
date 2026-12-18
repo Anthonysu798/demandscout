@@ -1,0 +1,231 @@
+import json
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import httpx
+import pytest
+import respx
+
+from demandscout.models import Capability
+from demandscout.registry import NeedsSetup, run
+from demandscout.sources.websearch import (
+    ChromeStore,
+    GooglePlay,
+    IndieHackers,
+    RedditWeb,
+    XWeb,
+    web_search,
+)
+from tests.conftest import with_settings
+
+FIX = Path(__file__).parent.parent / "fixtures" / "websearch"
+SEARX = "http://searx.test"
+BRAVE = "https://api.search.brave.com/res/v1/web/search"
+TAVILY = "https://api.tavily.com/search"
+EXA = "https://api.exa.ai/search"
+ROUTE_CLASSES = [IndieHackers, XWeb, RedditWeb, GooglePlay, ChromeStore]
+
+
+def load(name):
+    return json.loads((FIX / name).read_text())
+
+
+def searx(ctx):
+    return with_settings(ctx, searxng_url=SEARX)
+
+
+# --- providers -----------------------------------------------------------------------
+
+
+async def test_websearch_needs_setup_without_provider(ctx):
+    with pytest.raises(NeedsSetup, match="SEARXNG_URL"):
+        await web_search(ctx, "habit tracker", 5)
+    assert all(not cls(ctx).configured() for cls in ROUTE_CLASSES)
+
+
+async def test_websearch_provider_without_key_needs_setup(ctx):
+    c = with_settings(ctx, search_provider="brave")
+    with pytest.raises(NeedsSetup):
+        await web_search(c, "habit tracker", 5)
+
+
+@respx.mock
+async def test_websearch_searxng_request_and_parse(ctx):
+    route = respx.get(f"{SEARX}/search").respond(json=load("searxng_indiehackers.json"))
+    items = await web_search(searx(ctx), "habit tracker", 3, "indiehackers.com", source="t")
+    params = route.calls[0].request.url.params
+    assert params["format"] == "json"
+    assert params["q"] == "habit tracker site:indiehackers.com"
+    assert len(items) == 3
+    assert all(i.title and i.url and i.via == "search" and i.source == "t" for i in items)
+    assert items[0].snippet
+
+
+@respx.mock
+async def test_websearch_searxng_json_disabled_needs_setup(ctx):
+    respx.get(f"{SEARX}/search").respond(403, text="Forbidden")
+    with pytest.raises(NeedsSetup, match="json"):
+        await web_search(searx(ctx), "habit tracker", 3)
+
+
+@respx.mock
+async def test_websearch_searxng_engines_down_is_rate_limited(ctx):
+    from demandscout.http import RateLimited
+
+    respx.get(f"{SEARX}/search").respond(json={"results": [], "unresponsive_engines": [
+        ["google cse", "Suspended: too many requests"], ["duckduckgo", "CAPTCHA"]]})
+    with pytest.raises(RateLimited, match="google cse"):
+        await web_search(searx(ctx), "habit tracker", 3)
+    result = await run(searx(ctx), [IndieHackers(searx(ctx))], "search", limit=3, query="h")
+    assert result.statuses[0].status == "rate_limited"
+
+
+@respx.mock
+async def test_websearch_brave_request_and_parse(ctx):
+    route = respx.get(BRAVE).respond(json=load("brave.json"))
+    c = with_settings(ctx, brave_api_key="bk-test")
+    items = await web_search(c, "habit tracker", 5, "indiehackers.com")
+    req = route.calls[0].request
+    assert req.headers["X-Subscription-Token"] == "bk-test"
+    assert req.url.params["q"] == "habit tracker site:indiehackers.com"
+    assert len(items) == 2  # the untitled result is dropped
+    assert "<strong>" not in items[0].title and "<strong>" not in (items[0].snippet or "")
+    assert items[0].published is not None and items[0].published.year == 2026
+
+
+@respx.mock
+async def test_websearch_tavily_request_and_parse(ctx):
+    route = respx.post(TAVILY).respond(json=load("tavily.json"))
+    c = with_settings(ctx, tavily_api_key="tv-test")
+    items = await web_search(c, "habit tracker", 5, ["reddit.com", "old.reddit.com"])
+    req = route.calls[0].request
+    body = json.loads(req.content)
+    assert req.headers["Authorization"] == "Bearer tv-test"
+    assert body["query"] == "habit tracker"  # domain filter, not site:
+    assert body["include_domains"] == ["reddit.com", "old.reddit.com"]
+    assert len(items) == 2 and items[0].published is not None
+
+
+@respx.mock
+async def test_websearch_exa_request_and_parse(ctx):
+    route = respx.post(EXA).respond(json=load("exa.json"))
+    c = with_settings(ctx, exa_api_key="exa-test")
+    items = await web_search(c, "habit tracker", 5, "chromewebstore.google.com")
+    req = route.calls[0].request
+    body = json.loads(req.content)
+    assert req.headers["x-api-key"] == "exa-test"
+    assert body["includeDomains"] == ["chromewebstore.google.com"]
+    assert body["query"] == "habit tracker"
+    assert len(items) == 2 and items[0].snippet
+
+
+@respx.mock
+async def test_websearch_explicit_provider_wins(ctx):
+    route = respx.post(EXA).respond(json=load("exa.json"))
+    c = with_settings(ctx, search_provider="exa", exa_api_key="k", searxng_url=SEARX)
+    await web_search(c, "x", 2)
+    assert route.called
+
+
+@respx.mock
+async def test_websearch_clips_query(ctx):
+    route = respx.get(f"{SEARX}/search").respond(json={"results": []})
+    await web_search(searx(ctx), "a" * 500, 3, "x.com")
+    assert route.calls[0].request.url.params["q"] == "a" * 200 + " site:x.com"
+
+
+@respx.mock
+async def test_websearch_bad_payload(ctx):
+    respx.get(f"{SEARX}/search").respond(json={})
+    assert await web_search(searx(ctx), "x", 3) == []
+    respx.get(f"{SEARX}/search").respond(text="<html>nope</html>")
+    with pytest.raises(ValueError):
+        await web_search(searx(ctx), "x", 3)
+
+
+# --- search-route sources ------------------------------------------------------------
+
+
+@respx.mock
+async def test_indiehackers_search(ctx):
+    respx.get(f"{SEARX}/search").respond(json=load("searxng_indiehackers.json"))
+    src = IndieHackers(searx(ctx))
+    assert src.configured() and src.via == "search"
+    items = await src.search("habit tracker", 5)
+    assert len(items) >= 1
+    assert all(i.source == "indiehackers" and i.via == "search" for i in items)
+    assert all(urlsplit(i.url).hostname.endswith("indiehackers.com") for i in items)
+    assert not any(i.title.endswith("Indie Hackers") for i in items)
+
+
+@respx.mock
+async def test_reddit_web_extracts_subreddits(ctx):
+    route = respx.get(f"{SEARX}/search").respond(json=load("searxng_reddit.json"))
+    items = await RedditWeb(searx(ctx)).communities("habit tracker", 10)
+    assert "site:reddit.com" in route.calls[0].request.url.params["q"]
+    by_url = {i.url: i for i in items}
+    assert "https://www.reddit.com/r/ProductivityApps/" in by_url
+    assert by_url["https://www.reddit.com/r/ProductivityApps/"].engagement["votes"] == 3
+    assert by_url["https://www.reddit.com/r/productivity/"].engagement["votes"] == 2
+    assert items[0].title == "r/ProductivityApps"  # most mentioned first
+    assert len(by_url) == len(items)  # unique
+    assert all(i.source == "reddit_web" for i in items)
+
+
+@respx.mock
+async def test_x_web_keeps_twitter_results(ctx):
+    respx.get(f"{SEARX}/search").respond(json={"results": [
+        {"title": "a on X", "url": "https://x.com/a/status/1", "content": "hi"},
+        {"title": "b on Twitter", "url": "https://twitter.com/b/status/2", "content": "yo"},
+        {"title": "elsewhere", "url": "https://example.com/x.com", "content": "no"},
+    ]})
+    items = await XWeb(searx(ctx)).search("habit tracker", 5)
+    assert [i.url for i in items] == ["https://x.com/a/status/1", "https://twitter.com/b/status/2"]
+
+
+@respx.mock
+async def test_googleplay_competitors_clean_titles(ctx):
+    respx.get(f"{SEARX}/search").respond(json=load("searxng_googleplay.json"))
+    items = await GooglePlay(searx(ctx)).competitors("habit tracker", 5)
+    assert items and all("Google Play" not in i.title for i in items)
+    assert all(i.url.startswith("https://play.google.com/store/apps") for i in items)
+    assert items[0].extra.get("app_id")
+
+
+@respx.mock
+async def test_chromestore_competitors(ctx):
+    respx.post(EXA).respond(json=load("exa.json"))
+    items = await ChromeStore(with_settings(ctx, exa_api_key="k")).competitors("habit", 5)
+    assert [i.title for i in items] == ["Habit Tracker", "Habit Squares: Bullet Journal Habit Tracker"]
+    assert all(i.source == "chromestore" for i in items)
+
+
+@pytest.mark.parametrize("cls", ROUTE_CLASSES)
+@respx.mock
+async def test_search_route_never_fetches_target(ctx, cls):
+    respx.get(f"{SEARX}/search").respond(json=load("searxng_reddit.json"))
+    src = cls(searx(ctx))
+    ops = {
+        Capability.SEARCH: lambda: src.search("habit tracker", 5),
+        Capability.PAIN: lambda: src.pain("habit tracker", 5),
+        Capability.COMPETITORS: lambda: src.competitors("habit tracker", 5),
+        Capability.COMMUNITY: lambda: src.communities("habit tracker", 5),
+    }
+    for cap, call in ops.items():
+        if cap in src.capabilities:
+            await call()
+    hosts = {c.request.url.host for c in respx.calls}
+    assert hosts == {"searx.test"}
+    assert src.setup_hint and "docker compose -f docker-compose.searxng.yml up -d" in src.setup_hint
+
+
+async def test_search_route_needs_setup_through_runner(ctx):
+    result = await run(ctx, [IndieHackers(ctx)], "search", limit=3, query="habit")
+    assert result.statuses[0].status == "needs_setup"
+
+
+@respx.mock
+async def test_search_route_upstream_error_is_not_crash(ctx):
+    respx.get(f"{SEARX}/search").mock(side_effect=httpx.ConnectError("down"))
+    with pytest.raises(httpx.HTTPError):
+        await IndieHackers(searx(ctx)).search("habit", 3)

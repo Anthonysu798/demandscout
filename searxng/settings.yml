@@ -1,0 +1,31 @@
+# SearXNG settings for DemandScout's search route (private, localhost only).
+# Docs: https://docs.searxng.org/admin/settings/index.html
+use_default_settings: true
+
+general:
+  instance_name: "DemandScout SearXNG"
+
+server:
+  # CHANGE THIS: the SEARXNG_SECRET environment variable overrides it
+  # (docker-compose.searxng.yml passes it through). Generate one with: openssl rand -hex 32
+  secret_key: "change-me-demandscout-local-only"
+  # The rate limiter is for public instances; this one only listens on localhost.
+  limiter: false
+  public_instance: false
+  image_proxy: false
+  bind_address: "0.0.0.0"
+  port: 8080
+
+search:
+  safe_search: 0
+  # json is required: DemandScout calls /search?format=json
+  formats:
+    - html
+    - json
+
+# A second engine that honors the site: operator shares the load with the default
+# Google CSE engine, which pauses itself for a few minutes after a burst of queries.
+# (Tested 2026-12: brave and mwmbl ignore site:; bing, qwant, google and yep were refused.)
+engines:
+  - name: yahoo
+    disabled: false

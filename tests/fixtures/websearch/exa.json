@@ -1,0 +1,8 @@
+{
+ "requestId": "b5947044c4b78efa9552a7c89b306d95",
+ "resolvedSearchType": "neural",
+ "results": [
+  {"id": "https://chromewebstore.google.com/detail/habit-tracker/ikcpbmlbgoknannnfcnfhmohpcnlphmn", "title": "Habit Tracker - Chrome Web Store", "url": "https://chromewebstore.google.com/detail/habit-tracker/ikcpbmlbgoknannnfcnfhmohpcnlphmn", "publishedDate": "2025-06-11T00:00:00.000Z", "author": null, "text": "Track your daily habits right from a new tab."},
+  {"id": "https://chromewebstore.google.com/detail/habit-squares-bullet-jour/pbbbmoikigmnomamfpofaifplcjjpijn", "title": "Habit Squares: Bullet Journal Habit Tracker - Chrome Web Store", "url": "https://chromewebstore.google.com/detail/habit-squares-bullet-jour/pbbbmoikigmnomamfpofaifplcjjpijn", "publishedDate": null, "text": "A simple bullet-journal style habit grid."}
+ ]
+}
