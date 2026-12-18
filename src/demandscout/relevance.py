@@ -12,7 +12,9 @@ STOPWORDS = frozenset(
     """a an and the for of to in on with without my your our their his her its that this these
     those it is are be been was were by as at from or but not no into onto about over under via
     per i me we you they them he she what who whom which how why when where can could should
-    would will do does did done get got make made use using used vs""".split()
+    would will do does did done get got make made use using used vs
+    people person someone everyone anyone users user thing things way ways best good better
+    new simple easy free small big lot lots really very just like""".split()
 )
 _WORD = re.compile(r"\w+")
 

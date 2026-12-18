@@ -10,7 +10,7 @@ def it(title, snippet=None):
 
 
 def test_keywords_drops_stopwords_and_dupes():
-    assert keywords(Q) == ["rent", "receipts", "ledger", "small", "ontario", "landlords"]
+    assert keywords(Q) == ["rent", "receipts", "ledger", "ontario", "landlords"]
 
 
 def test_keywords_limit():
@@ -54,3 +54,8 @@ def test_no_keywords_keeps_everything():
 def test_short_term_matches_plural():
     assert [i.title for i in filter_relevant([it("Best CRMs of 2026")], "crm")] == [
         "Best CRMs of 2026"]
+
+
+def test_generic_words_are_not_keywords():
+    assert keywords("habit tracker for people with ADHD") == ["habit", "tracker", "adhd"]
+    assert keywords("a simple free app for small landlords") == ["app", "landlords"]
