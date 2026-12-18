@@ -6,11 +6,21 @@ DemandScout is an open-source [MCP](https://modelcontextprotocol.io) server plus
 
 It's for indie developers, side-project builders and anyone stuck on "what should I build?".
 
+Real output of `validate_idea` for "rent receipts and a rent ledger for small Ontario landlords" (December 2026, no API keys, trimmed). Your AI reads this and scores the idea, citing the links:
+
 ```text
-You:    Is "rent receipts for small landlords" worth building?
-Claude: (calls validate_idea) Pivot — 5/10.
-        Demand 2/3: three r/Landlord threads asking for this in 2026 [links] …
-        Willingness to pay 1/3: …   Competition gap 2/2: …   Build effort 0/2 → 2/2: …
+## Pain points
+1. To all who rent out. What apps do you use to track ... — I primarily use excel for cost
+   tracking however over the past year got a subscription to "RentRedi" … (reddit_web · #looking_for)
+2. [Landlord] Can anyone suggest a basic and free software ... — I think the license is $4 or $5
+   as a one time charge … (reddit_web · #looking_for)
+
+## Competitors
+1. Rent Ledger: Ontario Landlord — Rent ledger, N4 dates and LTB-ready exports for Ontario
+   small landlords (googleplay) <https://play.google.com/store/apps/details?id=com.nlt.rentledger>
+2. Rent Receipt Generator — Generate custom rent receipts for any country … (chromestore)
+3. Landlord Ledger — helps small landlords organize rental property records, leases, rent,
+   receipts … (appstore · 5★, 4 reviews · Free)
 ```
 
 ## What you get
