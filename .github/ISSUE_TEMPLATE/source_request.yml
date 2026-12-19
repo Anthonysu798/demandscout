@@ -1,0 +1,36 @@
+name: New source
+description: Suggest a site or API DemandScout should search
+labels: [enhancement]
+body:
+  - type: input
+    id: site
+    attributes:
+      label: Site or API
+      placeholder: https://…
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What would it add?
+      description: Which tools would use it (trending, pain points, competitors, find users), and what it has that current sources don't.
+    validations:
+      required: true
+  - type: dropdown
+    id: access
+    attributes:
+      label: How can it be reached?
+      description: DemandScout only uses official APIs, feeds, robots.txt-allowed pages or the search route. See CONTRIBUTING.md.
+      options:
+        - Official API
+        - RSS or Atom feed
+        - Public page that robots.txt allows
+        - Only through a search engine
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: docs
+    attributes:
+      label: Docs, limits and terms
+      description: Links to the API docs, rate limits and terms of use, if you know them.
