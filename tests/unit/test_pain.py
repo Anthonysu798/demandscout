@@ -176,3 +176,48 @@ def test_classify_explainers_and_launches_stay_untagged(text):
 ])
 def test_classify_questions_about_options(text, kind):
     assert classify(text) == kind
+
+
+@pytest.mark.parametrize("text, rating, kind", [
+    # Specific signals beat the broad question patterns
+    ("I'd happily pay for a tool that tracks rent. How do I find one?", None, "would_pay"),
+    ("Willing to pay for this! Any tips on where to find it?", None, "would_pay"),
+    ("What's the best way to replace Mailchimp? Looking for alternatives to it", None,
+     "alternative_to"),
+    ("Doesn't work at all, any tips?", None, "complaint"),
+    ("Worst app ever. Waste of money. How do I cancel?", None, "complaint"),
+    ("Terrible, keeps crashing. How can I get a refund?", 1, "low_review"),
+])
+def test_specific_signals_beat_broad_questions(text, rating, kind):
+    assert classify(text, rating) == kind
+
+
+@pytest.mark.parametrize("text", [
+    "How can we help you today?",
+    "How can I help you? Our support team is available 24/7",
+    "Please allow 3-5 days for delivery",
+    "Please add your name to the list",
+    "Please support our sponsors",
+    "We would love to see you at our event",
+    "It would be nice to have you",
+    "Hi, I'd love to see your portfolio",
+    "Is it good for kids?",
+    "Is meal prepping good for weight loss?",
+    "Good luck for the new year, everyone?",
+    "Any ideas welcome in our newsletter",
+    "Earnings: very slow growth in Q3",
+    "very difficult weather expected this weekend",
+    "Hard work: really hard decisions we made this year",
+    "Nightmare on Elm Street review",
+    "Companies struggle to hire in 2026",
+    "Jobs: tired of your commute? Join us",
+])
+def test_broad_patterns_skip_boilerplate(text):
+    assert classify(text) is None
+
+
+def test_excerpt_centres_on_the_phrase_that_decided_the_tag():
+    text = ("Good morning, how can I do x? " + "filler " * 40
+            + "Honestly I wish there was a better tool for this. " + "tail " * 40)
+    assert classify(text) == "wish"
+    assert "I wish there was a better tool" in excerpt(text)

@@ -7,16 +7,17 @@
 | Topic | 0.3.1 | 0.3.2 |
 |---|---|---|
 | a tool that turns flaky CI test failures into GitHub issues | 1 | 20 |
-| invoicing for freelance designers | 0 | 10 |
+| invoicing for freelance designers | 0 | 8 |
 | habit tracker for people with ADHD | 1 | 8 |
-| rent receipts for small landlords | 1 | 3 |
-| meal planning for diabetics | 0 | 3 |
+| rent receipts for small landlords | 1 | 2 |
+| meal planning for diabetics | 0 | 2 |
 
 ### Changed
-- **More ways people ask and complain are recognised:** how-to questions ("How can I retry a failed test?", "how do you detect flaky tests?"), "best way to", "need advice", "any tips", "good … for …?", "asking for help", feature requests ("[Feature] …", "Please support …", "It would be great if …"), and complaints such as "making me crazy", "so hard to fix", "struggling with", "sick of". Explainers, launches and job threads still stay untagged.
+- **More ways people ask and complain are recognised:** how-to questions ("How can I retry a failed test?", "how do you detect flaky tests?"), "best way to", "need advice", "any tips", "good … for …?", "asking for help", feature requests ("[Feature] …", "Please support …", "It would be great if …"), and complaints such as "making me crazy", "sooo hard to fix", "I'm struggling with", "sick of". These broad phrasings are checked last, after the specific ones ("I'd pay", "alternative to", "doesn't work") and a 1–2 star rating, so they never hide a stronger signal. Explainers, launches, support-page boilerplate and job threads stay untagged.
 - **20 candidates per source** before the pain-phrase filter, up from about 5; the filter drops most of them. Requests cost the same. The X API, which charges per post read, keeps its normal share.
-- **Reddit gets a second search** with "recommendations" added, which finds people asking for options; the plain search mostly finds discussions. Other web-search routes still make one search.
-- **Word forms match:** "diabetics" matches "diabetes", "planning" matches "plans", "invoicing" matches "invoice" (a shared root of 4+ letters covering 3/4 of the shorter word). This applies to every tool's relevance filter.
+- **Reddit gets a second search** with "recommendations" added, which finds people asking for options; the plain search mostly finds discussions. The two lists are interleaved, and the second search is optional: it gets half the source's time, and if either search fails the other's results are kept. Other web-search routes still make one search.
+- **Word forms match:** "diabetics" matches "diabetes", "planning" matches "plans", "invoicing" matches "invoice" (the same root once a common ending such as -s, -es, -ing, -ics or -ation is removed; "hard" still doesn't match "hardware"). This applies to every tool's relevance filter.
+- **Excerpts centre on the phrase that decided the tag.**
 - **Most relevant first:** pain points are ranked by keywords in the title, then in the text, so a feature request that only mentions the topic in passing ranks below one about it.
 
 `validate_idea` takes the same time (7 s for the ADHD habit tracker) and its Pain points section went from 1 to 8 signals.

@@ -347,3 +347,45 @@ async def test_reddit_web_pain_keeps_plain_results_if_second_search_fails(ctx):
     respx.get(f"{SEARX}/search").mock(side_effect=answer)
     items = await RedditWeb(searx(ctx)).pain("habit tracker", 10)
     assert [i.url.split("/")[-3] for i in items] == ["1"]
+
+
+@respx.mock
+async def test_reddit_web_pain_keeps_asks_if_plain_search_fails(ctx):
+    def answer(request):
+        if "recommendations" in request.url.params["q"]:
+            return httpx.Response(200, json={"results": [_row(3)]})
+        return httpx.Response(503)
+
+    respx.get(f"{SEARX}/search").mock(side_effect=answer)
+    items = await RedditWeb(searx(ctx)).pain("habit tracker", 10)
+    assert [i.url.split("/")[-3] for i in items] == ["3"]
+
+
+@respx.mock
+async def test_reddit_web_pain_interleaves_so_asks_survive_the_limit(ctx):
+    def answer(request):
+        asks = "recommendations" in request.url.params["q"]
+        return httpx.Response(200, json={"results": [_row(n + (100 if asks else 0))
+                                                     for n in range(1, 21)]})
+
+    respx.get(f"{SEARX}/search").mock(side_effect=answer)
+    items = await RedditWeb(searx(ctx)).pain("habit tracker", 4)
+    assert [i.url.split("/")[-3] for i in items] == ["1", "101", "2", "102"]
+
+
+async def test_reddit_web_pain_slow_asks_search_does_not_lose_plain_results(ctx, monkeypatch):
+    import asyncio
+
+    from demandscout.models import Item
+
+    src = RedditWeb(with_settings(searx(ctx), source_timeout=1.0))
+
+    async def route(query, limit):
+        if "recommendations" in query:
+            await asyncio.sleep(5)
+        return [Item(title="Plain", url="https://www.reddit.com/r/x/comments/1/p/",
+                     source="reddit_web", via="search")]
+
+    monkeypatch.setattr(src, "_route", route)
+    items = await asyncio.wait_for(src.pain("habit tracker", 5), 1.0)
+    assert [i.title for i in items] == ["Plain"]

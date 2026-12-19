@@ -14,12 +14,8 @@ PATTERNS: dict[PhraseType, list[str]] = {
         r"\bi wish (there was|there were|there's|someone would|it (had|could|would))",
         r"\bwhy (isn'?t|is there no|doesn'?t) (there|anyone|anybody)",
         r"\bsomeone (should|needs to) (build|make)",
-        # Feature requests (GitHub issues and forum posts)
         r"^\[(feature|feat|feature request|enhancement)\]",
         r"\bfeature request\b",
-        r"\bplease (add|support|consider adding|allow)\b",
-        r"\bit would be (great|nice|awesome|amazing|helpful) (if|to)\b",
-        r"\b(i'?d|i would|would) love (to see|it if)\b",
     ],
     "looking_for": [
         r"\bis there (an?|any) (app|tool|service|way|site|website|extension|plugin)",
@@ -43,15 +39,6 @@ PATTERNS: dict[PhraseType, list[str]] = {
         r"\bbest\b[^.?!:]{0,60}\b(apps?|tools?|software|programs?|services?|platforms?)\s*\?",
         r"\bwhat\b[^.?!]{0,40}\bdo (you|people|y'?all) (all )?(use|have|recommend|follow)\b",
         r"\b(must[- ]use|best|favou?rite) (apps?|software|tools?|programs?)\b.*\?",
-        # How-to questions: a person asking how to do it, ending in a question mark
-        r"\bhow (can|do|should|would) (i|we)\b[^.?!]{0,80}\?",
-        r"\bhow do (you|people|y'?all|others)\b[^.?!]{0,80}\?",
-        r"^best way to\b",
-        r"\bwhat'?s the (best|easiest|simplest) way to\b",
-        r"\b(need|want|looking for) (some |any )?(advice|tips|suggestions|pointers)\b",
-        r"\bany (tips|advice|ideas|suggestions|pointers)\b",
-        r"\basking for (help|advice|suggestions|recommendations|tips)\b",
-        r"\b(good|best|recommended|decent) (?!alternatives?\b)[^.?!]{0,50}\bfor\b[^.?!]{0,40}\?",
     ],
     "would_pay": [
         r"\bi(?:'d| would) (happily |gladly |definitely )?pay",
@@ -69,26 +56,64 @@ PATTERNS: dict[PhraseType, list[str]] = {
         r"\bkilling (me|my)\b",
         r"\b(doesn'?t|does not|won'?t|refuses to|not) (give|giving|provide|providing|send|sending)\b",
         r"\b(driving|making|drives|makes) me (crazy|nuts|insane|mad)\b",
-        r"\b(so+|really|super|very|incredibly|extremely) (hard|difficult|slow|painful|annoying|"
-        r"confusing|tedious|clunky)\b",
-        r"\bstruggl(e|es|ed|ing) (to|with)\b",
-        r"\b(sick|tired) of\b",
         r"\bfed up\b",
-        r"\bnightmare\b",
+    ],
+}
+
+# Broad phrasings: people asking how, wanting a feature, or venting. Checked only after the
+# specific patterns above and a low star rating, so "I'd pay… how do I find one?" stays
+# would_pay and a 1-star review that asks a question stays low_review.
+BROAD: dict[PhraseType, list[str]] = {
+    "wish": [
+        r"\bplease (add|support) (an? |the )?(option|feature|way|setting|mode|button|"
+        r"integration|support|ability|something|dark mode|export)",
+        r"\bplease consider adding\b",
+        r"\bit would be (great|nice|awesome|amazing|helpful) if\b",
+        r"\b(i'?d|i would) love (it if|to see (a|an|more|some|support|the option|it)\b)",
+    ],
+    "looking_for": [
+        r"\bhow (can|do|should|would) (i|we) (?!help you)[^.?!]{0,80}\?",
+        r"\bhow do (you|people|y'?all|others)\b[^.?!]{0,80}\?",
+        r"^best way to\b",
+        r"\bwhat'?s the (best|easiest|simplest) way to\b",
+        r"\b(need|want|looking for) (some |any )?(advice|tips|suggestions|pointers)\b",
+        r"\bany (tips|advice|ideas|suggestions|pointers)\b[^.!?]{0,40}"
+        r"(\?|would be (great|appreciated|helpful|welcome))",
+        r"\basking for (help|advice|suggestions|recommendations|tips)\b",
+        r"(^|[.!?]\s+|\b(any|a)\s+)(good|recommended|decent) (?!alternatives?\b|luck\b)"
+        r"[^.?!]{0,50}\bfor\b[^.?!]{0,40}\?",
+    ],
+    "complaint": [
+        r"\b(so{2,}|(it'?s|is|are|was|were|been) (so|really|super|very|incredibly|extremely)) "
+        r"(hard|difficult|slow|painful|annoying|confusing|tedious|clunky)\b",
+        r"\b(i'?m|i am|i|we|we'?re|been) struggl(e|es|ed|ing) (to|with)\b",
+        r"(^|\b(i'?m|i am|i was|we'?re|we were|so|getting|got) )(sick|tired) of\b",
+        r"\b(is|was|been|it'?s) (a |an absolute |a total |such a )?nightmare\b",
     ],
 }
 
 _COMPILED = {k: [re.compile(p, re.IGNORECASE) for p in v] for k, v in PATTERNS.items()}
+_BROAD = {k: [re.compile(p, re.IGNORECASE) for p in v] for k, v in BROAD.items()}
+
+
+def _first(text: str, rating: float | None = None) -> tuple[PhraseType | None, int | None]:
+    """The phrase type that decides `text`, and where its phrase starts (None for a rating)."""
+    for groups in (_COMPILED, None, _BROAD):
+        if groups is None:
+            if rating is not None and rating <= 2:
+                return "low_review", None
+            continue
+        for kind, patterns in groups.items():
+            for p in patterns:
+                if m := p.search(text):
+                    return kind, m.start()
+    return None, None
 
 
 def classify(text: str, rating: float | None = None) -> PhraseType | None:
-    """Return the first matching phrase type; a 1–2 star review counts as low_review."""
-    for kind, patterns in _COMPILED.items():
-        if any(p.search(text) for p in patterns):
-            return kind
-    if rating is not None and rating <= 2:
-        return "low_review"
-    return None
+    """The phrase type of `text`: specific phrases first, then a 1–2 star rating
+    (low_review), then broad questions, requests and complaints."""
+    return _first(text, rating)[0]
 
 
 def queries_for(topic: str) -> list[str]:
@@ -102,13 +127,13 @@ def queries_for(topic: str) -> list[str]:
 
 
 def excerpt(text: str, width: int = 200) -> str:
-    """About `width` characters of `text`, centred on the first pain phrase if there is one."""
+    """About `width` characters of `text`, centred on the phrase that decides its tag."""
     text = " ".join(text.split())
     if len(text) <= width:
         return text
-    starts = [m.start() for pats in _COMPILED.values() for p in pats if (m := p.search(text))]
-    if not starts:
+    at = _first(text)[1]
+    if at is None:
         return text[: width - 1] + "…"
-    begin = max(0, min(starts) - width // 4)
+    begin = max(0, at - width // 4)
     end = begin + width - 2
     return ("…" if begin else "") + text[begin:end].strip() + ("…" if end < len(text) else "")
