@@ -35,10 +35,20 @@ jobs:
           fi
       - uses: actions/checkout@v4
         if: steps.pages.outputs.enabled == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.pages.outputs.enabled == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Build the site
+        if: steps.pages.outputs.enabled == 'true'
+        working-directory: site
+        run: npm ci && npm run build
       - uses: actions/upload-pages-artifact@v3
         if: steps.pages.outputs.enabled == 'true'
         with:
-          path: site
+          path: site/dist
       - id: deploy
         if: steps.pages.outputs.enabled == 'true'
         uses: actions/deploy-pages@v4

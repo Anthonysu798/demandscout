@@ -1,4 +1,4 @@
-import { SOURCES } from "./data/runs.js";
+import { SOURCES } from "../data/runs.js";
 export const NS = "http://www.w3.org/2000/svg";
 export const NAMES = Object.fromEntries(SOURCES.map((s) => [s.id, s.name.replace(" (via web search)", "").replace(" (via x.md)", "").replace(" (official API)", "").replace(" (Arctic Shift)", "").replace("X / Twitter", "X")]));
 export const LANE = Object.fromEntries(SOURCES.map((s) => [s.id, s.name.replace(" (via web search)", ", web search").replace(" (via x.md)", ", x.md").replace(" (official API)", " API").replace(" (Arctic Shift)", "").replace("X / Twitter", "X")]));
