@@ -19,15 +19,15 @@ body:
     id: sources
     attributes:
       label: Output of `demandscout sources --check`
-      description: Remove anything private. Never paste API keys.
+      description: "If you installed with uvx: `uvx --from git+https://github.com/Anthonysu798/demandscout demandscout sources --check`. Remove anything private. Never paste API keys."
       render: text
   - type: input
     id: version
     attributes:
       label: DemandScout version
-      description: "`demandscout --version`"
+      description: "`demandscout --version`, or the release tag or commit you installed"
     validations:
-      required: true
+      required: false
   - type: input
     id: client
     attributes:

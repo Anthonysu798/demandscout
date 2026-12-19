@@ -1,11 +1,11 @@
 # DemandScout
 
-> DemandScout is an open-source MCP server and CLI that gives AI agents live market research for deciding what to build and who to sell it to. It searches 31 sources in parallel, including Hacker News, GitHub, Reddit, X, Product Hunt, the App Store, Google Play, Stack Overflow, Indie Hackers and Bluesky. It returns linked, dated evidence: pain points, competitors with prices and ratings, complaints about them, launches and where to find first users. MIT license, Python 3.11+, runs locally, works with zero API keys.
+> DemandScout is an open-source MCP server and CLI that gives AI agents live market research for deciding what to build and who to sell it to. It searches up to 31 sources in parallel (23 need no setup), including Hacker News, GitHub, Reddit, X, Product Hunt, the App Store, Google Play, Stack Overflow, Indie Hackers and Bluesky. It returns linked, dated evidence: pain points, competitors with prices and ratings, complaints about them, launches and where to find first users. MIT license, Python 3.11+, runs locally, works with zero API keys.
 
 Install (any MCP client, stdio): command `uvx`, args `--from git+https://github.com/Anthonysu798/demandscout demandscout`.
 Claude Code: `claude mcp add --scope user demandscout -- uvx --from git+https://github.com/Anthonysu798/demandscout demandscout`.
 Codex: `codex mcp add demandscout -- uvx --from git+https://github.com/Anthonysu798/demandscout demandscout`.
-Check setup: `demandscout sources --check`.
+Check setup: `uvx --from git+https://github.com/Anthonysu798/demandscout demandscout sources --check`.
 
 ## Tools
 

@@ -1,4 +1,4 @@
-"""The seven tools. Pure async functions over a Context; the MCP server and CLI wrap them."""
+"""The eight tools. Pure async functions over a Context; the MCP server and CLI wrap them."""
 
 from __future__ import annotations
 

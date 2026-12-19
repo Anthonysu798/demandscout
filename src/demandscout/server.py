@@ -1,4 +1,4 @@
-"""The MCP server: seven tools plus one prompt per skill. stdio by default, HTTP for remote clients."""
+"""The MCP server: eight tools plus one prompt per skill. stdio by default, HTTP for remote clients."""
 
 from __future__ import annotations
 

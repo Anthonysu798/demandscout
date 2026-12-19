@@ -1,6 +1,6 @@
 name: New source
 description: Suggest a site or API DemandScout should search
-labels: [source]
+labels: [enhancement]
 body:
   - type: input
     id: site

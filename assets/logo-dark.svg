@@ -18,5 +18,5 @@
     <circle cx="28" cy="64" r="3" fill="#8B949E"/>
     <circle cx="70" cy="66" r="3" fill="#8B949E"/>
   </g>
-  <text x="120" y="64" font-family="Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="54" font-weight="800" letter-spacing="-1.5" fill="#F0F6FC">Demand<tspan fill="#FF6A1A">Scout</tspan></text>
+  <text x="120" y="64" font-family="Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="54" font-weight="800" textLength="400" lengthAdjust="spacingAndGlyphs" fill="#F0F6FC">Demand<tspan fill="#FF6A1A">Scout</tspan></text>
 </svg>

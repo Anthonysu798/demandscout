@@ -7,7 +7,7 @@
 
 ### Find what to build. Prove people want it. Find your first 100 users.
 
-DemandScout gives your AI agent live market research: real posts, reviews, launches and competitors from 31 sources, each one linked and dated. Your AI cites what people actually said instead of guessing.
+DemandScout gives your AI agent live market research: real posts, reviews, launches and competitors from up to 31 sources, each one linked and dated. Your AI cites what people actually said instead of guessing.
 
 [![CI](https://github.com/Anthonysu798/demandscout/actions/workflows/ci.yml/badge.svg)](https://github.com/Anthonysu798/demandscout/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/tag/Anthonysu798/demandscout?label=release&color=FF6A1A)](https://github.com/Anthonysu798/demandscout/releases)
@@ -18,13 +18,13 @@ DemandScout gives your AI agent live market research: real posts, reviews, launc
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_DemandScout-0098FF?style=for-the-badge)](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522demandscout%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522uvx%2522%252C%2522args%2522%253A%255B%2522--from%2522%252C%2522git%252Bhttps%253A%252F%252Fgithub.com%252FAnthonysu798%252Fdemandscout%2522%252C%2522demandscout%2522%255D%257D)
 [![Install in VS Code Insiders](https://img.shields.io/badge/VS_Code_Insiders-Install_DemandScout-24bfa5?style=for-the-badge)](https://vscode.dev/redirect?url=vscode-insiders%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522demandscout%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522uvx%2522%252C%2522args%2522%253A%255B%2522--from%2522%252C%2522git%252Bhttps%253A%252F%252Fgithub.com%252FAnthonysu798%252Fdemandscout%2522%252C%2522demandscout%2522%255D%257D)
 
-[Quick start](#quick-start) · [Copy-paste prompts](#copy-paste-prompts) · [Tools](#what-your-ai-gets) · [Sources](#31-sources-zero-keys-to-start) · [How it plays fair](#how-it-plays-fair) · [FAQ](#faq)
+[Quick start](#quick-start) · [Copy-paste prompts](#copy-paste-prompts) · [Tools](#what-your-ai-gets) · [Sources](#31-sources-23-with-zero-setup) · [How it plays fair](#how-it-plays-fair) · [FAQ](#faq)
 
 <br>
 
 <img alt="Real output of demandscout validate for a flaky-CI-tests idea" src="assets/demo.svg" width="860">
 
-<sub>Real output, December 2026, trimmed to fit (rank numbers are the real ones). Your AI gets the full list and scores the idea from it.</sub>
+<sub>Real output, December 2026, with free GitHub and Stack Exchange keys and a local SearXNG; trimmed to fit (rank numbers are the real ones). Your AI gets the full list and scores the idea from it.</sub>
 
 </div>
 
@@ -34,7 +34,7 @@ DemandScout gives your AI agent live market research: real posts, reviews, launc
 
 Ask a chatbot "is my idea any good?" and it answers from training data that is months old, with no sources. That's how people spend three months building something nobody asked for.
 
-DemandScout is an [MCP](https://modelcontextprotocol.io) server and four agent skills. When you ask your AI about an idea, it searches Hacker News, GitHub, Reddit, X, Product Hunt, the App Store, Stack Overflow and two dozen more sources **in parallel**. Then it answers with:
+DemandScout is an [MCP](https://modelcontextprotocol.io) server and four agent skills. When you ask your AI about an idea, it searches Hacker News, GitHub, X, Product Hunt, the App Store, Stack Overflow, Reddit's communities and more **in parallel**. Add a free private search engine ([SearXNG](#the-search-route-free-with-searxng), one Docker command) and it also searches Reddit posts, Indie Hackers, Google Play and the Chrome Web Store. Then it answers with:
 
 - **Pain points.** Posts where people wish something existed, ask for a tool, say they'd pay, want an alternative or complain. Each is tagged `#wish`, `#looking_for`, `#would_pay`, `#alternative_to`, `#complaint` or `#low_review`.
 - **Competitors**, with prices, ratings, review counts, and what their users complain about.
@@ -42,11 +42,19 @@ DemandScout is an [MCP](https://modelcontextprotocol.io) server and four agent s
 
 Every line has a link and a date, so you can check it.
 
-It is free, runs on your machine, and works with **zero API keys**. Free keys for GitHub and Stack Exchange raise its limits.
+It is free, runs on your machine, and works with **zero API keys**: 23 of its 31 sources need no setup at all. Free keys for GitHub and Stack Exchange raise its limits.
 
 ## Quick start
 
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/) (`curl -LsSf https://astral.sh/uv/install.sh | sh`).
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/). On macOS or Linux run `curl -LsSf https://astral.sh/uv/install.sh | sh`. On Windows run `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`.
+
+Run the server once in a terminal before adding it to a client, so the first download doesn't hit the client's startup timeout (press Ctrl+C when it waits for input):
+
+```bash
+uvx --from git+https://github.com/Anthonysu798/demandscout demandscout
+```
+
+Want the `demandscout` command on your PATH too? Run `uv tool install git+https://github.com/Anthonysu798/demandscout`. Later, `uv tool upgrade demandscout` updates it, and `uvx --refresh …` updates the uvx copy.
 
 ### The easy way: let your AI agent install it
 
@@ -61,10 +69,10 @@ Install the DemandScout MCP server (https://github.com/Anthonysu798/demandscout)
    - Claude Code: claude mcp add --scope user demandscout -- uvx --from git+https://github.com/Anthonysu798/demandscout demandscout
    - Codex: codex mcp add demandscout -- uvx --from git+https://github.com/Anthonysu798/demandscout demandscout
    - Any other client: add {"mcpServers": {"demandscout": {"command": "uvx", "args": ["--from", "git+https://github.com/Anthonysu798/demandscout", "demandscout"]}}} to its MCP config file.
-3. If this client supports Agent Skills, copy the four folders in the repo's skills/ directory into its skills folder (Claude Code: ~/.claude/skills/).
+3. If this client supports Agent Skills, clone the repo to a temporary folder (git clone --depth 1 https://github.com/Anthonysu798/demandscout) and copy the four folders in its skills/ directory into the client's skills folder (Claude Code: ~/.claude/skills/). Skip this if it doesn't: the same workflows are built in as MCP prompts.
 4. Run: uvx --from git+https://github.com/Anthonysu798/demandscout demandscout sources --check
    Show me which sources are ready, and which free keys or setup would unlock the rest.
-5. Tell me whether I need to restart the client before the tools appear.
+5. Tell me whether I need to restart the client before the tools appear. If a desktop app can't start uvx ("spawn uvx ENOENT"), use uvx's full path from `which uvx` (Windows: `where uvx`) as the command.
 ```
 
 ### Or set it up yourself
@@ -82,7 +90,7 @@ Skills: copy the folders in [`skills/`](skills/) into `~/.claude/skills/`.
 <details>
 <summary><img src="assets/logos/claude.svg" width="16" height="16" alt=""> <b>Claude Desktop</b></summary>
 
-Settings → Developer → Edit Config, then add the server to `claude_desktop_config.json` and restart Claude:
+Settings → Developer → Edit Config, then add the server to `claude_desktop_config.json` and restart Claude. Desktop apps don't see your shell's PATH: if Claude reports `spawn uvx ENOENT`, replace `"uvx"` with the full path from `which uvx` (for example `/Users/you/.local/bin/uvx`).
 
 ```json
 {
@@ -132,12 +140,13 @@ Add to `~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (one project):
 <details>
 <summary><img src="assets/logos/vscode.svg" width="16" height="16" alt=""> <b>VS Code (GitHub Copilot)</b></summary>
 
-Click **Install in VS Code** at the top of this page, or add the server to `.mcp.json` in your workspace:
+Click **Install in VS Code** at the top of this page, or add the server to `.vscode/mcp.json` in your workspace (note the `servers` key):
 
 ```json
 {
-  "mcpServers": {
+  "servers": {
     "demandscout": {
+      "type": "stdio",
       "command": "uvx",
       "args": ["--from", "git+https://github.com/Anthonysu798/demandscout", "demandscout"]
     }
@@ -164,9 +173,9 @@ Add to `~/.gemini/settings.json`:
 </details>
 
 <details>
-<summary><img src="assets/logos/windsurf.svg" width="16" height="16" alt=""> <b>Windsurf, Zed, Cline and other MCP clients</b></summary>
+<summary><img src="assets/logos/windsurf.svg" width="16" height="16" alt=""> <b>Windsurf, Cline and other MCP clients</b></summary>
 
-Every MCP client takes the same stdio server. The command is `uvx`, and the arguments are `--from git+https://github.com/Anthonysu798/demandscout demandscout`. Most use this JSON shape in their MCP config file:
+Every MCP client takes the same stdio server. The command is `uvx`, and the arguments are `--from git+https://github.com/Anthonysu798/demandscout demandscout`. Open the client's MCP settings (Windsurf: the MCPs panel in Cascade → View raw config; Cline: MCP Servers → Configure) and add it in this shape:
 
 ```json
 {
@@ -181,15 +190,32 @@ Every MCP client takes the same stdio server. The command is `uvx`, and the argu
 </details>
 
 <details>
+<summary><img src="assets/logos/zed.svg" width="16" height="16" alt=""> <b>Zed</b></summary>
+
+Zed calls MCP servers context servers. Add this to Zed's `settings.json`:
+
+```json
+{
+  "context_servers": {
+    "demandscout": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/Anthonysu798/demandscout", "demandscout"]
+    }
+  }
+}
+```
+</details>
+
+<details>
 <summary><b>Remote clients over HTTP, and Docker</b></summary>
 
 ```bash
 export DEMANDSCOUT_HTTP_TOKEN="$(openssl rand -hex 32)"
-uvx --from git+https://github.com/Anthonysu798/demandscout demandscout serve --http --port 8765
+uvx --from git+https://github.com/Anthonysu798/demandscout demandscout serve --http --host 0.0.0.0 --port 8765
 # or: docker build -t demandscout . && docker run -e DEMANDSCOUT_HTTP_TOKEN -p 8765:8765 demandscout
 ```
 
-Clients connect to `http://<host>:8765/mcp` with the header `Authorization: Bearer <token>`. This mode is for **one person's own use**: the keys and the X spending cap are yours. Put HTTPS in front of it before exposing it to the internet.
+Clients connect to `http://<host>:8765/mcp` with the header `Authorization: Bearer <token>`. Without `--host 0.0.0.0` the server only listens on localhost, which is the safe default for testing. This mode is for **one person's own use**: the keys and the X spending cap are yours. Put HTTPS in front of it before exposing it to the internet.
 </details>
 
 <details>
@@ -199,10 +225,10 @@ Clients connect to `http://<host>:8765/mcp` with the header `Authorization: Bear
 uvx --from git+https://github.com/Anthonysu798/demandscout demandscout validate "habit tracker for students" --audience "university students"
 uvx --from git+https://github.com/Anthonysu798/demandscout demandscout pain-points "small landlords" --json
 uvx --from git+https://github.com/Anthonysu798/demandscout demandscout trending --topic ai --window week
-uvx --from git+https://github.com/Anthonysu798/demandscout demandscout read "https://news.ycombinator.com/item?id=..."
+uvx --from git+https://github.com/Anthonysu798/demandscout demandscout read "<an X, Reddit or Hacker News link>"
 ```
 
-Every command takes `--json`. `demandscout doctor` tests every source live.
+Every command takes `--json`. `demandscout doctor` tests every configured source live.
 </details>
 
 ## Copy-paste prompts
@@ -214,7 +240,7 @@ Replace the `[brackets]` and paste. Each prompt names the tools to use, so it wo
 ```text
 Use DemandScout to find 10 product ideas a solo developer could build in [area, e.g. developer tools for small teams].
 Keep only ideas backed by real posts where people ask for a tool, complain, or say they'd pay (use pain_points and trending).
-For each idea give: a one-line pitch, the 2–3 strongest links as evidence, existing competitors with prices (use competitors), and a score out of 10.
+For each idea give: a one-line pitch, the 2–3 strongest links as evidence, existing competitors with prices (use competitors), and a score out of 10 using the validate-idea rubric (demand 0–3, willingness to pay 0–3, competition gap 0–2, build effort 0–2).
 End with the one idea you'd pick and why.
 ```
 
@@ -222,7 +248,7 @@ End with the one idea you'd pick and why.
 
 ```text
 Validate this idea with DemandScout: [your idea]. Target customer: [who].
-Run validate_idea, then use read on the 2 most relevant threads to read them in full.
+Run validate_idea, then use read on the 2 most relevant X, Reddit or Hacker News threads to read them in full.
 Score it with the validate-idea rubric (demand 0–3, willingness to pay 0–3, competition gap 0–2, build effort 0–2) and cite a link for every score.
 Give me a go / pivot / drop verdict and the one change that would most improve the idea.
 ```
@@ -249,13 +275,13 @@ Link every community and every live thread worth replying to.
 Run DemandScout's validate_idea on both of these ideas and tell me which to build first:
 A) [idea A]
 B) [idea B]
-Put the rubric scores side by side, cite a link for every score, and name the deciding factor.
+Score both with the validate-idea rubric (demand 0–3, willingness to pay 0–3, competition gap 0–2, build effort 0–2), put the scores side by side, cite a link for every score, and name the deciding factor.
 ```
 
 **6. Weekly brief on your niche**
 
 ```text
-Give me this week's brief on [niche] using DemandScout: what's trending (trending, window "week"), notable launches, the loudest complaints and wishes (pain_points), and 3 opportunities.
+Give me this week's brief on [niche] using DemandScout: what's trending (trending, window "week"), notable launches (search, sources producthunt and hackernews), the loudest complaints and wishes (pain_points), and 3 opportunities.
 Under 300 words, with every point linked.
 ```
 
@@ -282,7 +308,7 @@ The four skills ([`find-an-idea`](skills/find-an-idea/SKILL.md), [`validate-idea
 
 Every result ends with a `Sources:` list showing which sources answered and which were slow, rate-limited or need setup. Your AI can tell you what's missing instead of making it up.
 
-## 31 sources, zero keys to start
+## 31 sources, 23 with zero setup
 
 <table>
 <tr>
@@ -323,7 +349,7 @@ Every result ends with a `Sources:` list showing which sources answered and whic
 </tr>
 </table>
 
-Run `demandscout sources` to see what you have. Optional keys are all free except the X API:
+With no keys, 23 sources work. Run `demandscout sources` to see what you have. The rest need one of these, all free except the X API:
 
 | To unlock | Set | Cost |
 |---|---|---|
@@ -382,7 +408,7 @@ export SEARXNG_URL=http://localhost:8888
 
 ### Settings
 
-Use environment variables, or the same names in lower case in `~/.config/demandscout/config.toml`. To use a `.env` file, set `DEMANDSCOUT_ENV_FILE=/path/to/file`; DemandScout never reads a `.env` from the current folder on its own. See [.env.example](.env.example).
+Use environment variables, or the same names in lower case and without the `DEMANDSCOUT_` prefix in `~/.config/demandscout/config.toml` (so `GITHUB_TOKEN` becomes `github_token` and `DEMANDSCOUT_HTTP_TOKEN` becomes `http_token`). To use a `.env` file, set `DEMANDSCOUT_ENV_FILE=/path/to/file`; DemandScout never reads a `.env` from the current folder on its own. See [.env.example](.env.example).
 
 ## Works with
 
@@ -407,14 +433,14 @@ DemandScout is built to be safe to run and safe to publish:
 
 - **Official APIs and feeds first.** Public pages only where `robots.txt` allows them; otherwise the search route.
 - **An honest User-Agent:** `DemandScout/<version> (+https://github.com/Anthonysu798/demandscout)`.
-- **Polite:** per-host pacing, retries only on 429 and 5xx with `Retry-After`, and cached results.
-- **Never:** fake browsers, proxy rotation, CAPTCHA solving, logging in as you, or hard-coded "trending" data.
+- **Polite:** per-host pacing, cached results, and retries only on 429, 502, 503 and 504, waiting as long as `Retry-After` asks.
+- **Never:** fake browsers, proxy rotation, CAPTCHA solving, scraping through your logged-in sessions, or hard-coded "trending" data. (Keys you add, like a Bluesky app password, are only used with that site's official API.)
 - **Spend caps:** the X API costs money, so DemandScout stops at `X_DAILY_BUDGET_USD` (default $1 a day).
 - **Third-party public APIs on their terms:** x.md (5 searches a minute, no bulk collection) and the Arctic Shift archive are called sparingly and cached.
 
 ## Fast by design
 
-Every tool asks all its sources at once, with a 6-second timeout per source and an 8-second overall budget. A full `validate_idea` takes about 7 seconds. Slow sources are reported as `timeout` and never hold up the answer. Results are cached on disk; if a source fails, the last good result is shown and marked `stale`.
+Every tool asks all its sources at once, with a 6-second timeout per source and an 8-second overall budget. A full `validate_idea` takes about 7 seconds. Slow sources are reported as `timeout` and never hold up the answer. Results are cached on disk; if a source fails, its last good result from the past 7 days is shown and marked `stale`.
 
 ## FAQ
 
