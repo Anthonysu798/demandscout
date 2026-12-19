@@ -120,3 +120,13 @@ async def test_xmd_read_picks_the_requested_post(ctx):
     respx.get(url__regex=r".*/replies").respond(json={"posts": []})
     post, _ = await XMd(ctx).read("trq212", "2052809885763747935", 3)
     assert post.title.startswith("Using Claude Code")
+
+
+@respx.mock
+async def test_xmd_short_posts_have_no_separate_full_text(ctx):
+    respx.get(f"{BASE}/api/v1/posts").respond(json=load("post.json"))
+    respx.get(url__regex=r".*/replies").respond(json=load("replies.json"))
+    _, comments = await XMd(ctx).read("trq212", "2052809885763747935", 3)
+    assert all("full_text" not in c.extra for c in comments)
+    long = dict(load("replies.json")["posts"][0], text="word " * 200)
+    assert XMd(ctx)._post(long).extra["full_text"].startswith("word word")

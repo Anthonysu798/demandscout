@@ -20,6 +20,7 @@ from ..registry import Source
 
 TITLE_MAX = 140
 FULL_MAX = 20_000
+LONG_POST = 600  # longer posts also get a separate full-text block
 
 
 def _problem(exc: httpx.HTTPStatusError) -> str:
@@ -91,7 +92,8 @@ class XMd(Source):
                 return None
             title = text[:TITLE_MAX] or "(post with media only)"
             snippet = text or None
-            full = str(p.get("text") or "")
+            raw = str(p.get("text") or "")
+            full = raw if len(raw) > LONG_POST else ""  # short posts print whole on one line
         ts = p.get("created_timestamp")
         engagement = {
             "likes": p.get("likes") or 0,
@@ -107,7 +109,7 @@ class XMd(Source):
             author=f"@{handle}",
             published=datetime.fromtimestamp(ts, UTC) if isinstance(ts, int | float) else None,
             engagement=engagement,
-            extra={"full_text": full[:FULL_MAX]},
+            extra={"full_text": full[:FULL_MAX]} if full else {},
         )
 
     def _posts(self, data: Any) -> list[Item]:
