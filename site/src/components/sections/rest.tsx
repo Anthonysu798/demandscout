@@ -16,13 +16,13 @@ import { cn } from "@/lib/utils";
 export function Film() {
   const [playing, setPlaying] = useState(false);
   return (
-    <Section labelledBy="film-h" className="pt-8">
+    <Section id="film" labelledBy="film-h" className="pt-8">
       <Head id="film-h" align="split" title="The whole thing in 38 seconds" lede={<>A real run, start to finish. Prefer the page itself? <a className="underline decoration-line-2 underline-offset-4 hover:decoration-ink" href="./media/walkthrough.mp4">Watch the walkthrough</a>.</>} />
-      <div data-up className="relative mt-12 overflow-hidden rounded-[24px] bg-ink shadow-window">
+      <div data-up className="relative mt-12 overflow-hidden rounded-[24px] bg-card shadow-window ring-1 ring-line">
         <video className="block aspect-video w-full" src="./media/launch.mp4" poster="./media/launch-poster.jpg" controls={playing} playsInline preload="none" onPlay={() => setPlaying(true)} />
         {!playing && (
           <button type="button" aria-label="Play the 38-second launch film" onClick={(e) => { const v = e.currentTarget.previousElementSibling as HTMLVideoElement; setPlaying(true); v.play(); }}
-            className="group absolute inset-0 grid place-items-center bg-ink/10 transition-colors hover:bg-ink/0">
+            className="group absolute inset-0 grid place-items-center bg-ink/[0.04] transition-colors hover:bg-ink/0">
             <span className="flex items-center gap-3 rounded-full bg-card py-2.5 pl-2.5 pr-5 text-[15px] font-bold text-ink shadow-window transition-transform duration-300 ease-out group-hover:scale-[1.04] group-active:scale-[0.98]">
               <span className="grid size-9 place-items-center rounded-full bg-signal"><Play className="size-4 fill-ink" aria-hidden="true" /></span>
               Play the film · 0:38
@@ -128,10 +128,10 @@ export function Faq() {
   return (
     <Section id="faq" labelledBy="faq-h">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
-        <Head id="faq-h" title="Questions" lede={<>Anything else is in the <a className="underline decoration-line-2 underline-offset-4 hover:decoration-ink" href={GITHUB + "#readme"}>README</a>.</>} />
+        <div className="lg:sticky lg:top-28 lg:self-start"><Head id="faq-h" title="Questions" lede={<>Anything else is in the <a className="underline decoration-line-2 underline-offset-4 hover:decoration-ink" href={GITHUB + "#readme"}>README</a>.</>} /></div>
         <Accordion data-up type="single" collapsible defaultValue="0" className="border-t border-line">
           {FAQ.map((f, i) => (
-            <AccordionItem key={f.q} value={String(i)}><AccordionTrigger>{f.q}</AccordionTrigger><AccordionContent>{f.a}</AccordionContent></AccordionItem>
+            <AccordionItem key={f.q} value={String(i)}><AccordionTrigger>{f.q}</AccordionTrigger><AccordionContent forceMount>{f.a}</AccordionContent></AccordionItem>
           ))}
         </Accordion>
       </div>

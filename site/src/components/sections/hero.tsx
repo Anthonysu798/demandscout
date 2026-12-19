@@ -99,7 +99,7 @@ export function Hero({ idea, run, onIdea }: { idea: string; run: Run | null; onI
       <div className="relative mx-auto max-w-[1200px] px-5 sm:px-8">
         <a data-rise href={`${GITHUB}/releases`} className="group inline-flex items-center gap-2 rounded-full bg-card py-1 pl-1 pr-3 text-[13px] text-ink-2 shadow-card transition-colors hover:text-ink">
           <span className="rounded-full bg-ink px-2 py-0.5 font-mono text-[11px] text-white">v{VERSION}</span>
-          Open source · MIT · {SOURCES.length} sources
+          Open-source MCP server · MIT · {SOURCES.length} sources
           <ArrowUpRight className="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
         </a>
 

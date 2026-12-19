@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="../assets/fonts.css">
 <style>
-  :root { --paper:#0A0E0B; --ink:#EEF2EC; --ink-2:#B0BCB1; --ink-3:#8A978C; --bench:#FF5B3A; --bench-ink:#FF7E63; --water:#7DB8FF; --contour:rgb(156 203 134/.36); --contour-index:rgb(156 203 134/.62); --rule:rgb(214 232 214/.12); --raised:#131A15; --mono:"Red Hat Mono",ui-monospace,"SF Mono",Menlo,monospace; --sans:"Bricolage Grotesque",system-ui,sans-serif; --serif:"Crimson Pro",Georgia,serif; }
+  :root { --paper:#fbfbf8; --ink:#0c0f0d; --ink-2:#464e48; --ink-3:#67706a; --bench:#ff5b3a; --bench-ink:#c4391a; --water:#2563d8; --contour:rgb(91 124 75/.34); --contour-index:rgb(91 124 75/.6); --rule:rgb(12 15 13/.08); --raised:#ffffff; --hl:#ffd9cd; --moss:#5b7c4b; --mono:"Red Hat Mono",ui-monospace,"SF Mono",Menlo,monospace; --sans:"Bricolage Grotesque",system-ui,sans-serif; }
   html, body { margin:0; background:var(--paper); }
   body { width:1920px; height:1080px; overflow:hidden; position:relative; font-family:var(--sans); color:var(--ink); -webkit-font-smoothing:antialiased; }
   .layer { position:absolute; inset:0; }
@@ -14,45 +14,45 @@
   .contour { fill:none; stroke:var(--contour); stroke-width:1.1; }
   .contour.index { stroke:var(--contour-index); stroke-width:1.6; }
   .grid-line { stroke:rgb(26 31 27/.06); }
-  .bm path { fill:var(--paper); stroke:var(--bench); stroke-width:2.6; stroke-linejoin:round; }
+  .bm path { fill:#fff; stroke:var(--bench); stroke-width:2.6; stroke-linejoin:round; }
   .bm circle { fill:var(--bench); }
-  .bm text { font:600 22px var(--sans),sans-serif; fill:var(--ink); paint-order:stroke; stroke:var(--paper); stroke-width:6px; stroke-linejoin:round; }
+  .bm text { font:700 22px var(--sans),sans-serif; fill:var(--ink); paint-order:stroke; stroke:#fff; stroke-width:6px; stroke-linejoin:round; }
   .bm .src { font-weight:400; fill:var(--ink-2); font-size:19px; }
   .veil { position:absolute; inset:0; background:var(--paper); opacity:0; }
-  .cap { position:absolute; left:120px; bottom:110px; font-size:64px; font-weight:600; letter-spacing:-.02em; line-height:1.1; max-width:1300px; opacity:0; }
+  .cap { position:absolute; left:120px; bottom:110px; font-size:64px; font-weight:700; letter-spacing:-.02em; line-height:1.1; max-width:1300px; opacity:0; }
   .ask { position:absolute; left:120px; top:250px; width:1500px; font-size:112px; font-weight:700; letter-spacing:-.03em; line-height:1.04; opacity:0; }
-  .ask .idea { font-family:var(--serif); font-style:italic; font-weight:400; color:var(--bench-ink); text-decoration:underline 3px; text-underline-offset:.14em; }
+  .ask .idea { background:linear-gradient(var(--hl),var(--hl)) 0 88%/100% .34em no-repeat; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
   .ask .caret { display:inline-block; width:6px; height:.9em; background:var(--bench); vertical-align:-.08em; margin-left:4px; }
   .lanes { position:absolute; left:120px; top:250px; width:1680px; opacity:0; }
   .lane { display:grid; grid-template-columns:330px 1fr; align-items:center; height:42px; font-size:24px; color:var(--ink-2); }
   .bar { position:relative; height:42px; }
   .bar::before { content:""; position:absolute; left:0; right:0; top:50%; height:1px; background:var(--rule); }
-  .fill { position:absolute; left:0; top:19px; height:5px; border-radius:3px; background:var(--ink-3); }
+  .fill { position:absolute; left:0; top:19px; height:5px; border-radius:3px; background:rgb(12 15 13/.16); }
   .dot { position:absolute; top:12px; width:18px; height:18px; border-radius:50%; background:var(--bench); margin-left:-9px; }
-  .dot.empty { background:var(--paper); border:2px solid var(--ink-3); box-sizing:border-box; }
+  .dot.empty { background:#fff; border:2px solid var(--ink-3); box-sizing:border-box; }
   .lbl { position:absolute; top:6px; font:20px var(--mono); color:var(--ink-3); white-space:nowrap; }
   .scale { display:flex; justify-content:space-between; margin-left:330px; font:20px var(--mono); color:var(--ink-3); margin-bottom:12px; }
   .playhead { position:absolute; top:40px; bottom:0; width:3px; background:var(--water); }
-  .clock { position:absolute; right:120px; top:120px; font:600 72px var(--sans); font-variant-numeric:tabular-nums; opacity:0; }
+  .clock { position:absolute; right:120px; top:120px; font:700 72px var(--sans); font-variant-numeric:tabular-nums; opacity:0; }
   .finds { position:absolute; right:110px; top:150px; width:760px; display:grid; gap:14px; }
-  .find { display:grid; grid-template-columns:52px 1fr; gap:4px 16px; opacity:0; background:rgb(19 26 21/.92); border-radius:16px; padding:14px 18px; box-shadow:0 0 0 1px var(--rule); }
-  .find .num { grid-row:span 2; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font:600 20px var(--sans); color:#0A0E0B; background:var(--bench); }
-  .find b { font-size:25px; font-weight:600; line-height:1.25; }
+  .find { display:grid; grid-template-columns:52px 1fr; gap:4px 16px; opacity:0; background:#fff; border-radius:16px; padding:14px 18px; box-shadow:0 0 0 1px var(--rule), 0 8px 24px rgb(12 15 13/.06); }
+  .find .num { grid-row:span 2; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font:700 20px var(--sans); color:#fff; background:var(--bench); }
+  .find b { font-size:25px; font-weight:700; line-height:1.25; }
   .find span { font:19px var(--mono); color:var(--ink-3); }
   .tally { position:absolute; left:120px; top:300px; display:grid; grid-template-columns:repeat(2, 560px); gap:40px 80px; opacity:0; }
   .tally div { display:flex; flex-direction:column; gap:4px; }
-  .tally b { font-size:150px; font-weight:600; letter-spacing:-.03em; line-height:1; font-variant-numeric:tabular-nums; }
+  .tally b { font-size:150px; font-weight:700; letter-spacing:-.03em; line-height:1; font-variant-numeric:tabular-nums; }
   .tally span { font-size:34px; color:var(--ink-2); }
-  .card { position:absolute; left:50%; top:46%; width:1380px; transform:translate(-50%,-50%); background:var(--raised); border-radius:28px; padding:56px 64px; box-shadow:0 0 0 1.5px var(--rule), 0 40px 80px rgb(0 0 0/.5); opacity:0; display:grid; gap:20px; }
+  .card { position:absolute; left:50%; top:46%; width:1380px; transform:translate(-50%,-50%); background:var(--raised); border-radius:28px; padding:56px 64px; box-shadow:0 0 0 1px var(--rule), 0 30px 70px rgb(12 15 13/.10); opacity:0; display:grid; gap:20px; }
   .card .row { display:flex; gap:24px; align-items:center; font:24px var(--mono); color:var(--ink-3); }
   .card .tag { color:var(--bench-ink); }
-  .card h2 { margin:0; font-size:54px; line-height:1.15; letter-spacing:-.02em; font-weight:600; }
+  .card h2 { margin:0; font-size:54px; line-height:1.15; letter-spacing:-.02em; font-weight:700; }
   .card q { font-size:32px; line-height:1.45; color:var(--ink-2); quotes:"“" "”"; }
   .card .url { font:26px var(--mono); color:var(--water); text-decoration:underline; text-underline-offset:6px; }
   .end { position:absolute; inset:0; display:grid; align-content:center; justify-items:start; gap:44px; padding:0 160px; opacity:0; background:var(--paper); }
-  .brand { display:flex; gap:28px; align-items:center; font-size:92px; font-weight:600; letter-spacing:-.02em; }
+  .brand { display:flex; gap:28px; align-items:center; font-size:92px; font-weight:700; letter-spacing:-.02em; }
   .brand svg { width:104px; height:104px; }
-  .cmd { font:30px var(--mono); background:var(--raised); border-radius:16px; padding:28px 34px; box-shadow:0 0 0 1.5px var(--rule); max-width:1600px; white-space:normal; overflow-wrap:anywhere; line-height:1.5; }
+  .cmd { font:30px var(--mono); background:var(--ink); color:#fff; border-radius:16px; padding:28px 34px; max-width:1600px; white-space:normal; overflow-wrap:anywhere; line-height:1.5; }
   .end p { margin:0; font-size:38px; color:var(--ink-2); }
   .end .gh { font:32px var(--mono); color:var(--ink-3); }
 </style>
@@ -75,7 +75,7 @@
 </div>
 <script type="module">
 import { RUNS } from "../src/data/runs.js";
-import { drawMap, LANE, esc, clean, NIGHT } from "../src/lib/terrain.js";
+import { drawMap, LANE, esc, clean, PAPER } from "../src/lib/terrain.js";
 const $ = (s) => document.querySelector(s);
 const run = RUNS[0];
 const IDEA = "a tool that turns flaky CI failures into GitHub issues";
@@ -85,7 +85,7 @@ const ease = (v) => { v = clamp(v); return 1 - Math.pow(1 - v, 3); };
 const span = (t, a, b) => ease((t - a) / (b - a));
 const fade = (t, a, b, c, d) => Math.min(span(t, a, b), 1 - span(t, c, d));
 
-const marks = drawMap($("#map"), run, { W: 1920, H: 1080, region: { x: 260, y: 170, w: 640, h: 760, cols: 2 }, labels: true, seed: 7, k: 1, step: 12, bands: NIGHT, grid: false });
+const marks = drawMap($("#map"), run, { W: 1920, H: 1080, region: { x: 260, y: 170, w: 640, h: 760, cols: 2 }, labels: true, seed: 7, k: 1, step: 12, bands: PAPER, grid: true });
 const paths = [...document.querySelectorAll("#map .contour")].map((p) => ({ p, len: p.getTotalLength(), lv: +p.style.getPropertyValue("--lv") }));
 paths.forEach(({ p, len }) => { p.style.strokeDasharray = `${len} ${len}`; });
 

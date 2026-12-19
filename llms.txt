@@ -27,6 +27,7 @@ Every result ends with a Sources list showing which sources answered. Cite the l
 - [AGENTS.md](https://github.com/Anthonysu798/demandscout/blob/main/AGENTS.md): instructions for AI agents using or working on DemandScout
 - [Access policy](https://github.com/Anthonysu798/demandscout/blob/main/CONTRIBUTING.md): official APIs first, robots.txt respected, no bot-detection evasion
 - [Changelog](https://github.com/Anthonysu798/demandscout/blob/main/CHANGELOG.md)
+- [Questions and answers](https://anthonysu798.github.io/demandscout/llms-full.txt): this file plus 15 common questions, answered
 
 ## Workflows (Agent Skills, also exposed as MCP prompts)
 

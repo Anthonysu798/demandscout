@@ -115,7 +115,7 @@ Sentence case everywhere. No uppercase tracked labels, no italics for emphasis.
 - **Manifesto:** one large sentence after the source strip. Its words fill with ink as you scroll and "what people actually posted" gets the hero's marker highlight.
 - **Evidence:** five tallies, eight finds beside a sticky contour map on graph paper; hovering, focusing or scrolling to a find lights its benchmark and the map's camera glides (scale 1.55) to centre it. Competitors list and complaint cards below.
 - **Tools:** six-column bento of the eight tools, each built from this run's data (counts, tag pills, competitor rows, a source grid, a readiness bar).
-- **Film, Install (Radix tabs for seven clients), Prompts (carry the idea), Plays fair, FAQ (Radix accordion), Footer.**
+- **Film, Install (Radix tabs for seven clients), Prompts (carry the idea), Plays fair, FAQ (Radix accordion, sticky heading; closed answers stay in the HTML), Footer.** The film is shot on the same white paper, moss contours and signal benchmarks as the page; the idea gets the marker highlight instead of a serif.
 - **Close:** the one night panel. Ink ground, white contours drawn in, signal mark. As it scrolls in, its clip-path opens from the 1200px column to full bleed with square corners.
 
 ## 6. Motion

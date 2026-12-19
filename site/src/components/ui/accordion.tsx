@@ -27,7 +27,7 @@ export const AccordionTrigger = React.forwardRef<React.ElementRef<typeof Accordi
 AccordionTrigger.displayName = "AccordionTrigger";
 export const AccordionContent = React.forwardRef<React.ElementRef<typeof AccordionPrimitive.Content>, React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Content>>(
   ({ className, children, ...props }, ref) => (
-    <AccordionPrimitive.Content ref={ref} className="overflow-hidden data-[state=closed]:animate-[acc-up_.25s_ease-out] data-[state=open]:animate-[acc-down_.3s_var(--ease-out)]" {...props}>
+    <AccordionPrimitive.Content ref={ref} className="overflow-hidden data-[state=closed]:hidden data-[state=open]:animate-[acc-down_.3s_var(--ease-out)]" {...props}>
       <div className={cn("max-w-[62ch] pb-6 text-ink-2", className)}>{children}</div>
     </AccordionPrimitive.Content>
   ),

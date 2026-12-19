@@ -448,9 +448,51 @@ Every tool asks all its sources at once, with a 6-second timeout per source and 
 ## FAQ
 
 <details>
+<summary><b>What is DemandScout?</b></summary>
+
+DemandScout is a free, open-source MCP server and CLI that gives AI agents live market research. Ask your agent whether an idea is worth building and it searches up to 31 sources at once, including Hacker News, GitHub, Reddit, X, Product Hunt and the App Store. It answers with pain points, competitors, complaints and launches, each with a link and a date.
+</details>
+
+<details>
+<summary><b>How do I validate a startup idea with AI?</b></summary>
+
+Add DemandScout to your AI client, then ask: `Validate this idea with DemandScout: <your idea>`. Your agent calls `validate_idea`, reads the real posts, competitors and complaints it returns, and scores the idea with the rubric in the validate-idea workflow. Every claim in the answer links to the post it came from, so you can check it.
+</details>
+
+<details>
+<summary><b>Is there an MCP server for market research and idea validation?</b></summary>
+
+Yes. DemandScout is an MCP server built for exactly that. It gives your agent eight tools: `validate_idea`, `pain_points`, `competitors`, `find_users`, `trending`, `read`, `search` and `sources`. It works in Claude, Codex, Cursor, VS Code, Gemini CLI and any other MCP client, and as a CLI with `--json` for agents without MCP.
+</details>
+
+<details>
 <summary><b>Is it free?</b></summary>
 
 Yes. DemandScout is MIT-licensed and runs on your machine. It needs no keys. The optional keys are free, except X's official API, which is pay-per-use and capped.
+</details>
+
+<details>
+<summary><b>Do I need API keys?</b></summary>
+
+No. 23 of its 31 sources work with no setup. Free GitHub and Stack Exchange keys raise their rate limits. A free private search engine (SearXNG, one Docker command) adds Reddit posts, Indie Hackers, Google Play and the Chrome Web Store. Run `demandscout sources --check` to see what each key unlocks.
+</details>
+
+<details>
+<summary><b>How do I install it?</b></summary>
+
+Install uv, then add the server to your client. In Claude Code run: `claude mcp add --scope user demandscout -- uvx --from git+https://github.com/Anthonysu798/demandscout demandscout`. Codex, Cursor, VS Code, Gemini CLI, Claude Desktop and Zed take the same command in their MCP config. Or paste the install prompt from the site and let your agent set it up.
+</details>
+
+<details>
+<summary><b>Which AI clients does it work with?</b></summary>
+
+Any client that speaks MCP: Claude Code, Claude Desktop, OpenAI Codex, Cursor, VS Code with GitHub Copilot, Gemini CLI, Windsurf, Zed and Cline among them. Agents that load Agent Skills also get four ready-made workflows. Agents with neither can run the demandscout CLI with `--json`.
+</details>
+
+<details>
+<summary><b>Which sources does it search?</b></summary>
+
+Hacker News, GitHub, Reddit, X, Product Hunt, the Apple App Store, Google Play, Stack Overflow, Indie Hackers, Bluesky, Mastodon, DEV Community, Medium, Hugging Face, npm, PyPI, arXiv, Semantic Scholar, the Chrome Web Store, WordPress plugins and more, 31 in all. Every result says which sources answered.
 </details>
 
 <details>
@@ -460,9 +502,27 @@ A model on its own answers from training data that is months old, and it can't s
 </details>
 
 <details>
+<summary><b>Can it find startup ideas, not just check them?</b></summary>
+
+Yes. `pain_points` finds posts where people wish something existed, ask for a tool, say they'd pay, want an alternative or complain, each tagged `#wish`, `#looking_for`, `#would_pay`, `#alternative_to`, `#complaint` or `#low_review`. `trending` shows what is rising in a topic, and the find-an-idea workflow asks up to three questions about you, then turns both into ideas backed by links.
+</details>
+
+<details>
+<summary><b>How do I find my first users?</b></summary>
+
+Ask your agent to find users for your idea. `find_users` returns the communities where your users talk, live threads you could answer today, each top subreddit's self-promotion rules and the launch directories that fit. The first-100-users workflow turns that into a launch plan with drafts that respect each community's rules.
+</details>
+
+<details>
+<summary><b>How fast is it?</b></summary>
+
+Every tool asks all its sources at once, with a 6-second timeout per source and an 8-second overall budget. A full `validate_idea` takes about 4 to 7 seconds. Slow sources are reported as `timeout` and never hold up the answer, and results are cached on disk.
+</details>
+
+<details>
 <summary><b>Does it scrape or get around blocks?</b></summary>
 
-No. It uses official APIs and feeds, reads public pages only where `robots.txt` allows, and reaches sites that block bots only through a search engine's results. See [How it plays fair](#how-it-plays-fair) and [CONTRIBUTING.md](CONTRIBUTING.md).
+No. It uses official APIs and feeds, reads public pages only where `robots.txt` allows, and reaches sites that block bots only through a search engine's results.
 </details>
 
 <details>
