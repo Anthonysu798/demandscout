@@ -61,6 +61,10 @@ def _line(n: int, item: Item) -> str:
     if item.snippet:
         out += f" — {_clip(item.snippet)}"
     out += f" ({' · '.join(meta)}) <{item.url}>"
+    full = item.extra.get("full_text")
+    if isinstance(full, str) and full.strip():
+        out += "\n\n" + "\n".join(f"   {line}" if line else "" for line in full.strip().splitlines())
+        out += "\n"
     return out
 
 

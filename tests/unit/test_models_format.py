@@ -80,3 +80,13 @@ def test_status_only_report_has_no_empty_line():
     r = RunResult(statuses=[SourceStatus(source="hn", status="ok", count=3)], notes=["29 sources"])
     out = render(r, title="Sources", status_only=True)
     assert "_No results._" not in out and "- hn: ok (3)" in out
+
+
+def test_full_text_is_printed_whole():
+    from demandscout.models import Item, RunResult
+
+    body = "First paragraph. " * 40 + "\n\nSecond paragraph."
+    item = Item(title="Post", url="https://e.com", source="x_md", via="api", snippet="short",
+                extra={"full_text": body})
+    out = render(RunResult(sections={"Post": [item]}))
+    assert "Second paragraph." in out and out.count("First paragraph.") == 40

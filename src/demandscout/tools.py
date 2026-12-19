@@ -8,6 +8,7 @@ import math
 import re
 import time
 from collections.abc import Sequence
+from urllib.parse import parse_qs, urlsplit
 
 from .http import Blocked, RateLimited
 from .models import Capability, Item, RunResult, SourceStatus, Window
@@ -329,22 +330,28 @@ async def find_users(ctx: Context, idea: str, audience: str | None = None,
     )
 
 
+def _failure(src: Source, exc: BaseException, timeout_msg: str) -> tuple[str, str | None]:
+    """A source's exception as a (status, message) pair; never raised to the caller."""
+    if isinstance(exc, NeedsSetup):
+        return "needs_setup", str(exc) or src.setup_hint
+    if isinstance(exc, TimeoutError):
+        return "timeout", timeout_msg
+    if isinstance(exc, RateLimited):
+        return "rate_limited", str(exc)
+    if isinstance(exc, Blocked):
+        return "blocked", str(exc)
+    return "error", f"{type(exc).__name__}: {exc}"[:160]
+
+
 async def _health(ctx: Context, src: Source) -> SourceStatus:
     started = time.monotonic()
     try:
         n = await asyncio.wait_for(src.health(), ctx.settings.source_timeout * 2)
         status = "ok" if n else "empty"
         msg = None
-    except NeedsSetup as exc:
-        n, status, msg = 0, "needs_setup", str(exc) or src.setup_hint
-    except TimeoutError:
-        n, status, msg = 0, "timeout", "health check timed out"
-    except RateLimited as exc:
-        n, status, msg = 0, "rate_limited", str(exc)
-    except Blocked as exc:
-        n, status, msg = 0, "blocked", str(exc)
     except Exception as exc:  # noqa: BLE001 - reported, never raised
-        n, status, msg = 0, "error", f"{type(exc).__name__}: {exc}"[:160]
+        n = 0
+        status, msg = _failure(src, exc, "health check timed out")
     return SourceStatus(source=src.name, status=status, count=n,
                         ms=int((time.monotonic() - started) * 1000), message=msg)
 
@@ -382,3 +389,80 @@ async def sources_status(ctx: Context, check: bool = False, max_items: int = MAX
     if not check:
         notes.append("Call with check=true to test every source live.")
     return RunResult(statuses=statuses[:bound(max_items)], notes=notes)
+
+
+_X_STATUS = re.compile(r"^/([A-Za-z0-9_]{1,15})/status(?:es)?/(\d+)")
+_REDDIT_POST = re.compile(r"/comments/([a-z0-9]{3,12})(?:/|$)", re.I)
+_REDDIT_HOSTS = {"reddit.com", "old.reddit.com", "new.reddit.com", "np.reddit.com"}
+READ_HOSTS_NOTE = ("read supports links to X posts, Reddit posts and Hacker News items, "
+                   "for example https://x.com/<user>/status/<id>.")
+
+
+def _readers(ctx: Context, url: str) -> list[tuple[Source, tuple]]:
+    """The sources that can read this link, best first, with their arguments."""
+    from .sources.arcticshift import RedditArchive
+    from .sources.hackernews import HackerNews
+    from .sources.reddit import Reddit
+    from .sources.xmd import XMd
+
+    parts = urlsplit(url if "://" in url else f"https://{url}")
+    host = parts.netloc.lower().split(":")[0]
+    for prefix in ("www.", "mobile.", "m."):
+        host = host.removeprefix(prefix)
+    if host in ("x.com", "twitter.com") and (m := _X_STATUS.match(parts.path)):
+        return [(XMd(ctx), (m.group(1), m.group(2)))]
+    post_id = None
+    if host in _REDDIT_HOSTS and (m := _REDDIT_POST.search(parts.path)):
+        post_id = m.group(1)
+    elif host == "redd.it" and re.fullmatch(r"/[a-z0-9]{3,12}/?", parts.path, re.I):
+        post_id = parts.path.strip("/")
+    if post_id:
+        official = Reddit(ctx)
+        archive = RedditArchive(ctx)
+        chain = [official, archive] if official.configured() else [archive]
+        return [(s, (post_id.lower(),)) for s in chain]
+    if host == "news.ycombinator.com":
+        ids = parse_qs(parts.query).get("id")
+        if ids and ids[0].isdigit():
+            return [(HackerNews(ctx), (ids[0],))]
+    return []
+
+
+async def read(ctx: Context, url: str, max_items: int = 20) -> RunResult:
+    """One X, Reddit or Hacker News post in full, with its replies or comments."""
+    max_items = bound(max_items)
+    url = clean(url, "url")
+    readers = _readers(ctx, url)
+    if not readers:
+        return RunResult(notes=[READ_HOSTS_NOTE])
+    key = f"read:{url}:{max_items}"
+    cached = ctx.store.get(key)
+    if cached is not None and cached[1]:  # fresh entries only
+        try:
+            post = Item.model_validate(cached[0]["post"])
+            replies = [Item.model_validate(i) for i in cached[0]["replies"]]
+            return RunResult(
+                sections={"Post": [post], "Replies": replies},
+                statuses=[SourceStatus(source=post.source, status="ok",
+                                       count=1 + len(replies))],
+            )
+        except (KeyError, TypeError, ValueError):
+            pass  # unreadable cache entry: fetch again
+    statuses: list[SourceStatus] = []
+    for src, args in readers:
+        started = time.monotonic()
+        method = src.read if hasattr(src, "read") else src.thread  # type: ignore[attr-defined]
+        try:
+            post, replies = await asyncio.wait_for(method(*args, max_items), ctx.settings.budget)
+        except Exception as exc:  # noqa: BLE001 - reported as a status, next reader tried
+            status, msg = _failure(src, exc, f"no answer within {ctx.settings.budget:g}s")
+            statuses.append(SourceStatus(source=src.name, status=status, message=msg,
+                                         ms=int((time.monotonic() - started) * 1000)))
+            continue
+        ctx.store.set(key, {"post": post.model_dump(mode="json"),
+                            "replies": [r.model_dump(mode="json") for r in replies]}, src.ttl)
+        statuses.append(SourceStatus(source=src.name, status="ok", count=1 + len(replies),
+                                     ms=int((time.monotonic() - started) * 1000)))
+        return RunResult(sections={"Post": [post], "Replies": replies}, statuses=statuses)
+    return RunResult(statuses=statuses, notes=["Couldn't read this link right now; see Sources."])
+
