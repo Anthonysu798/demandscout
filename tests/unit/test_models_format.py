@@ -90,3 +90,18 @@ def test_full_text_is_printed_whole():
                 extra={"full_text": body})
     out = render(RunResult(sections={"Post": [item]}))
     assert "Second paragraph." in out and out.count("First paragraph.") == 40
+
+
+def test_no_repeated_text():
+    from demandscout.models import Item, RunResult
+
+    body = "Yes, you should request the receipts. " * 3
+    reply = Item(title=body[:140], url="https://e.com/c", source="reddit_archive", via="api",
+                 snippet=body.strip(), author="u/a")
+    post = Item(title="Rental Receipts", url="https://e.com/p", source="reddit_archive",
+                via="api", snippet="I moved out", extra={"full_text": "I moved out last April."})
+    out = render(RunResult(sections={"Post": [post], "Replies": [reply]}))
+    assert out.count("Yes, you should request") == 3  # once per sentence, not twice over
+    assert out.count("I moved out") == 1
+    assert "1. **Rental Receipts** (reddit_archive" in out
+    assert "u/a" in out
