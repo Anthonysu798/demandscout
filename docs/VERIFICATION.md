@@ -1,6 +1,31 @@
-# Verification — v0.3.0
+# Verification — v0.3.1
 
-Run on 2026-12-18, macOS, Python 3.12, local SearXNG on `http://localhost:8888`, no API keys. Newest results first.
+Run on 2026-12-18, macOS, Python 3.12, local SearXNG on `http://localhost:8888`. Newest results first.
+
+## 0.3.1
+
+With a GitHub token and a Stack Exchange key set (both free).
+
+| Check | Result |
+|---|---|
+| `uv run pytest` | 356 passed |
+| `uv run ruff check .` | clean |
+| `pytest -m live` (sources plus stdio e2e) | 38 passed, 6 skipped (Bluesky, Reddit API and X API need keys; x.md search, arXiv and Semantic Scholar were down or rate-limiting upstream). The Stack Exchange test, skipped in 0.3.0, now runs with the key |
+| Keys | GitHub: 5,000 requests an hour, 30 searches a minute. Stack Exchange: 10,000 requests a day |
+
+`validate_idea` for "a tool that turns flaky CI test failures into GitHub issues automatically", before and after:
+
+| Section | 0.3.0 | 0.3.1 |
+|---|---|---|
+| Demand | 17 | 20 |
+| Pain points | 0 | 1 |
+| Competitors | 3 (one unrelated MIDI tool) | 15 (flaky-test tools from GitHub and npm, among others) |
+| Complaints about competitors | 0 | 7 |
+| npm | error (400) | ok |
+
+## 0.3.0
+
+Without API keys.
 
 ## 0.3.0
 
