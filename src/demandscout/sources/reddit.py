@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 
 from ..models import Capability, Item
 from ..registry import Source
+from .arcticshift import comment_items, post_item
 
 TOKEN_URL = "https://www.reddit.com/api/v1/access_token"
 API = "https://oauth.reddit.com"
@@ -40,10 +41,10 @@ class Reddit(Source):
     via = "api"
     ttl = 1800
     setup_hint = (
-        "Set REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET from your own Reddit app "
-        "(reddit.com/prefs/apps). Reddit's API needs an approved app since late 2025 and the "
-        "free tier is for non-commercial use only. Without it, reddit_web covers Reddit "
-        "through the search route."
+        "Set REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET from your own approved Reddit app. "
+        "Reddit stopped accepting new API access requests on 2026-10-31 and closes its public "
+        "API in March 2027, so only existing apps work. Without it, reddit_web covers Reddit "
+        "search through the search route and reddit_archive covers subreddits, rules and threads."
     )
 
     def configured(self) -> bool:
@@ -121,3 +122,17 @@ class Reddit(Source):
                 )
             )
         return items[:limit]
+
+    async def thread(self, post_id: str, limit: int) -> tuple[Item, list[Item]]:
+        """One post and its comments, breadth first."""
+        payload = await self._get(f"/comments/{post_id}", {"limit": max(1, min(limit * 3, 100)),
+                                                            "sort": "top", "raw_json": 1})
+        if not isinstance(payload, list) or len(payload) < 2:
+            raise ValueError("Reddit returned no thread for this link")
+        posts = _children(payload[0])
+        if not posts:
+            raise ValueError("Reddit returned no post for this link")
+        item = post_item(posts[0], self.item)
+        data = payload[1].get("data") if isinstance(payload[1], dict) else None
+        nodes = data.get("children") if isinstance(data, dict) else None
+        return item, comment_items(nodes or [], item.url, limit, self.item)

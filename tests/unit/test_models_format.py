@@ -80,3 +80,46 @@ def test_status_only_report_has_no_empty_line():
     r = RunResult(statuses=[SourceStatus(source="hn", status="ok", count=3)], notes=["29 sources"])
     out = render(r, title="Sources", status_only=True)
     assert "_No results._" not in out and "- hn: ok (3)" in out
+
+
+def test_full_text_is_printed_whole():
+    from demandscout.models import Item, RunResult
+
+    body = "First paragraph. " * 40 + "\n\nSecond paragraph."
+    item = Item(title="Post", url="https://e.com", source="x_md", via="api", snippet="short",
+                extra={"full_text": body})
+    out = render(RunResult(sections={"Post": [item]}))
+    assert "Second paragraph." in out and out.count("First paragraph.") == 40
+
+
+def test_no_repeated_text():
+    from demandscout.models import Item, RunResult
+
+    body = "Yes, you should request the receipts. " * 3
+    reply = Item(title=body[:140], url="https://e.com/c", source="reddit_archive", via="api",
+                 snippet=body.strip(), author="u/a")
+    post = Item(title="Rental Receipts", url="https://e.com/p", source="reddit_archive",
+                via="api", snippet="I moved out", extra={"full_text": "I moved out last April."})
+    out = render(RunResult(sections={"Post": [post], "Replies": [reply]}))
+    assert out.count("Yes, you should request") == 3  # once per sentence, not twice over
+    assert out.count("I moved out") == 1
+    assert "1. **Rental Receipts** (reddit_archive" in out
+    assert "u/a" in out
+
+
+def test_full_text_not_repeated_for_plain_posts():
+    from demandscout.models import Item, RunResult
+
+    text = "Wish there was a tool for tracking habits\nsecond line"
+    post = Item(title=" ".join(text.split())[:140], url="https://x.com/a/status/1", source="x_md",
+                via="api", snippet=" ".join(text.split()), extra={"full_text": text})
+    out = render(RunResult(sections={"Post": [post]}))
+    assert out.count("Wish there was a tool") == 1 and "second line" in out
+
+
+def test_short_product_titles_stay_bold():
+    from demandscout.models import Item, RunResult
+
+    item = Item(title="Notion", url="https://notion.so", source="appstore", via="api",
+                snippet="Notion is the connected workspace")
+    assert "1. **Notion** — Notion is the connected workspace" in render(RunResult(items=[item]))

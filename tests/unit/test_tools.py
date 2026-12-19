@@ -335,3 +335,90 @@ async def test_pain_phrase_variants_only_for_phrase_sources(ctx, monkeypatch):
     monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Plain, FakeForum])
     await tools.pain_points(ctx, "rent ledger")
     assert calls == ["rent ledger"]
+
+
+def _archive(rules_by_sub, delay=0.0):
+    import asyncio
+
+    from demandscout.sources.arcticshift import RedditArchive
+
+    class FakeArchive(RedditArchive):
+        async def communities(self, idea, limit):
+            return [self.item(title=f"r/{n}", url=f"https://www.reddit.com/r/{n}/")
+                    for n in rules_by_sub]
+
+        async def rules(self, subreddit):
+            await asyncio.sleep(delay)
+            return rules_by_sub.get(subreddit, [])
+
+    return FakeArchive
+
+
+async def test_find_users_posting_rules(ctx, monkeypatch):
+    rules = {
+        "SaaS": [("Submission Guidelines", "Use flair."),
+                 ("No Direct Sales Or Non-Productive Self-Promotion", "Don't pitch.")],
+        "ADHD": [("Be Civil", "Be nice."), ("No Advertising/Self-Promotion", "No ads."),
+                 ("AMAs and Research Recruitment Require Approval", "Ask mods first.")],
+        "Cats": [("Only cats", "Cats.")],
+        "Dogs": [("No spam", "Never.")],
+    }
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [_archive(rules)])
+    r = await tools.find_users(ctx, "habit tracker")
+    got = [(i.title, i.url) for i in r.sections["Posting rules"]]
+    assert ("r/SaaS: No Direct Sales Or Non-Productive Self-Promotion",
+            "https://www.reddit.com/r/SaaS/about/rules/") in got
+    assert any(t == "r/ADHD: No Advertising/Self-Promotion" for t, _ in got)
+    assert any(t.startswith("r/ADHD: AMAs and Research Recruitment") for t, _ in got)
+    assert not any("Be Civil" in t or "Submission Guidelines" in t for t, _ in got)
+    # only the first 3 subreddits are checked; one without promo rules says so
+    assert not any(t.startswith("r/Dogs") for t, _ in got)
+    assert any(t == "r/Cats: no self-promotion rule listed" for t, _ in got)
+
+
+async def test_find_users_rules_are_time_bounded(ctx, monkeypatch):
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES",
+                        [FakeForum, _archive({"SaaS": [("No spam", "x")]}, delay=30)])
+    r = await tools.find_users(ctx, "habit tracker")
+    assert "Posting rules" not in r.sections
+    assert any("posting rules" in n.lower() for n in r.notes)
+
+
+async def test_find_users_merges_duplicate_communities(ctx, monkeypatch):
+    class Twin(FakeForum):
+        name = "twin"
+
+        async def communities(self, idea, limit):
+            return [self._it("r/Landlord", "t1")]
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [FakeForum, Twin])
+    r = await tools.find_users(ctx, "rent ledger")
+    titles = [i.title.lower() for i in r.sections["Communities"]]
+    assert titles.count("r/landlord") == 1
+
+
+async def test_posting_rules_prefer_promotion_rules(ctx, monkeypatch):
+    rules = {"ontario": [
+        ("Do not editorialize titles", "All posts about a news article must link to it."),
+        ("Be Helpful", "Give constructive feedback to people asking."),
+        ("Low Quality Content May Be Removed", "Advertising of any kind will be removed."),
+        ("No Shilling", "Do not promote your business."),
+    ]}
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [_archive(rules)])
+    r = await tools.find_users(ctx, "rent receipts")
+    assert [i.title for i in r.sections["Posting rules"]] == [
+        "r/ontario: No Shilling", "r/ontario: Low Quality Content May Be Removed"]
+
+
+async def test_posting_rules_failures_are_noted(ctx, monkeypatch):
+    from demandscout.http import RateLimited
+
+    Arch = _archive({"SaaS": [], "ADHD": []})
+
+    async def boom(self, subreddit):
+        raise RateLimited("archive busy")
+
+    monkeypatch.setattr(Arch, "rules", boom)
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Arch])
+    r = await tools.find_users(ctx, "habit tracker")
+    assert any("r/SaaS" in n and "archive busy" in n for n in r.notes)

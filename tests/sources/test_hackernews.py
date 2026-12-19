@@ -60,3 +60,18 @@ async def test_hackernews_pain_recent_comments_only(ctx):
     route = respx.get(ALGOLIA).respond(json=load("algolia_comments.json"))
     await HackerNews(ctx).pain("habit tracker", 5)
     assert "created_at_i>" in route.calls[0].request.url.params["numericFilters"]
+
+
+@respx.mock
+async def test_hn_thread(ctx):
+    from demandscout.sources.hackernews import HackerNews
+
+    data = load("item.json")
+    route = respx.get(f"https://hn.algolia.com/api/v1/items/{data['id']}").respond(json=data)
+    post, comments = await HackerNews(ctx).thread(str(data["id"]), 5)
+    assert route.called
+    assert post.title == data["title"] and post.url == f"https://news.ycombinator.com/item?id={data['id']}"
+    assert post.engagement["votes"] == data["points"]
+    assert len(comments) == 5 and "<" not in comments[0].snippet
+    assert comments[0].author == data["children"][0]["author"]
+    assert comments[0].extra["depth"] == 0 and comments[-1].extra["depth"] == 1

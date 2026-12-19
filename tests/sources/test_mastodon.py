@@ -76,3 +76,19 @@ async def test_mastodon_bad_payload(ctx):
     assert await Mastodon(ctx).trending(None, "day", 3) == []
     respx.get(f"{M}/api/v1/timelines/tag/x1").respond(json=[{"id": "1"}])
     assert await Mastodon(ctx).search("x1", 3) == []
+
+
+def test_candidate_tags_skip_generic_words():
+    from demandscout.sources.mastodon import _candidate_tags
+
+    tags = _candidate_tags("habit tracker for people with ADHD")
+    assert "people" not in tags and "with" not in tags
+    assert {"habit", "tracker", "adhd"} <= set(tags)
+
+
+def test_candidate_tags_no_short_or_long_joins():
+    from demandscout.sources.mastodon import _candidate_tags
+
+    tags = _candidate_tags("pdf app for small landlords to track rent receipts and ledgers")
+    assert "pdf" not in tags and "app" not in tags
+    assert all(len(t) <= 30 for t in tags)

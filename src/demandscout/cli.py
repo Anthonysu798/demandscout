@@ -47,6 +47,7 @@ def _parser() -> argparse.ArgumentParser:
     v.add_argument("--region")
     tool("competitors", "idea", "who already does this")
     tool("find-users", "idea", "where the first users are").add_argument("--audience")
+    tool("read", "url", "read an X, Reddit or Hacker News post with its replies")
     src = tool("sources", None, "list sources and what they need")
     src.add_argument("--check", action="store_true")
     src.set_defaults(max_items=tools.MAX_ITEMS)
@@ -77,6 +78,8 @@ async def _run(args: argparse.Namespace) -> tuple[str, int]:
                 r = await tools.competitors(ctx, args.idea, n)
             case "find-users":
                 r = await tools.find_users(ctx, args.idea, args.audience, n)
+            case "read":
+                r = await tools.read(ctx, args.url, n)
             case "sources":
                 r = await tools.sources_status(ctx, args.check, n)
             case "doctor":

@@ -7,7 +7,8 @@ from demandscout.server import build_server, http_app, skill_prompts
 from tests.conftest import with_settings
 from tests.unit.fakes import FakeDown, FakeForum, FakeKeyed
 
-SEVEN = {"trending", "search", "pain_points", "validate_idea", "competitors", "find_users", "sources"}
+TOOLS = {"trending", "search", "pain_points", "validate_idea", "competitors", "find_users",
+         "read", "sources"}
 
 
 @pytest.fixture(autouse=True)
@@ -15,10 +16,10 @@ def fake_registry(monkeypatch):
     monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [FakeForum, FakeDown, FakeKeyed])
 
 
-async def test_exactly_seven_tools(ctx):
+async def test_exactly_eight_tools(ctx):
     async with Client(build_server(ctx)) as c:
         tools = (await c.list_tools()).tools
-    assert {t.name for t in tools} == SEVEN
+    assert {t.name for t in tools} == TOOLS
     for t in tools:
         assert t.annotations.read_only_hint is True
         assert "format" in t.input_schema["properties"]
@@ -88,3 +89,9 @@ async def test_trending_has_region(ctx):
     async with Client(build_server(ctx)) as c:
         tools = {t.name: t for t in (await c.list_tools()).tools}
     assert "region" in tools["trending"].input_schema["properties"]
+
+
+async def test_read_tool_unsupported_link(ctx):
+    async with Client(build_server(ctx)) as c:
+        res = await c.call_tool("read", {"url": "https://example.com/a"})
+    assert not res.is_error and "X posts, Reddit posts and Hacker News items" in res.content[0].text

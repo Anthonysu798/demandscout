@@ -1,6 +1,30 @@
-# Verification — v0.2.1
+# Verification — v0.3.0
 
-Run on 2026-12-18, macOS, Python 3.12, local SearXNG on `http://localhost:8888`, no API keys. The 0.2.1 results are first; the 0.2.0 report follows.
+Run on 2026-12-18, macOS, Python 3.12, local SearXNG on `http://localhost:8888`, no API keys. Newest results first.
+
+## 0.3.0
+
+| Check | Result |
+|---|---|
+| `uv run pytest` | 348 passed |
+| `uv run ruff check .` | clean |
+| `pytest -m live` (sources plus stdio e2e, including 3 `read` calls) | 38 passed, 6 skipped, on 3 runs in a row (Bluesky, Reddit API and X API need keys; x.md search was down upstream; Stack Exchange's keyless quota was used up; Semantic Scholar rate-limits keyless clients). One earlier run had a single failure that didn't recur, most likely a slow search-engine response. |
+| `demandscout doctor` | exit 0; 31 sources, 28 ready |
+| MCP client on Claude Desktop's registered command | 8 tools; `read`, `find_users` and `validate_idea` answered |
+| Independent code review of the branch | 9 findings; 8 fixed test-first. Not fixed: share links (`reddit.com/r/x/s/…`) need a redirect from reddit.com, so `read` gets the "supported sites" note for them |
+
+Live `read` runs:
+
+| Link | Result |
+|---|---|
+| An X Article post by @trq212 | full article text plus replies, through x.md, 3 s |
+| r/OntarioLandlord "Rental Receipts" | post plus 4 comments, from the Arctic Shift archive, 3–4 s |
+| A Hacker News "Ask HN" item | story plus 4 comments, from Algolia, 1 s |
+| example.com | a note listing the supported sites |
+
+Live `find_users` "Posting rules": for the ADHD habit tracker, it listed r/ADHD's "No Advertising/Self-Promotion" and "AMAs and Research Recruitment Require Approval", and r/AuDHDWomen's "No posts looking for study participation". For the tip pool calculator, the communities were r/restaurant, r/excel and r/sheets.
+
+The x.md post and replies endpoints worked all day. Its search and profile lookups returned 503 or 404 upstream, and its site showed a disruption banner. The Arctic Shift subreddit, rules, post and comment endpoints worked; its keyword search (not used) answered "Timeout. Maybe slow down a bit".
 
 ## 0.2.1
 

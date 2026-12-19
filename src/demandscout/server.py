@@ -27,8 +27,10 @@ Format = Literal["compact", "json"]
 INSTRUCTIONS = (
     "DemandScout helps decide what to build and who to sell it to. Start with `validate_idea` for "
     "a specific idea, `pain_points` to find unmet needs in a topic, `trending` for what's hot, "
-    "`competitors` for who already does it, and `find_users` for where the first users are. Every "
-    "result has links: cite them. `sources` shows which sources are ready and what keys unlock."
+    "`competitors` for who already does it, and `find_users` for where the first users are (with "
+    "subreddit self-promotion rules). `read` opens an X, Reddit or Hacker News link in full with "
+    "its replies. Every result has links: cite them. `sources` shows which sources are ready and "
+    "what keys unlock."
 )
 
 READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=True, destructive_hint=False)
@@ -137,9 +139,16 @@ def build_server(ctx: Context | None = None) -> MCPServer:
     async def find_users(idea: str, audience: str | None = None, max_items: MaxItems = 20,
                          format: Format = "compact") -> str:
         """Where the first users are: communities and hashtags with activity, live discussions,
-        and launch directories."""
+        the self-promotion rules of the top subreddits, and launch directories."""
         return await answer(tools.find_users(get_ctx(), idea, audience, max_items), format,
                             f"Find users: {idea}")
+
+    @server.tool(annotations=READ_ONLY)
+    async def read(url: str, max_items: MaxItems = 20, format: Format = "compact") -> str:
+        """Read one post in full with its replies or comments, to quote real people: an X post
+        (x.com/<user>/status/<id>), a Reddit post (reddit.com/r/<sub>/comments/<id>) or a Hacker
+        News item (news.ycombinator.com/item?id=<id>). Use it on the best links other tools return."""
+        return await answer(tools.read(get_ctx(), url, max_items), format, f"Read: {url}")
 
     @server.tool(name="sources", annotations=READ_ONLY)
     async def sources_tool(check: bool = False, max_items: MaxItems = tools.MAX_ITEMS,

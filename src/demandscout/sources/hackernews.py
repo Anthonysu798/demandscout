@@ -11,6 +11,7 @@ from ..registry import Source
 
 ALGOLIA = "https://hn.algolia.com/api/v1/search"
 ITEM_URL = "https://news.ycombinator.com/item?id={}"
+ITEMS = "https://hn.algolia.com/api/v1/items/{}"
 _TAG = re.compile(r"<[^>]+>")
 
 
@@ -83,3 +84,39 @@ class HackerNews(Source):
                 )
             )
         return items
+
+    async def thread(self, item_id: str, limit: int) -> tuple[Item, list[Item]]:
+        """One story (or comment) and its replies, breadth first, from Algolia's items API."""
+        data = (await self.http.get(ITEMS.format(item_id), timeout=15.0)).json()
+        if not isinstance(data, dict) or data.get("id") is None:
+            raise ValueError(f"Hacker News item {item_id} not found")
+        created = data.get("created_at_i")
+        body = _text(data.get("text"))
+        post = self.item(
+            title=data.get("title") or (body or "HN comment")[:140],
+            url=ITEM_URL.format(data["id"]),
+            snippet=body,
+            author=data.get("author"),
+            published=datetime.fromtimestamp(created, UTC) if created else None,
+            engagement={"votes": data.get("points") or 0},
+            extra={"full_text": body or "", "link": data.get("url")},
+        )
+        comments: list[Item] = []
+        level, depth = list(data.get("children") or []), 0
+        while level and len(comments) < limit:
+            nxt = []
+            for c in level:
+                if not isinstance(c, dict):
+                    continue
+                text = _text(c.get("text"))
+                if text and len(comments) < limit:
+                    ts = c.get("created_at_i")
+                    comments.append(self.item(
+                        title=text[:140], url=ITEM_URL.format(c.get("id")), snippet=text,
+                        author=c.get("author"),
+                        published=datetime.fromtimestamp(ts, UTC) if ts else None,
+                        extra={"depth": depth},
+                    ))
+                nxt.extend(c.get("children") or [])
+            level, depth = nxt, depth + 1
+        return post, comments

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from .appstore import AppStore
+from .arcticshift import RedditArchive
 from .arxiv import Arxiv
 from .betalist import BetaList
 from .bluesky import Bluesky
@@ -27,10 +28,11 @@ from .websearch import ChromeStore, GooglePlay, IndieHackers, RedditWeb, XWeb
 from .weworkremotely import WeWorkRemotely
 from .wordpress import WordPress
 from .x import X
+from .xmd import XMd
 
 SOURCE_CLASSES: list = [
     HackerNews, GitHub, ProductHunt, AppStore, HuggingFace, StackExchange, Mastodon, Bluesky,
-    Reddit, X, IndieHackers, XWeb, RedditWeb, GooglePlay, ChromeStore,
+    Reddit, RedditArchive, X, XMd, IndieHackers, XWeb, RedditWeb, GooglePlay, ChromeStore,
     DevTo, Medium, BetaList, Npm, PyPI, WordPress, Replicate, Arxiv, SemanticScholar,
     EchoJS, RemoteOK, WeWorkRemotely, Juejin, V2EX,
 ]

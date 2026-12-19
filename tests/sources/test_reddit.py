@@ -34,7 +34,7 @@ def test_reddit_needs_keys(ctx):
     assert not Reddit(with_settings(ctx, reddit_client_id="cid")).configured()
     assert Reddit(keyed(ctx)).configured()
     hint = Reddit.setup_hint.lower()
-    assert "approv" in hint and "non-commercial" in hint
+    assert "approved" in hint and "2026-10-31" in hint
 
 
 @respx.mock
@@ -93,3 +93,25 @@ async def test_reddit_bad_token_payload(ctx):
     respx.post(TOKEN).respond(json={"error": "invalid_grant"})
     with pytest.raises(ValueError):
         await Reddit(keyed(ctx)).search("x", 5)
+
+
+@respx.mock
+async def test_reddit_thread_official(ctx):
+    import json
+    from pathlib import Path
+
+    from tests.conftest import with_settings
+
+    c = with_settings(ctx, reddit_client_id="id", reddit_client_secret="s")
+    respx.post("https://www.reddit.com/api/v1/access_token").respond(
+        json={"access_token": "t", "expires_in": 3600})
+    data = json.loads((Path(__file__).parent.parent / "fixtures/reddit/comments.json").read_text())
+    route = respx.get("https://oauth.reddit.com/comments/154a9rm").respond(json=data)
+    post, comments = await Reddit(c).thread("154a9rm", 3)
+    assert route.calls[0].request.url.params["limit"] == "9"
+    assert post.title == "Rental Receipts" and post.engagement["comments"] == 8
+    assert [x.author for x in comments][:1] == ["u/eggplantsrin"] and len(comments) == 3
+
+
+def test_reddit_hint_states_closure():
+    assert "March 2027" in Reddit.setup_hint and "reddit_archive" in Reddit.setup_hint

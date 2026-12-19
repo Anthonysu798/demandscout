@@ -12,6 +12,7 @@ import httpx
 
 from ..models import Capability, Item, Window
 from ..registry import Source
+from ..relevance import keywords
 
 _TAG = re.compile(r"<[^>]+>")
 _BREAK = re.compile(r"</p>|<br\s*/?>", re.I)
@@ -34,13 +35,14 @@ def _date(value: Any) -> datetime | None:
 
 
 def _candidate_tags(query: str) -> list[str]:
-    """The joined query first ("habit tracker" -> "habittracker"), then each word of 4+ chars."""
-    lowered = query[:200].lower()
+    """The joined keywords first ("habit tracker" -> "habittracker"), then each keyword."""
+    words = [_NON_ALNUM.sub("", w.lower()) for w in keywords(query[:200], 6)]
+    words = [w for w in words if w]
     out = []
-    joined = _NON_ALNUM.sub("", lowered)
-    if joined:
+    joined = "".join(words[:3])
+    if len(words) > 1 and len(joined) <= 30:
         out.append(joined)
-    for word in _NON_ALNUM.split(lowered):
+    for word in words:
         if len(word) >= 4 and word not in out:
             out.append(word)
     return out

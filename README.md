@@ -31,7 +31,8 @@ Real output of `validate_idea` for "rent receipts and a rent ledger for small On
 | `pain_points` | What do people wish existed? Posts and reviews tagged #wish, #looking_for, #would_pay, #alternative_to, #complaint, #low_review |
 | `trending` | What's hot this day / week / month, optionally in a topic |
 | `competitors` | Who already does this, with price, rating and review counts |
-| `find_users` | Where your first users hang out: communities, live threads, launch directories |
+| `find_users` | Where your first users hang out: communities, live threads, each top subreddit's self-promotion rules, launch directories |
+| `read` | One X, Reddit or Hacker News post in full, with its replies, so the AI can quote real people |
 | `search` | Everything about a query, from every source at once |
 | `sources` | Which sources are ready and what each key unlocks |
 
@@ -132,8 +133,10 @@ Works with **zero keys**. Keys and setup unlock more. Run `demandscout sources` 
 | [Stack Overflow](https://stackoverflow.com) | search, pain | official API | optional `STACKEXCHANGE_KEY` (keyless: 300 requests a day) |
 | [Mastodon](https://joinmastodon.org) | trending, search, community | official API | nothing |
 | [Bluesky](https://bsky.app) | search, pain, community | official API | `BLUESKY_HANDLE` + `BLUESKY_APP_PASSWORD` (free) |
-| [Reddit (official API)](https://www.reddit.com) | search, pain, community | official API | `REDDIT_CLIENT_ID` + `REDDIT_CLIENT_SECRET` (approved app) |
+| [Reddit (official API)](https://www.reddit.com) | search, pain, community, read | official API | `REDDIT_CLIENT_ID` + `REDDIT_CLIENT_SECRET` from an existing approved app (Reddit stopped new API access on 2026-10-31 and closes its public API in March 2027) |
+| [Reddit archive](https://github.com/ArthurHeitmann/arctic_shift) | community, posting rules, read | Arctic Shift's public API (a free volunteer archive of Reddit; scores lag) | nothing |
 | [X (official API)](https://x.com) | search, pain | official API | `X_BEARER_TOKEN` (pay-per-use; capped by `X_DAILY_BUDGET_USD`) |
+| [X via x.md](https://mdfromx.com) | search, pain, read | x.md's public API (no key; it reads public X data from its own upstream providers) | nothing; optional `X_MD_URL` for a self-hosted copy, `X_MD_API_KEY` if its maintainer gave you one |
 | [Indie Hackers (via web search)](https://www.indiehackers.com) | search, pain | search route | a search provider (SearXNG, Brave, Tavily or Exa) |
 | [X / Twitter (via web search)](https://x.com) | search, pain | search route | a search provider (SearXNG, Brave, Tavily or Exa) |
 | [Reddit (via web search)](https://www.reddit.com) | search, pain, community | search route | a search provider (SearXNG, Brave, Tavily or Exa) |
@@ -182,6 +185,7 @@ DemandScout is built to be safe to run and safe to publish:
 - **Polite**: per-host pacing, retries only on 429/5xx with `Retry-After`, results cached.
 - **Never**: fake browsers, proxy rotation, CAPTCHA solving, logging in as you, or hard-coded "trending" data.
 - **Spend caps**: the X API costs money; DemandScout stops at `X_DAILY_BUDGET_USD` (default $1/day).
+- **Third-party public APIs on their terms**: x.md (5 searches a minute, no bulk collection) and the Arctic Shift archive are called sparingly and cached; DemandScout never fetches x.com or reddit.com pages itself.
 
 ## Fast by design
 
@@ -206,6 +210,6 @@ Adding a source is one module in `src/demandscout/sources/` and one test with a 
 
 ## Credits
 
-DemandScout started as a fork of [mcp_server_trending](https://github.com/Talljack/mcp_server_trending) by Talljack (MIT). It was rebuilt with a new architecture, new tools and an access policy; the original's history is kept in this repository.
+DemandScout started as a fork of [mcp_server_trending](https://github.com/Talljack/mcp_server_trending) by Talljack (MIT). X posts are read through [x.md](https://mdfromx.com)'s public API. Keyless Reddit reading follows the approach of [reddit-mcp-server](https://github.com/jordanburke/reddit-mcp-server) by Jordan Burke: the [Arctic Shift](https://github.com/ArthurHeitmann/arctic_shift) archive when there are no Reddit API keys. It was rebuilt with a new architecture, new tools and an access policy; the original's history is kept in this repository.
 
 MIT licensed. See [LICENSE](LICENSE).
