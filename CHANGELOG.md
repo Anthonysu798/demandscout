@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0 — 2026-12-18
+
+X and Reddit get keyless routes, following two references: [x.md](https://mdfromx.com) for X and [reddit-mcp-server](https://github.com/jordanburke/reddit-mcp-server) for Reddit.
+
+### New
+- **`read` tool** (8th tool; CLI `demandscout read <url>`) reads one post in full with its replies or comments, so the AI can quote real people. It works on X posts (through x.md), Reddit posts (through the official API if you have keys, otherwise the Arctic Shift archive) and Hacker News items. Other links get a note naming the supported sites.
+- **`x_md` source:** X search and pain points through x.md's free public API, with no key or login. It allows 5 searches a minute, so it makes one query per request. If x.md is down, it shows `rate_limited` and `x_web` still covers X. Optional `X_MD_URL` (self-hosted copy) and `X_MD_API_KEY`.
+- **`reddit_archive` source:** subreddits named for the idea (public, not NSFW, on topic, ranked by members), their rules, and threads, from the Arctic Shift archive with no key.
+- **`find_users` gains "Posting rules":** the self-promotion, advertising, spam and survey rules of the top 3 subreddits it finds, so launch posts don't get removed.
+
+### Changed
+- The Reddit official source states Reddit's timeline: no new API access since 2026-10-31, and the public API closes in March 2027.
+- Results show the author. A reply prints its text once instead of twice, at up to 600 characters.
+- Mastodon hashtags skip generic words (no more `#people`). `find_users` lists each community once.
+
 ## 0.2.1 — 2026-12-18
 
 Found by running the tools against real ideas, from Claude and from the CLI.

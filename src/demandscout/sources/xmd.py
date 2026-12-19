@@ -59,8 +59,9 @@ class XMd(Source):
             resp = await self.http.get(f"{self.base}{path}", params=params, headers=headers)
         except RateLimited as exc:
             raise RateLimited(
-                f"x.md is busy or rate limited ({exc}); it allows 5 searches a minute. "
-                "x_web covers X through the search route meanwhile"
+                f"x.md can't answer right now ({exc}): its X search is sometimes down upstream, "
+                "and it allows 5 searches a minute. x_web covers X through the search route "
+                "meanwhile"
             ) from exc
         except httpx.HTTPStatusError as exc:
             if exc.response.status_code in (429, 502, 503, 504):
