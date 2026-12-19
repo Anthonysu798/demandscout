@@ -24,7 +24,7 @@ DEFAULT_TRENDING = [
     "hackernews", "github", "producthunt", "huggingface", "devto", "appstore", "mastodon",
 ]
 DISCUSSION_SOURCES = [
-    "hackernews", "reddit", "reddit_web", "bluesky", "mastodon", "indiehackers", "x", "x_web",
+    "hackernews", "reddit", "reddit_web", "bluesky", "mastodon", "indiehackers", "x", "x_md", "x_web",
     "stackexchange",
 ]
 LAUNCH_SOURCES = ["producthunt", "hackernews"]

@@ -27,10 +27,11 @@ from .websearch import ChromeStore, GooglePlay, IndieHackers, RedditWeb, XWeb
 from .weworkremotely import WeWorkRemotely
 from .wordpress import WordPress
 from .x import X
+from .xmd import XMd
 
 SOURCE_CLASSES: list = [
     HackerNews, GitHub, ProductHunt, AppStore, HuggingFace, StackExchange, Mastodon, Bluesky,
-    Reddit, X, IndieHackers, XWeb, RedditWeb, GooglePlay, ChromeStore,
+    Reddit, X, XMd, IndieHackers, XWeb, RedditWeb, GooglePlay, ChromeStore,
     DevTo, Medium, BetaList, Npm, PyPI, WordPress, Replicate, Arxiv, SemanticScholar,
     EchoJS, RemoteOK, WeWorkRemotely, Juejin, V2EX,
 ]
