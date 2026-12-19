@@ -72,7 +72,7 @@ class XMd(Source):
             raise
         return resp.json()
 
-    def _post(self, p: Any) -> Item | None:
+    def _post(self, p: Any, allow_empty: bool = False) -> Item | None:
         if not isinstance(p, dict) or not isinstance(p.get("author"), dict):
             return None
         handle = p["author"].get("screen_name")
@@ -86,10 +86,10 @@ class XMd(Source):
             snippet = " ".join(str(article.get("preview_text") or "").split()) or None
             full = _article_text(article)
         else:
-            if not text:
+            if not text and not allow_empty:
                 return None
-            title = text[:TITLE_MAX]
-            snippet = text
+            title = text[:TITLE_MAX] or "(post with media only)"
+            snippet = text or None
             full = str(p.get("text") or "")
         ts = p.get("created_timestamp")
         engagement = {
@@ -123,19 +123,24 @@ class XMd(Source):
             i.extra.pop("full_text", None)
         return items[:limit]
 
-    async def read(self, handle: str, post_id: str, replies: int) -> tuple[Item, list[Item]]:
+    async def read(self, handle: str, post_id: str, replies: int
+                   ) -> tuple[Item, list[Item] | None]:
         """One post (full text) and a sample of its direct replies."""
         data = await self._get("/api/v1/posts", {
             "url": f"https://x.com/{handle}/status/{post_id}", "format": "json",
             "thread": "off", "replies": "off",
         })
-        posts = self._posts(data)
-        if not posts:
+        raw = data.get("posts") if isinstance(data, dict) else None
+        raw = [p for p in raw or [] if isinstance(p, dict)]
+        wanted = [p for p in raw if str(p.get("id")) == str(post_id)] or raw[:1]
+        post = self._post(wanted[0], allow_empty=True) if wanted else None
+        if post is None:
             raise ValueError("x.md returned no post for this link")
+        comments: list[Item] | None
         try:
             more = await self._get(f"/api/v1/posts/{post_id}/replies",
                                    {"limit": max(1, min(replies, 100)), "format": "json"})
             comments = self._posts(more)[:replies]
-        except (RateLimited, httpx.HTTPError):
-            comments = []
-        return posts[0], comments
+        except (RateLimited, httpx.HTTPError, ValueError):
+            comments = None  # the caller says replies couldn't be loaded and doesn't cache
+        return post, comments

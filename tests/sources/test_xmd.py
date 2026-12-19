@@ -90,3 +90,33 @@ async def test_xmd_read_missing_post(ctx):
     respx.get(f"{BASE}/api/v1/posts").respond(404, json={"code": "not_found", "detail": "gone"})
     with pytest.raises(httpx.HTTPStatusError):
         await XMd(ctx).read("a", "1", 3)
+
+
+@respx.mock
+async def test_xmd_read_media_only_post(ctx):
+    data = load("post.json")
+    data["posts"][0]["article"] = None
+    data["posts"][0]["text"] = ""
+    respx.get(f"{BASE}/api/v1/posts").respond(json=data)
+    respx.get(url__regex=r".*/replies").respond(json={"posts": []})
+    post, comments = await XMd(ctx).read("trq212", "2052809885763747935", 3)
+    assert post.title == "(post with media only)" and comments == []
+
+
+@respx.mock
+async def test_xmd_read_replies_failure_is_none(ctx):
+    respx.get(f"{BASE}/api/v1/posts").respond(json=load("post.json"))
+    respx.get(url__regex=r".*/replies").respond(503, json={"detail": "down"})
+    post, comments = await XMd(ctx).read("trq212", "2052809885763747935", 3)
+    assert comments is None
+
+
+@respx.mock
+async def test_xmd_read_picks_the_requested_post(ctx):
+    data = load("post.json")
+    other = dict(data["posts"][0], id="999", article=None, text="quoted post")
+    data["posts"] = [other, data["posts"][0]]
+    respx.get(f"{BASE}/api/v1/posts").respond(json=data)
+    respx.get(url__regex=r".*/replies").respond(json={"posts": []})
+    post, _ = await XMd(ctx).read("trq212", "2052809885763747935", 3)
+    assert post.title.startswith("Using Claude Code")

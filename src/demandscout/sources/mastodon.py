@@ -36,14 +36,14 @@ def _date(value: Any) -> datetime | None:
 
 def _candidate_tags(query: str) -> list[str]:
     """The joined keywords first ("habit tracker" -> "habittracker"), then each keyword."""
-    words = keywords(query[:200], 6)
+    words = [_NON_ALNUM.sub("", w.lower()) for w in keywords(query[:200], 6)]
+    words = [w for w in words if w]
     out = []
-    joined = _NON_ALNUM.sub("", "".join(words).lower())
-    if joined:
+    joined = "".join(words[:3])
+    if len(words) > 1 and len(joined) <= 30:
         out.append(joined)
     for word in words:
-        word = _NON_ALNUM.sub("", word.lower())
-        if len(word) >= 3 and word not in out:
+        if len(word) >= 4 and word not in out:
             out.append(word)
     return out
 

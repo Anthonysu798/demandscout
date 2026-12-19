@@ -8,6 +8,7 @@ from .models import Item, RunResult
 
 SNIPPET_MAX = 200
 TEXT_ONLY_MAX = 600  # replies and short posts show their text once, at more length
+TITLE_FROM_TEXT_MIN = 60  # shorter titles are names ("Notion"), not the start of a post
 
 _UNITS = {
     "points": "points",
@@ -64,7 +65,12 @@ def _line(n: int, item: Item) -> str:
     full = full if isinstance(full, str) and full.strip() else None
     text = " ".join((item.snippet or "").split())
     title = " ".join(item.title.split())
-    if text and title and text.startswith(title):  # a reply or post whose title is its start
+    # A reply or post whose title is just the start of its text: print the text once.
+    title_is_text = bool(text and title) and text.startswith(title) and (
+        title == text or len(title) >= TITLE_FROM_TEXT_MIN)
+    if full and " ".join(full.split()).startswith(title):
+        out = f"{n}."  # the full text below says it all
+    elif title_is_text and not full:
         out = f"{n}. {_clip(text, TEXT_ONLY_MAX)}"
     else:
         out = f"{n}. **{_clip(item.title, 140)}**"

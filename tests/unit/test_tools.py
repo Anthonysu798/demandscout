@@ -408,3 +408,17 @@ async def test_posting_rules_prefer_promotion_rules(ctx, monkeypatch):
     r = await tools.find_users(ctx, "rent receipts")
     assert [i.title for i in r.sections["Posting rules"]] == [
         "r/ontario: No Shilling", "r/ontario: Low Quality Content May Be Removed"]
+
+
+async def test_posting_rules_failures_are_noted(ctx, monkeypatch):
+    from demandscout.http import RateLimited
+
+    Arch = _archive({"SaaS": [], "ADHD": []})
+
+    async def boom(self, subreddit):
+        raise RateLimited("archive busy")
+
+    monkeypatch.setattr(Arch, "rules", boom)
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Arch])
+    r = await tools.find_users(ctx, "habit tracker")
+    assert any("r/SaaS" in n and "archive busy" in n for n in r.notes)

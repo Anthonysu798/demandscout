@@ -100,3 +100,11 @@ async def test_archive_communities_must_be_on_topic(ctx):
     items = await RedditArchive(ctx).communities("tip pool calculator for restaurant staff", 5)
     assert "tip" not in [c.request.url.params["subreddit_prefix"] for c in route.calls]
     assert [i.title for i in items] == ["r/Restaurant", "r/restaurantowners"]
+
+
+@respx.mock
+async def test_archive_thread_comments_failure_is_none(ctx):
+    respx.get(f"{API}/posts/ids").respond(json=load("post.json"))
+    respx.get(f"{API}/comments/tree").respond(json={"data": None, "error": "Timeout. Maybe slow down a bit"})
+    post, comments = await RedditArchive(ctx).thread("154a9rm", 5)
+    assert post.title == "Rental Receipts" and comments is None

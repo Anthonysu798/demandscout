@@ -15,6 +15,8 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
+import httpx
+
 from ..http import RateLimited
 from ..models import Capability, Item
 from ..registry import Source
@@ -165,7 +167,7 @@ class RedditArchive(Source):
                 ]
         return []
 
-    async def thread(self, post_id: str, limit: int) -> tuple[Item, list[Item]]:
+    async def thread(self, post_id: str, limit: int) -> tuple[Item, list[Item] | None]:
         posts = await self._get("/posts/ids", {"ids": post_id})
         post = next((p for p in posts or [] if isinstance(p, dict) and p.get("title")), None)
         if post is None:
@@ -175,6 +177,6 @@ class RedditArchive(Source):
             nodes = await self._get("/comments/tree", {
                 "link_id": f"t3_{post_id}", "limit": max(10, min(limit * 3, 100)),
             })
-        except RateLimited:
-            nodes = []
+        except (RateLimited, ValueError, httpx.HTTPError):
+            return item, None  # the caller says comments couldn't be loaded and doesn't cache
         return item, comment_items(nodes or [], item.url, limit, self.item)

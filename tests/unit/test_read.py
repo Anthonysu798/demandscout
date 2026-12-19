@@ -78,3 +78,50 @@ async def test_read_caches(ctx, calls):
 async def test_read_rejects_empty(ctx):
     with pytest.raises(ValueError):
         await tools.read(ctx, "  ")
+
+
+async def test_read_bad_urls_get_the_note(ctx, calls):
+    for url in ["https://[abc", "https://x.com\uff0f..", "https://www.reddit.com/r/x/s/AbCd12"]:
+        r = await tools.read(ctx, url)
+        assert "Hacker News items" in r.notes[0]
+
+
+@pytest.mark.parametrize("url,args", [
+    ("https://www.reddit.com/r/comments/comments/abc123/x", ("abc123", 5)),
+    ("https://sh.reddit.com/r/SaaS/comments/1abcde/t/", ("1abcde", 5)),
+    ("https://x.com/i/web/status/55", ("i", "55", 5)),
+    ("https://x.com/i/status/56", ("i", "56", 5)),
+])
+async def test_read_more_link_forms(ctx, calls, url, args):
+    await tools.read(ctx, url, max_items=5)
+    assert calls[0][1] == args
+
+
+async def test_read_failed_replies_are_not_cached(ctx, monkeypatch):
+    n = []
+
+    async def flaky(self, handle, pid, replies):
+        n.append(1)
+        return _item("x_md", "post", "body"), None
+
+    monkeypatch.setattr(XMd, "read", flaky)
+    r = await tools.read(ctx, "https://x.com/a/status/1")
+    assert any("replies" in note.lower() for note in r.notes)
+    await tools.read(ctx, "https://x.com/a/status/1")
+    assert len(n) == 2
+
+
+async def test_read_falls_back_to_stale_cache(ctx, calls, monkeypatch):
+    import time as _time
+
+    await tools.read(ctx, "https://x.com/a/status/1")
+    real = _time.time
+    monkeypatch.setattr("demandscout.cache.time.time", lambda: real() + XMd.ttl + 60)
+    r = await tools.read(with_settings(ctx, region="fail"), "https://x.com/a/status/1")
+    assert r.statuses[-1].status == "stale" and r.sections["Post"][0].title == "post"
+
+
+async def test_read_cache_ignores_tracking_params(ctx, calls):
+    await tools.read(ctx, "https://x.com/a/status/1?s=20&t=abc")
+    await tools.read(ctx, "https://twitter.com/a/status/1")
+    assert len(calls) == 1

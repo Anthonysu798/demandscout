@@ -84,3 +84,11 @@ def test_candidate_tags_skip_generic_words():
     tags = _candidate_tags("habit tracker for people with ADHD")
     assert "people" not in tags and "with" not in tags
     assert {"habit", "tracker", "adhd"} <= set(tags)
+
+
+def test_candidate_tags_no_short_or_long_joins():
+    from demandscout.sources.mastodon import _candidate_tags
+
+    tags = _candidate_tags("pdf app for small landlords to track rent receipts and ledgers")
+    assert "pdf" not in tags and "app" not in tags
+    assert all(len(t) <= 30 for t in tags)

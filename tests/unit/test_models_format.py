@@ -105,3 +105,21 @@ def test_no_repeated_text():
     assert out.count("I moved out") == 1
     assert "1. **Rental Receipts** (reddit_archive" in out
     assert "u/a" in out
+
+
+def test_full_text_not_repeated_for_plain_posts():
+    from demandscout.models import Item, RunResult
+
+    text = "Wish there was a tool for tracking habits\nsecond line"
+    post = Item(title=" ".join(text.split())[:140], url="https://x.com/a/status/1", source="x_md",
+                via="api", snippet=" ".join(text.split()), extra={"full_text": text})
+    out = render(RunResult(sections={"Post": [post]}))
+    assert out.count("Wish there was a tool") == 1 and "second line" in out
+
+
+def test_short_product_titles_stay_bold():
+    from demandscout.models import Item, RunResult
+
+    item = Item(title="Notion", url="https://notion.so", source="appstore", via="api",
+                snippet="Notion is the connected workspace")
+    assert "1. **Notion** — Notion is the connected workspace" in render(RunResult(items=[item]))

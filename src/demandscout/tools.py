@@ -306,6 +306,7 @@ async def validate_idea(ctx: Context, idea: str, audience: str | None = None,
 
 async def find_users(ctx: Context, idea: str, audience: str | None = None,
                      max_items: int = 20) -> RunResult:
+    started = time.monotonic()
     max_items = bound(max_items)
     idea = clean(idea, "idea")
     query = _with_audience(idea, audience)
@@ -332,11 +333,11 @@ async def find_users(ctx: Context, idea: str, audience: str | None = None,
     notes = ["Read each community's self-promotion rules before posting."]
     archive = next((s for s in srcs if s.name == "reddit_archive"), None)
     if archive is not None:
-        rules, note = await _posting_rules(ctx, archive, comms.items)
+        left = started + ctx.settings.budget + 1.0 - time.monotonic()
+        rules, more = await _posting_rules(ctx, archive, communities, max(1.0, left))
         if rules:
             sections["Posting rules"] = rules
-        if note:
-            notes.append(note)
+        notes += more
     sections["Launch directories (reference list)"] = directories
     return RunResult(sections=sections, statuses=merge([comms, talk]).statuses, notes=notes)
 
@@ -349,8 +350,8 @@ _PROMO_RULE = re.compile(
 )
 
 
-async def _posting_rules(ctx: Context, archive: Source, communities: list[Item]
-                         ) -> tuple[list[Item], str | None]:
+async def _posting_rules(ctx: Context, archive: Source, communities: list[Item],
+                         time_left: float) -> tuple[list[Item], list[str]]:
     """Self-promotion rules of the top subreddits found, from the Reddit archive."""
     subs: list[str] = []
     for item in communities:
@@ -359,17 +360,21 @@ async def _posting_rules(ctx: Context, archive: Source, communities: list[Item]
             subs.append(name)
     subs = subs[:RULES_SUBREDDITS]
     if not subs:
-        return [], None
+        return [], []
     try:
         found = await asyncio.wait_for(
             asyncio.gather(*(archive.rules(s) for s in subs), return_exceptions=True),  # type: ignore[attr-defined]
-            min(ctx.settings.source_timeout, 6.0),
+            min(ctx.settings.source_timeout, 6.0, time_left),
         )
     except TimeoutError:
-        return [], "Couldn't load subreddit posting rules in time; check each subreddit's rules page."
+        return [], ["Couldn't load subreddit posting rules in time; check each subreddit's "
+                    "rules page."]
     items: list[Item] = []
+    notes: list[str] = []
     for sub, rules in zip(subs, found, strict=True):
         if isinstance(rules, BaseException):
+            _, why = _failure(archive, rules, "timed out")
+            notes.append(f"Couldn't load the posting rules of r/{sub} ({why}); check its rules page.")
             continue
         url = f"https://www.reddit.com/r/{sub}/about/rules/"
         named = [(n, d) for n, d in rules if _PROMO_RULE.search(n)]
@@ -382,7 +387,7 @@ async def _posting_rules(ctx: Context, archive: Source, communities: list[Item]
         for name, desc in promo[:RULES_PER_SUBREDDIT]:
             items.append(Item(title=f"r/{sub}: {name}", url=url, snippet=desc[:400] or None,
                               source=archive.name, via=archive.via))
-    return items, None
+    return items, notes
 
 
 def _failure(src: Source, exc: BaseException, timeout_msg: str) -> tuple[str, str | None]:
@@ -446,9 +451,11 @@ async def sources_status(ctx: Context, check: bool = False, max_items: int = MAX
     return RunResult(statuses=statuses[:bound(max_items)], notes=notes)
 
 
-_X_STATUS = re.compile(r"^/([A-Za-z0-9_]{1,15})/status(?:es)?/(\d+)")
-_REDDIT_POST = re.compile(r"/comments/([a-z0-9]{3,12})(?:/|$)", re.I)
-_REDDIT_HOSTS = {"reddit.com", "old.reddit.com", "new.reddit.com", "np.reddit.com"}
+_X_STATUS = re.compile(r"^/(?:(i)/web|([A-Za-z0-9_]{1,15}))/status(?:es)?/(\d+)")
+_REDDIT_POST = re.compile(
+    r"^/(?:(?:r|u|user)/[^/]+/)?comments/([a-z0-9]{3,12})(?:/|$)", re.I)
+_REDDIT_HOSTS = {"reddit.com", "old.reddit.com", "new.reddit.com", "np.reddit.com",
+                 "sh.reddit.com", "amp.reddit.com"}
 READ_HOSTS_NOTE = ("read supports links to X posts, Reddit posts and Hacker News items, "
                    "for example https://x.com/<user>/status/<id>.")
 
@@ -460,12 +467,15 @@ def _readers(ctx: Context, url: str) -> list[tuple[Source, tuple]]:
     from .sources.reddit import Reddit
     from .sources.xmd import XMd
 
-    parts = urlsplit(url if "://" in url else f"https://{url}")
-    host = parts.netloc.lower().split(":")[0]
+    try:
+        parts = urlsplit(url if "://" in url else f"https://{url}")
+        host = (parts.hostname or "").lower()
+    except ValueError:  # not a URL at all, e.g. "https://[abc"
+        return []
     for prefix in ("www.", "mobile.", "m."):
         host = host.removeprefix(prefix)
     if host in ("x.com", "twitter.com") and (m := _X_STATUS.match(parts.path)):
-        return [(XMd(ctx), (m.group(1), m.group(2)))]
+        return [(XMd(ctx), (m.group(1) or m.group(2), m.group(3)))]
     post_id = None
     if host in _REDDIT_HOSTS and (m := _REDDIT_POST.search(parts.path)):
         post_id = m.group(1)
@@ -483,6 +493,17 @@ def _readers(ctx: Context, url: str) -> list[tuple[Source, tuple]]:
     return []
 
 
+def _cached_read(ctx: Context, key: str, fresh_only: bool) -> tuple[Item, list[Item]] | None:
+    hit = ctx.store.get(key)
+    if hit is None or (fresh_only and not hit[1]):
+        return None
+    try:
+        return (Item.model_validate(hit[0]["post"]),
+                [Item.model_validate(i) for i in hit[0]["replies"]])
+    except (KeyError, TypeError, ValueError):
+        return None  # unreadable entry: treat as a miss
+
+
 async def read(ctx: Context, url: str, max_items: int = 20) -> RunResult:
     """One X, Reddit or Hacker News post in full, with its replies or comments."""
     max_items = bound(max_items)
@@ -490,19 +511,13 @@ async def read(ctx: Context, url: str, max_items: int = 20) -> RunResult:
     readers = _readers(ctx, url)
     if not readers:
         return RunResult(notes=[READ_HOSTS_NOTE])
-    key = f"read:{url}:{max_items}"
-    cached = ctx.store.get(key)
-    if cached is not None and cached[1]:  # fresh entries only
-        try:
-            post = Item.model_validate(cached[0]["post"])
-            replies = [Item.model_validate(i) for i in cached[0]["replies"]]
-            return RunResult(
-                sections={"Post": [post], "Replies": replies},
-                statuses=[SourceStatus(source=post.source, status="ok",
-                                       count=1 + len(replies))],
-            )
-        except (KeyError, TypeError, ValueError):
-            pass  # unreadable cache entry: fetch again
+    # keyed by what is read, not by the link's spelling (tracking params, twitter.com…)
+    key = f"read:{readers[-1][0].name}:{'/'.join(readers[-1][1])}:{max_items}"
+    hit = _cached_read(ctx, key, fresh_only=True)
+    if hit:
+        return RunResult(sections={"Post": [hit[0]], "Replies": hit[1]},
+                         statuses=[SourceStatus(source=hit[0].source, status="ok",
+                                                count=1 + len(hit[1]))])
     statuses: list[SourceStatus] = []
     for src, args in readers:
         started = time.monotonic()
@@ -514,10 +529,22 @@ async def read(ctx: Context, url: str, max_items: int = 20) -> RunResult:
             statuses.append(SourceStatus(source=src.name, status=status, message=msg,
                                          ms=int((time.monotonic() - started) * 1000)))
             continue
-        ctx.store.set(key, {"post": post.model_dump(mode="json"),
-                            "replies": [r.model_dump(mode="json") for r in replies]}, src.ttl)
+        notes = []
+        if replies is None:  # the post loaded, its replies didn't: say so, don't cache
+            replies = []
+            notes.append("Replies couldn't be loaded right now; try again in a minute.")
+        else:
+            ctx.store.set(key, {"post": post.model_dump(mode="json"),
+                                "replies": [r.model_dump(mode="json") for r in replies]},
+                          src.ttl)
         statuses.append(SourceStatus(source=src.name, status="ok", count=1 + len(replies),
                                      ms=int((time.monotonic() - started) * 1000)))
-        return RunResult(sections={"Post": [post], "Replies": replies}, statuses=statuses)
+        return RunResult(sections={"Post": [post], "Replies": replies}, statuses=statuses,
+                         notes=notes)
+    stale = _cached_read(ctx, key, fresh_only=False)
+    if stale:
+        statuses.append(SourceStatus(source=stale[0].source, status="stale",
+                                     count=1 + len(stale[1]),
+                                     message="live fetch failed; showing an earlier copy"))
+        return RunResult(sections={"Post": [stale[0]], "Replies": stale[1]}, statuses=statuses)
     return RunResult(statuses=statuses, notes=["Couldn't read this link right now; see Sources."])
-
