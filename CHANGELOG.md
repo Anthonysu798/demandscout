@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+Open-source launch kit. No code changes.
+
+- New README: logo, a demo rendered from a real `validate` run, a one-click VS Code install, setup for every major client, a prompt that has your agent install DemandScout, seven copy-paste workflow prompts, and logo walls for sources and clients.
+- `assets/`: logo (light and dark), icon, social preview and 37 source and client logo tiles built from Simple Icons (CC0).
+- `llms.txt` for AI crawlers and agents.
+- `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue templates (bug, new source, feature) and a pull request template.
+
 ## 0.3.2 — 2026-12-18
 
 `pain_points` (and the Pain points section of `validate_idea`) finds many more results.

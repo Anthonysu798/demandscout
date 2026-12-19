@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="96" viewBox="0 0 560 96" role="img" aria-label="DemandScout">
+  <title>DemandScout</title>
+  <g transform="translate(0 0) scale(1.0)">
+    <defs>
+      <radialGradient id="glow" cx="48" cy="48" r="44" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#FF6A1A" stop-opacity="0.55"/>
+        <stop offset="1" stop-color="#FF6A1A" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="96" height="96" rx="22" fill="#0D1117"/>
+    <circle cx="48" cy="48" r="34" fill="none" stroke="#2A3441" stroke-width="2"/>
+    <circle cx="48" cy="48" r="22" fill="none" stroke="#2A3441" stroke-width="2"/>
+    <circle cx="48" cy="48" r="10" fill="none" stroke="#2A3441" stroke-width="2"/>
+    <path d="M48 48 L48 14 A34 34 0 0 1 77.4 31 Z" fill="url(#glow)"/>
+    <path d="M48 48 L77.4 31" stroke="#FF6A1A" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="48" cy="48" r="4" fill="#FF6A1A"/>
+    <circle cx="66" cy="24" r="4.5" fill="#FFB27A"/>
+    <circle cx="28" cy="64" r="3" fill="#8B949E"/>
+    <circle cx="70" cy="66" r="3" fill="#8B949E"/>
+  </g>
+  <text x="120" y="64" font-family="Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="54" font-weight="800" letter-spacing="-1.5" fill="#0D1117">Demand<tspan fill="#FF6A1A">Scout</tspan></text>
+</svg>

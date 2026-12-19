@@ -1,0 +1,35 @@
+name: Bug report
+description: Something doesn't work or returns wrong results
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you ran or asked, what you expected, and what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command or prompt
+      description: The CLI command, or the tool and arguments your AI called.
+      render: text
+  - type: textarea
+    id: sources
+    attributes:
+      label: Output of `demandscout sources --check`
+      description: Remove anything private. Never paste API keys.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: DemandScout version
+      description: "`demandscout --version`"
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: Client and OS
+      placeholder: Claude Code on macOS 26, Cursor on Windows 11, CLI only…

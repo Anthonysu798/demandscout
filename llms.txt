@@ -1,0 +1,35 @@
+# DemandScout
+
+> DemandScout is an open-source MCP server and CLI that gives AI agents live market research for deciding what to build and who to sell it to. It searches 31 sources in parallel, including Hacker News, GitHub, Reddit, X, Product Hunt, the App Store, Google Play, Stack Overflow, Indie Hackers and Bluesky. It returns linked, dated evidence: pain points, competitors with prices and ratings, complaints about them, launches and where to find first users. MIT license, Python 3.11+, runs locally, works with zero API keys.
+
+Install (any MCP client, stdio): command `uvx`, args `--from git+https://github.com/Anthonysu798/demandscout demandscout`.
+Claude Code: `claude mcp add --scope user demandscout -- uvx --from git+https://github.com/Anthonysu798/demandscout demandscout`.
+Codex: `codex mcp add demandscout -- uvx --from git+https://github.com/Anthonysu798/demandscout demandscout`.
+Check setup: `demandscout sources --check`.
+
+## Tools
+
+- validate_idea: evidence pack for one idea (demand, pain points, competitors, complaints, launches)
+- pain_points: unmet needs in a topic, tagged #wish, #looking_for, #would_pay, #alternative_to, #complaint, #low_review
+- competitors: who already does it, with price, rating and reviews
+- find_users: communities, live discussions, subreddit self-promotion rules, launch directories
+- trending: what's hot by day, week or month, optionally within a topic
+- read: one X, Reddit or Hacker News post in full with replies
+- search: every source in parallel
+- sources: which sources are ready and what keys unlock the rest
+
+Every result ends with a Sources list showing which sources answered. Cite the links in results; never invent evidence.
+
+## Docs
+
+- [README](https://github.com/Anthonysu798/demandscout/blob/main/README.md): install for every client, copy-paste prompts, sources and keys
+- [AGENTS.md](https://github.com/Anthonysu798/demandscout/blob/main/AGENTS.md): instructions for AI agents using or working on DemandScout
+- [Access policy](https://github.com/Anthonysu798/demandscout/blob/main/CONTRIBUTING.md): official APIs first, robots.txt respected, no bot-detection evasion
+- [Changelog](https://github.com/Anthonysu798/demandscout/blob/main/CHANGELOG.md)
+
+## Workflows (Agent Skills, also exposed as MCP prompts)
+
+- [find-an-idea](https://github.com/Anthonysu798/demandscout/blob/main/skills/find-an-idea/SKILL.md): "what should I build?"
+- [validate-idea](https://github.com/Anthonysu798/demandscout/blob/main/skills/validate-idea/SKILL.md): "is this idea worth it?", with the scoring rubric
+- [first-100-users](https://github.com/Anthonysu798/demandscout/blob/main/skills/first-100-users/SKILL.md): "how do I get users?"
+- [weekly-brief](https://github.com/Anthonysu798/demandscout/blob/main/skills/weekly-brief/SKILL.md): "what's happening in my niche?"
