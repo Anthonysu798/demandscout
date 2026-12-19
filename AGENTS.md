@@ -10,7 +10,8 @@ DemandScout is an MCP server (and CLI) for deciding what to build and who to sel
 | `pain_points` | Find unmet needs in a topic (tagged #wish, #looking_for, #would_pay, #alternative_to, #complaint, #low_review) |
 | `trending` | See what's hot (optional topic, window day/week/month) |
 | `competitors` | See who already does it, with price, rating and reviews |
-| `find_users` | Find communities, live discussions and launch directories |
+| `find_users` | Find communities, live discussions, subreddit self-promotion rules and launch directories |
+| `read` | Read one X, Reddit or Hacker News post in full with its replies |
 | `search` | Search every source in parallel |
 | `sources` | See which sources are ready and what keys or setup unlock the rest |
 
