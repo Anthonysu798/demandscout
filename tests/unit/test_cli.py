@@ -67,3 +67,8 @@ def test_cli_trending_region_and_sources_lists_all(capsys, monkeypatch, tmp_path
     assert seen["region"] == "gb"
     args = cli._parser().parse_args(["sources"])
     assert args.max_items == tools.MAX_ITEMS
+
+
+def test_cli_read_unsupported(capsys):
+    assert cli.main(["read", "https://example.com/x"]) == 0
+    assert "Hacker News items" in capsys.readouterr().out
