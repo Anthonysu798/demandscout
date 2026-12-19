@@ -35,8 +35,7 @@ def _problem(exc: httpx.HTTPStatusError) -> str:
 def _article_text(article: dict) -> str:
     blocks = (article.get("content") or {}).get("blocks") if isinstance(article.get("content"), dict) else None
     paras = [b.get("text", "") for b in blocks or [] if isinstance(b, dict) and b.get("text")]
-    body = "\n\n".join(paras) or str(article.get("preview_text") or "")
-    return f"# {article.get('title') or ''}\n\n{body}".strip()
+    return "\n\n".join(paras) or str(article.get("preview_text") or "")
 
 
 class XMd(Source):

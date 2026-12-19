@@ -79,7 +79,7 @@ async def test_xmd_read_post_and_replies(ctx):
         json=load("replies.json"))
     post, comments = await XMd(ctx).read("trq212", "2052809885763747935", 4)
     assert post.title.startswith("Using Claude Code")
-    assert post.extra["full_text"].startswith("# Using Claude Code")
+    assert post.extra["full_text"].startswith("This is now also on the Claude Blog")
     assert "Markdown has become the dominant file format" in post.extra["full_text"]
     assert replies.calls[0].request.url.params["limit"] == "4"
     assert len(comments) == 4 and comments[0].author == "@AXIS95277"
