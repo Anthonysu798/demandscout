@@ -319,15 +319,62 @@ async def find_users(ctx: Context, idea: str, audience: str | None = None,
              extra={"kind": "launch directory"})
         for name, url, why in LAUNCH_DIRECTORIES
     ]
-    return RunResult(
-        sections={
-            "Communities": comms.items[:max_items],
-            "Active discussions": talk.items,
-            "Launch directories (reference list)": directories,
-        },
-        statuses=merge([comms, talk]).statuses,
-        notes=["Read each community's self-promotion rules before posting."],
-    )
+    sections = {
+        "Communities": comms.items[:max_items],
+        "Active discussions": talk.items,
+    }
+    notes = ["Read each community's self-promotion rules before posting."]
+    archive = next((s for s in srcs if s.name == "reddit_archive"), None)
+    if archive is not None:
+        rules, note = await _posting_rules(ctx, archive, comms.items)
+        if rules:
+            sections["Posting rules"] = rules
+        if note:
+            notes.append(note)
+    sections["Launch directories (reference list)"] = directories
+    return RunResult(sections=sections, statuses=merge([comms, talk]).statuses, notes=notes)
+
+
+RULES_SUBREDDITS = 3
+RULES_PER_SUBREDDIT = 3
+_PROMO_RULE = re.compile(
+    r"promot|advertis|spam|self[- ]?post|links?\b|survey|research|recruit|market|sales?\b|"
+    r"\bsell|solicit|plug|product|feedback|showcase", re.I,
+)
+
+
+async def _posting_rules(ctx: Context, archive: Source, communities: list[Item]
+                         ) -> tuple[list[Item], str | None]:
+    """Self-promotion rules of the top subreddits found, from the Reddit archive."""
+    subs: list[str] = []
+    for item in communities:
+        name = item.title[2:] if item.title.startswith("r/") else None
+        if name and name.lower() not in [s.lower() for s in subs]:
+            subs.append(name)
+    subs = subs[:RULES_SUBREDDITS]
+    if not subs:
+        return [], None
+    try:
+        found = await asyncio.wait_for(
+            asyncio.gather(*(archive.rules(s) for s in subs), return_exceptions=True),  # type: ignore[attr-defined]
+            min(ctx.settings.source_timeout, 6.0),
+        )
+    except TimeoutError:
+        return [], "Couldn't load subreddit posting rules in time; check each subreddit's rules page."
+    items: list[Item] = []
+    for sub, rules in zip(subs, found, strict=True):
+        if isinstance(rules, BaseException):
+            continue
+        url = f"https://www.reddit.com/r/{sub}/about/rules/"
+        promo = [(n, d) for n, d in rules if _PROMO_RULE.search(f"{n} {d}")]
+        if not promo and rules:
+            items.append(Item(title=f"r/{sub}: no self-promotion rule listed", url=url,
+                              snippet="Still read the rules and the sidebar before posting.",
+                              source=archive.name, via=archive.via))
+        for name, desc in promo[:RULES_PER_SUBREDDIT]:
+            items.append(Item(title=f"r/{sub}: {name}", url=url, snippet=desc[:400] or None,
+                              source=archive.name, via=archive.via))
+    return items, None
 
 
 def _failure(src: Source, exc: BaseException, timeout_msg: str) -> tuple[str, str | None]:

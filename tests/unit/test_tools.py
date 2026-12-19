@@ -335,3 +335,50 @@ async def test_pain_phrase_variants_only_for_phrase_sources(ctx, monkeypatch):
     monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Plain, FakeForum])
     await tools.pain_points(ctx, "rent ledger")
     assert calls == ["rent ledger"]
+
+
+def _archive(rules_by_sub, delay=0.0):
+    import asyncio
+
+    from demandscout.sources.arcticshift import RedditArchive
+
+    class FakeArchive(RedditArchive):
+        async def communities(self, idea, limit):
+            return [self.item(title=f"r/{n}", url=f"https://www.reddit.com/r/{n}/")
+                    for n in rules_by_sub]
+
+        async def rules(self, subreddit):
+            await asyncio.sleep(delay)
+            return rules_by_sub.get(subreddit, [])
+
+    return FakeArchive
+
+
+async def test_find_users_posting_rules(ctx, monkeypatch):
+    rules = {
+        "SaaS": [("Submission Guidelines", "Use flair."),
+                 ("No Direct Sales Or Non-Productive Self-Promotion", "Don't pitch.")],
+        "ADHD": [("Be Civil", "Be nice."), ("No Advertising/Self-Promotion", "No ads."),
+                 ("AMAs and Research Recruitment Require Approval", "Ask mods first.")],
+        "Cats": [("Only cats", "Cats.")],
+        "Dogs": [("No spam", "Never.")],
+    }
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [_archive(rules)])
+    r = await tools.find_users(ctx, "habit tracker")
+    got = [(i.title, i.url) for i in r.sections["Posting rules"]]
+    assert ("r/SaaS: No Direct Sales Or Non-Productive Self-Promotion",
+            "https://www.reddit.com/r/SaaS/about/rules/") in got
+    assert any(t == "r/ADHD: No Advertising/Self-Promotion" for t, _ in got)
+    assert any(t.startswith("r/ADHD: AMAs and Research Recruitment") for t, _ in got)
+    assert not any("Be Civil" in t or "Submission Guidelines" in t for t, _ in got)
+    # only the first 3 subreddits are checked; one without promo rules says so
+    assert not any(t.startswith("r/Dogs") for t, _ in got)
+    assert any(t == "r/Cats: no self-promotion rule listed" for t, _ in got)
+
+
+async def test_find_users_rules_are_time_bounded(ctx, monkeypatch):
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES",
+                        [FakeForum, _archive({"SaaS": [("No spam", "x")]}, delay=30)])
+    r = await tools.find_users(ctx, "habit tracker")
+    assert "Posting rules" not in r.sections
+    assert any("posting rules" in n.lower() for n in r.notes)
