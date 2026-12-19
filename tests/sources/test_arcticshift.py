@@ -22,8 +22,8 @@ async def test_archive_communities_rank_public_subreddits(ctx):
     prefixes = [c.request.url.params["subreddit_prefix"] for c in route.calls]
     assert "landlords" in prefixes or "landlord" in prefixes
     names = [i.title for i in items]
-    # public only (restricted / dark subreddits dropped), biggest first
-    assert names[:2] == ["r/Landlord", "r/LandlordLove"]
+    # public and on topic only (restricted, dark and unrelated subreddits dropped), biggest first
+    assert names[0] == "r/Landlord" and "r/LandlordGo" not in names
     assert "r/landlords" not in names and "r/LandlordAdvice" not in names
     first = items[0]
     assert first.url == "https://www.reddit.com/r/Landlord/"
@@ -82,3 +82,21 @@ async def test_archive_thread(ctx):
 async def test_archive_capabilities(ctx):
     src = RedditArchive(ctx)
     assert src.capabilities == frozenset({Capability.COMMUNITY}) and src.configured()
+
+
+@respx.mock
+async def test_archive_communities_must_be_on_topic(ctx):
+    subs = [
+        {"display_name": "tipofmytongue", "subscribers": 2_000_000, "over18": False,
+         "subreddit_type": "public", "public_description": "Things on the tip of your tongue"},
+        {"display_name": "Restaurant", "subscribers": 50_000, "over18": False,
+         "subreddit_type": "public", "public_description": "For people in the industry"},
+        {"display_name": "restaurantowners", "subscribers": 40_000, "over18": False,
+         "subreddit_type": "public", "public_description": "Owners talk restaurant staff and tips"},
+        {"display_name": "restaurantmemes", "subscribers": 90_000, "over18": False,
+         "subreddit_type": "public", "public_description": "Memes"},
+    ]
+    route = respx.get(f"{API}/subreddits/search").respond(json={"data": subs})
+    items = await RedditArchive(ctx).communities("tip pool calculator for restaurant staff", 5)
+    assert "tip" not in [c.request.url.params["subreddit_prefix"] for c in route.calls]
+    assert [i.title for i in items] == ["r/Restaurant", "r/restaurantowners"]

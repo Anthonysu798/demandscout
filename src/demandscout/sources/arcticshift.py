@@ -82,6 +82,15 @@ def post_item(p: dict, make: Callable[..., Item]) -> Item:
     )
 
 
+def _on_topic(sub: dict, terms: list[str]) -> bool:
+    """Named exactly for one of the idea's words, or naming two of them in name and description."""
+    name = str(sub.get("display_name") or "").lower()
+    if any(name in (t, t.rstrip("s"), f"{t}s") for t in terms):
+        return True
+    text = f"{name} {sub.get('public_description') or ''} {sub.get('title') or ''}".lower()
+    return sum(1 for t in terms if t.rstrip("s") in text) >= 2
+
+
 class RedditArchive(Source):
     name = "reddit_archive"
     title = "Reddit archive (Arctic Shift)"
@@ -102,11 +111,15 @@ class RedditArchive(Source):
         return payload.get("data")
 
     async def communities(self, idea: str, limit: int) -> list[Item]:
+        terms = [t.lower() for t in keywords(idea, 6)]
         prefixes: list[str] = []
-        for word in keywords(idea, 3):
+        for word in terms:
             stem = word[:-1] if len(word) > 4 and word.endswith("s") else word
-            if _NAME.match(stem) and stem not in prefixes:
+            # short prefixes match unrelated names ("tip" -> tipofmytongue)
+            if len(stem) >= 4 and _NAME.match(stem) and stem not in prefixes:
                 prefixes.append(stem)
+            if len(prefixes) == 3:
+                break
         found: dict[str, dict] = {}
         for prefix in prefixes:
             for sub in await self._get("/subreddits/search",
@@ -116,6 +129,8 @@ class RedditArchive(Source):
                 if sub.get("over18") or sub.get("quarantine"):
                     continue
                 if sub.get("subreddit_type") != "public":
+                    continue
+                if not _on_topic(sub, terms):
                     continue
                 found.setdefault(str(sub["display_name"]).lower(), sub)
         ranked = sorted(found.values(), key=lambda s: -(s.get("subscribers") or 0))
