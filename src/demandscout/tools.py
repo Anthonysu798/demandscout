@@ -319,8 +319,14 @@ async def find_users(ctx: Context, idea: str, audience: str | None = None,
              extra={"kind": "launch directory"})
         for name, url, why in LAUNCH_DIRECTORIES
     ]
+    seen: set[str] = set()
+    communities = []
+    for item in comms.items:  # the same subreddit can come from several sources
+        if item.title.lower() not in seen:
+            seen.add(item.title.lower())
+            communities.append(item)
     sections = {
-        "Communities": comms.items[:max_items],
+        "Communities": communities[:max_items],
         "Active discussions": talk.items,
     }
     notes = ["Read each community's self-promotion rules before posting."]

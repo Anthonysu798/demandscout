@@ -382,3 +382,16 @@ async def test_find_users_rules_are_time_bounded(ctx, monkeypatch):
     r = await tools.find_users(ctx, "habit tracker")
     assert "Posting rules" not in r.sections
     assert any("posting rules" in n.lower() for n in r.notes)
+
+
+async def test_find_users_merges_duplicate_communities(ctx, monkeypatch):
+    class Twin(FakeForum):
+        name = "twin"
+
+        async def communities(self, idea, limit):
+            return [self._it("r/Landlord", "t1")]
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [FakeForum, Twin])
+    r = await tools.find_users(ctx, "rent ledger")
+    titles = [i.title.lower() for i in r.sections["Communities"]]
+    assert titles.count("r/landlord") == 1

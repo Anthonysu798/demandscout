@@ -76,3 +76,11 @@ async def test_mastodon_bad_payload(ctx):
     assert await Mastodon(ctx).trending(None, "day", 3) == []
     respx.get(f"{M}/api/v1/timelines/tag/x1").respond(json=[{"id": "1"}])
     assert await Mastodon(ctx).search("x1", 3) == []
+
+
+def test_candidate_tags_skip_generic_words():
+    from demandscout.sources.mastodon import _candidate_tags
+
+    tags = _candidate_tags("habit tracker for people with ADHD")
+    assert "people" not in tags and "with" not in tags
+    assert {"habit", "tracker", "adhd"} <= set(tags)
