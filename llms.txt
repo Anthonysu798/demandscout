@@ -6,6 +6,7 @@ Install (any MCP client, stdio): command `uvx`, args `--from git+https://github.
 Claude Code: `claude mcp add --scope user demandscout -- uvx --from git+https://github.com/Anthonysu798/demandscout demandscout`.
 Codex: `codex mcp add demandscout -- uvx --from git+https://github.com/Anthonysu798/demandscout demandscout`.
 Check setup: `uvx --from git+https://github.com/Anthonysu798/demandscout demandscout sources --check`.
+Website: https://anthonysu798.github.io/demandscout/ (three recorded runs, install steps for seven clients, copy-paste prompts).
 
 ## Tools
 
