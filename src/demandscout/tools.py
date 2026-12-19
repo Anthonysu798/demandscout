@@ -456,6 +456,7 @@ _REDDIT_POST = re.compile(
     r"^/(?:(?:r|u|user)/[^/]+/)?comments/([a-z0-9]{3,12})(?:/|$)", re.I)
 _REDDIT_HOSTS = {"reddit.com", "old.reddit.com", "new.reddit.com", "np.reddit.com",
                  "sh.reddit.com", "amp.reddit.com"}
+READ_FETCH_TIMEOUT = 15.0
 READ_HOSTS_NOTE = ("read supports links to X posts, Reddit posts and Hacker News items, "
                    "for example https://x.com/<user>/status/<id>.")
 
@@ -493,6 +494,11 @@ def _readers(ctx: Context, url: str) -> list[tuple[Source, tuple]]:
     return []
 
 
+def _read_budget(ctx: Context) -> float:
+    # one link, not a fan-out: big threads (Hacker News items, Reddit trees) can take a while
+    return max(ctx.settings.budget * 2.5, READ_FETCH_TIMEOUT + 2)
+
+
 def _cached_read(ctx: Context, key: str, fresh_only: bool) -> tuple[Item, list[Item]] | None:
     hit = ctx.store.get(key)
     if hit is None or (fresh_only and not hit[1]):
@@ -523,9 +529,9 @@ async def read(ctx: Context, url: str, max_items: int = 20) -> RunResult:
         started = time.monotonic()
         method = src.read if hasattr(src, "read") else src.thread  # type: ignore[attr-defined]
         try:
-            post, replies = await asyncio.wait_for(method(*args, max_items), ctx.settings.budget)
+            post, replies = await asyncio.wait_for(method(*args, max_items), _read_budget(ctx))
         except Exception as exc:  # noqa: BLE001 - reported as a status, next reader tried
-            status, msg = _failure(src, exc, f"no answer within {ctx.settings.budget:g}s")
+            status, msg = _failure(src, exc, f"no answer within {_read_budget(ctx):g}s")
             statuses.append(SourceStatus(source=src.name, status=status, message=msg,
                                          ms=int((time.monotonic() - started) * 1000)))
             continue

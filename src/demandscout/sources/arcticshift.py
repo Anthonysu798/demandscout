@@ -101,8 +101,8 @@ class RedditArchive(Source):
     via = "api"
     ttl = 6 * 3600
 
-    async def _get(self, path: str, params: dict) -> Any:
-        payload = (await self.http.get(f"{API}{path}", params=params, timeout=10.0)).json()
+    async def _get(self, path: str, params: dict, timeout: float = 10.0) -> Any:
+        payload = (await self.http.get(f"{API}{path}", params=params, timeout=timeout)).json()
         if not isinstance(payload, dict):
             raise ValueError("Arctic Shift returned an unexpected payload")
         if payload.get("error"):
@@ -168,7 +168,7 @@ class RedditArchive(Source):
         return []
 
     async def thread(self, post_id: str, limit: int) -> tuple[Item, list[Item] | None]:
-        posts = await self._get("/posts/ids", {"ids": post_id})
+        posts = await self._get("/posts/ids", {"ids": post_id}, timeout=15.0)
         post = next((p for p in posts or [] if isinstance(p, dict) and p.get("title")), None)
         if post is None:
             raise ValueError(f"post {post_id} is not in the Arctic Shift archive")
@@ -176,7 +176,7 @@ class RedditArchive(Source):
         try:
             nodes = await self._get("/comments/tree", {
                 "link_id": f"t3_{post_id}", "limit": max(10, min(limit * 3, 100)),
-            })
+            }, timeout=15.0)
         except (RateLimited, ValueError, httpx.HTTPError):
             return item, None  # the caller says comments couldn't be loaded and doesn't cache
         return item, comment_items(nodes or [], item.url, limit, self.item)

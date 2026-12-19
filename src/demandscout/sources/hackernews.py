@@ -87,7 +87,7 @@ class HackerNews(Source):
 
     async def thread(self, item_id: str, limit: int) -> tuple[Item, list[Item]]:
         """One story (or comment) and its replies, breadth first, from Algolia's items API."""
-        data = (await self.http.get(ITEMS.format(item_id))).json()
+        data = (await self.http.get(ITEMS.format(item_id), timeout=15.0)).json()
         if not isinstance(data, dict) or data.get("id") is None:
             raise ValueError(f"Hacker News item {item_id} not found")
         created = data.get("created_at_i")

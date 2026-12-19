@@ -51,12 +51,13 @@ class XMd(Source):
     def base(self) -> str:
         return self.settings.x_md_url.rstrip("/")
 
-    async def _get(self, path: str, params: dict) -> Any:
+    async def _get(self, path: str, params: dict, timeout: float = 6.0) -> Any:
         headers = {"Accept": "application/json"}
         if self.settings.x_md_api_key:
             headers["Authorization"] = f"Bearer {self.settings.x_md_api_key}"
         try:
-            resp = await self.http.get(f"{self.base}{path}", params=params, headers=headers)
+            resp = await self.http.get(f"{self.base}{path}", params=params, headers=headers,
+                                       timeout=timeout)
         except RateLimited as exc:
             raise RateLimited(
                 f"x.md can't answer right now ({exc}): its X search is sometimes down upstream, "
@@ -129,7 +130,7 @@ class XMd(Source):
         data = await self._get("/api/v1/posts", {
             "url": f"https://x.com/{handle}/status/{post_id}", "format": "json",
             "thread": "off", "replies": "off",
-        })
+        }, timeout=15.0)
         raw = data.get("posts") if isinstance(data, dict) else None
         raw = [p for p in raw or [] if isinstance(p, dict)]
         wanted = [p for p in raw if str(p.get("id")) == str(post_id)] or raw[:1]
@@ -139,7 +140,8 @@ class XMd(Source):
         comments: list[Item] | None
         try:
             more = await self._get(f"/api/v1/posts/{post_id}/replies",
-                                   {"limit": max(1, min(replies, 100)), "format": "json"})
+                                   {"limit": max(1, min(replies, 100)), "format": "json"},
+                                   timeout=15.0)
             comments = self._posts(more)[:replies]
         except (RateLimited, httpx.HTTPError, ValueError):
             comments = None  # the caller says replies couldn't be loaded and doesn't cache

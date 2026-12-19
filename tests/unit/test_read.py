@@ -125,3 +125,15 @@ async def test_read_cache_ignores_tracking_params(ctx, calls):
     await tools.read(ctx, "https://x.com/a/status/1?s=20&t=abc")
     await tools.read(ctx, "https://twitter.com/a/status/1")
     assert len(calls) == 1
+
+
+async def test_read_allows_slow_single_fetches(ctx, monkeypatch):
+    import asyncio
+
+    async def slow(self, item_id, n):
+        await asyncio.sleep(ctx.settings.budget + 0.5)
+        return _item("hackernews", "post"), []
+
+    monkeypatch.setattr(HackerNews, "thread", slow)
+    r = await tools.read(ctx, "https://news.ycombinator.com/item?id=1")
+    assert r.statuses[-1].status == "ok"
