@@ -24,7 +24,16 @@ async def test_npm_trending_defaults_to_mcp(ctx):
 async def test_npm_search_and_competitors(ctx):
     route = respx.get(API).respond(json=json.loads((FIX / "search.json").read_text()))
     assert await Npm(ctx).competitors("x" * 500, 3)
-    assert len(route.calls[0].request.url.params["text"]) == 200
+    assert len(route.calls[0].request.url.params["text"]) == 64
+
+
+@respx.mock
+async def test_npm_long_idea_sends_keywords_within_64_chars(ctx):
+    # The registry answers 400 Bad Request to search text over 64 characters.
+    route = respx.get(API).respond(json=json.loads((FIX / "search.json").read_text()))
+    await Npm(ctx).competitors(
+        "a tool that turns flaky CI test failures into GitHub issues automatically", 3)
+    assert route.calls[0].request.url.params["text"] == "flaky ci test failures"
 
 
 @respx.mock

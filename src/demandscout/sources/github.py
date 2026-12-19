@@ -11,6 +11,7 @@ from bs4 import BeautifulSoup
 
 from ..models import Capability, Item, Window
 from ..registry import Source
+from ..relevance import keywords
 
 SITE = "https://github.com"
 API = "https://api.github.com"
@@ -115,9 +116,18 @@ class GitHub(Source):
         return items
 
     async def search(self, query: str, limit: int) -> list[Item]:
-        params = {
-            "q": query[:200], "sort": "stars", "order": "desc", "per_page": max(1, min(limit, 100)),
-        }
+        # Repository search needs every word to match, so send keywords, not the sentence:
+        # four first, then two if four find nothing.
+        terms = keywords(query[:200], 4)
+        if not terms:
+            return []
+        items = await self._repos(" ".join(terms), limit)
+        if not items and len(terms) > 2:
+            items = await self._repos(" ".join(terms[:2]), limit)
+        return items
+
+    async def _repos(self, q: str, limit: int) -> list[Item]:
+        params = {"q": q, "sort": "stars", "order": "desc", "per_page": max(1, min(limit, 100))}
         data = (
             await self.http.get(
                 f"{API}/search/repositories", params=params, headers=self._headers()
@@ -149,8 +159,10 @@ class GitHub(Source):
         return await self.search(idea, limit)
 
     async def pain(self, topic: str, limit: int) -> list[Item]:
+        # Quoted phrase queries ("I wish there was" …) go as written; plain topics as keywords.
+        terms = topic[:200] if '"' in topic else " ".join(keywords(topic[:200], 4))
         params = {
-            "q": f'{topic[:200]} "feature request" is:issue',
+            "q": f'{terms} "feature request" is:issue in:title,body',
             "sort": "reactions", "order": "desc", "per_page": max(1, min(limit, 100)),
         }
         data = (

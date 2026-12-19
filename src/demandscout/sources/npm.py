@@ -7,8 +7,10 @@ from datetime import datetime
 
 from ..models import Capability, Item, Window
 from ..registry import Source
+from ..relevance import keywords
 
 API = "https://registry.npmjs.org/-/v1/search"
+TEXT_MAX = 64  # the registry answers 400 Bad Request to longer search text
 DEFAULT_TOPIC = "mcp"
 
 
@@ -30,7 +32,7 @@ class Npm(Source):
         return await self.search(topic or DEFAULT_TOPIC, limit)
 
     async def search(self, query: str, limit: int) -> list[Item]:
-        text = query.strip()[:200]
+        text = " ".join(keywords(query[:200], 4))[:TEXT_MAX]
         if not text:
             return []
         params = {"text": text, "size": max(1, min(limit, 250))}

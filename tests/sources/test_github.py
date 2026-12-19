@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+import httpx
 import respx
 
 from demandscout.sources.github import GitHub
@@ -92,7 +93,8 @@ async def test_github_pain_feature_requests(ctx):
     route = respx.get(f"{API}/search/issues").respond(json=load("issues.json"))
     items = await GitHub(ctx).pain("invoicing", 3)
     params = route.calls[0].request.url.params
-    assert params["q"] == 'invoicing "feature request" is:issue'
+    # in:title,body keeps busy issues that only mention the words in comments out of the top
+    assert params["q"] == 'invoicing "feature request" is:issue in:title,body'
     assert params["sort"] == "reactions"
     assert len(items) == 3
     first = items[0]
@@ -115,3 +117,50 @@ def test_github_phrase_queries_only_with_token(ctx):
 
     assert GitHub(ctx).phrase_queries is False
     assert GitHub(with_settings(ctx, github_token="t")).phrase_queries is True
+
+
+IDEA = "a tool that turns flaky CI test failures into GitHub issues automatically"
+
+
+@respx.mock
+async def test_github_search_sends_keywords_not_the_sentence(ctx):
+    # Repository search matches every word, so a whole sentence finds nothing.
+    route = respx.get(f"{API}/search/repositories").respond(json=load("repos.json"))
+    await GitHub(ctx).competitors(IDEA, 3)
+    assert route.calls[0].request.url.params["q"] == "flaky ci test failures"
+    assert route.call_count == 1
+
+
+@respx.mock
+async def test_github_search_retries_with_fewer_keywords(ctx):
+    route = respx.get(f"{API}/search/repositories").mock(side_effect=[
+        httpx.Response(200, json={"total_count": 0, "items": []}),
+        httpx.Response(200, json=load("repos.json")),
+    ])
+    items = await GitHub(ctx).search(IDEA, 3)
+    assert [c.request.url.params["q"] for c in route.calls] == [
+        "flaky ci test failures", "flaky ci"]
+    assert len(items) == 3
+
+
+@respx.mock
+async def test_github_short_query_no_retry(ctx):
+    route = respx.get(f"{API}/search/repositories").respond(json={"items": []})
+    assert await GitHub(ctx).search("habit tracker", 3) == []
+    assert route.call_count == 1
+
+
+@respx.mock
+async def test_github_pain_long_topic_uses_keywords(ctx):
+    route = respx.get(f"{API}/search/issues").respond(json=load("issues.json"))
+    await GitHub(ctx).pain(IDEA, 3)
+    assert route.calls[0].request.url.params["q"] == (
+        'flaky ci test failures "feature request" is:issue in:title,body')
+
+
+@respx.mock
+async def test_github_pain_keeps_quoted_phrase_queries(ctx):
+    route = respx.get(f"{API}/search/issues").respond(json=load("issues.json"))
+    await GitHub(ctx).pain('"I wish there was" flaky ci test', 3)
+    assert route.calls[0].request.url.params["q"] == (
+        '"I wish there was" flaky ci test "feature request" is:issue in:title,body')
