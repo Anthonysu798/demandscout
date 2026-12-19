@@ -1,3 +1,5 @@
+import pytest
+
 from demandscout.models import Item
 from demandscout.relevance import filter_relevant, keywords, relevance
 
@@ -78,3 +80,30 @@ def test_product_description_words_are_not_keywords():
 
 def test_turn_based_keeps_turn():
     assert keywords("turn-based strategy game") == ["turn", "based", "strategy", "game"]
+
+
+def test_word_forms_match_by_shared_prefix():
+    terms = keywords("meal planning for diabetics")
+    assert relevance(it("Diabetes Meal Plans : r/diabetes_t2"), terms) == 1.0
+    assert relevance(it("Invoice template"), keywords("invoicing")) == 1.0
+
+
+def test_short_shared_prefix_is_not_a_match():
+    assert relevance(it("Planet of the apes"), keywords("planning")) == 0.0
+    assert relevance(it("Mean time to recovery"), keywords("meal")) == 0.0
+
+
+@pytest.mark.parametrize("term, word", [
+    ("hardware", "hard"), ("software", "soft"), ("marketplace", "mark"),
+    ("tracking", "trace"), ("planning", "plant"),
+])
+def test_prefix_of_another_word_is_not_a_match(term, word):
+    assert relevance(it(f"Something {word} here"), [term]) == 0.0
+
+
+@pytest.mark.parametrize("term, word", [
+    ("diabetics", "diabetes"), ("planning", "plans"), ("invoicing", "invoice"),
+    ("meeting", "meet"), ("testing", "tests"),
+])
+def test_word_forms_share_a_root(term, word):
+    assert relevance(it(f"Something {word} here"), [term]) == 1.0

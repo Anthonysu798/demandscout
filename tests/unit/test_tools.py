@@ -422,3 +422,52 @@ async def test_posting_rules_failures_are_noted(ctx, monkeypatch):
     monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Arch])
     r = await tools.find_users(ctx, "habit tracker")
     assert any("r/SaaS" in n and "archive busy" in n for n in r.notes)
+
+
+async def test_pain_points_asks_free_sources_for_more_candidates(ctx, monkeypatch):
+    # Most candidates lack a pain phrase and get dropped, so free sources are asked for more;
+    # a source that charges per item read keeps the normal share.
+    limits = {}
+
+    class Free(FakeForum):
+        name = "free"
+        phrase_queries = False
+
+        async def pain(self, topic, limit):
+            limits["free"] = limit
+            return []
+
+    class Paid(FakeForum):
+        name = "paid"
+        phrase_queries = False
+        paid_per_item = True
+
+        async def pain(self, topic, limit):
+            limits["paid"] = limit
+            return []
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Free, Paid])
+    await tools.pain_points(ctx, "rent ledger", max_items=10)
+    assert limits == {"free": tools.PAIN_CANDIDATES, "paid": 5}
+    assert tools.PAIN_CANDIDATES == 20
+
+
+async def test_pain_points_rank_title_matches_first(ctx, monkeypatch):
+    from demandscout.models import Item
+
+    class Mixed(FakeForum):
+        name = "mixed"
+        phrase_queries = False
+
+        async def pain(self, topic, limit):
+            mk = lambda t, s: Item(title=t, url=f"https://x.test/{abs(hash(t))}", source="mixed",  # noqa: E731
+                                   via="api", snippet=s)
+            return [
+                mk("[Feature] Forgejo integration", "Needs ci and test support for flaky runs"),
+                mk("How do you detect flaky tests in CI?", "We rerun everything"),
+            ]
+
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [Mixed])
+    r = await tools.pain_points(ctx, "flaky ci test")
+    assert [i.title for i in r.items] == [
+        "How do you detect flaky tests in CI?", "[Feature] Forgejo integration"]

@@ -37,6 +37,27 @@ def _stem(term: str) -> str:
     return term if len(term) < 4 else term[: max(4, len(term) - 2)]
 
 
+_SUFFIXES = ("ations", "ation", "ings", "ing", "ics", "ed", "es", "s", "e")
+
+
+def _root(word: str) -> str:
+    """The word without one common ending: planning → plan, diabetics → diabet, invoice → invoic."""
+    for suffix in _SUFFIXES:
+        if word.endswith(suffix) and len(word) - len(suffix) >= 4:
+            word = word[: -len(suffix)]
+            break
+    if len(word) >= 5 and word[-1] == word[-2] and word[-1] not in "aeiouls":
+        word = word[:-1]  # planning → plann → plan
+    return word
+
+
+def _same_root(a: str, b: str) -> bool:
+    """Word forms of one root (diabetes/diabetics, plans/planning, invoice/invoicing), but not
+    a word that merely starts another (hard/hardware, custom/customer, plant/planning)."""
+    ra = _root(a)
+    return len(ra) >= 4 and ra == _root(b)
+
+
 def relevance(item: Item, terms: list[str]) -> float:
     """Share of query terms that appear (by prefix stem) in the item's title or snippet."""
     if not terms:
@@ -50,7 +71,7 @@ def relevance(item: Item, terms: list[str]) -> float:
             continue
         stem = _stem(t)
         if any(w == t or w in (t + "s", t + "es") or (len(t) >= 4 and w.startswith(stem))
-               for w in words):
+               or _same_root(w, t) for w in words):
             hits += 1
     return hits / len(terms)
 

@@ -15,6 +15,7 @@ import weakref
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
+from itertools import zip_longest
 from typing import Any, ClassVar
 from urllib.parse import parse_qs, urlsplit
 
@@ -356,6 +357,26 @@ class RedditWeb(_SearchRoute):
     capabilities = frozenset({Capability.SEARCH, Capability.PAIN, Capability.COMMUNITY})
     domains = ("reddit.com",)
     title_suffix = re.compile(r"\s*[-–—|]\s*Reddit\s*$", re.I)
+
+    async def pain(self, topic: str, limit: int) -> list[Item]:
+        # A plain search finds discussions; adding "recommendations" finds people asking
+        # for options. Two searches (one more than other routes): Reddit is where asks are.
+        # The second is optional: it gets half the source's time and may fail on its own.
+        asks_time = self.settings.source_timeout / 2
+        plain, asks = await asyncio.gather(
+            self._route(topic, limit),
+            asyncio.wait_for(self._route(f"{topic} recommendations", limit), asks_time),
+            return_exceptions=True,
+        )
+        if isinstance(plain, BaseException):
+            if isinstance(asks, BaseException) or not asks:
+                raise plain
+            plain = []
+        extra = [] if isinstance(asks, BaseException) else asks
+        # Alternate the two lists so the asks aren't cut off when the plain search fills limit.
+        mixed = [i for pair in zip_longest(plain, extra) for i in pair if i is not None]
+        seen: set[str] = set()
+        return [i for i in mixed if not (i.url in seen or seen.add(i.url))][:limit]
 
     async def communities(self, idea: str, limit: int) -> list[Item]:
         found = await web_search(self.ctx, idea, 20, list(self.domains), source=self.name)

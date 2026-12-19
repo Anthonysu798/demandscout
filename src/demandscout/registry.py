@@ -48,6 +48,8 @@ class Source:
     # pain_points also sends phrase variants ("I wish there was" …) to sources whose search
     # matches phrases inside posts; others get the plain topic only.
     phrase_queries: ClassVar[bool] = True
+    # True when every item read costs money (the X API): callers don't over-fetch from it
+    paid_per_item: ClassVar[bool] = False
 
     def __init__(self, ctx: Context):
         self.ctx = ctx
