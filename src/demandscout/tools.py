@@ -14,7 +14,7 @@ from .http import Blocked, RateLimited
 from .models import Capability, Item, RunResult, SourceStatus, Window
 from .pain import classify, excerpt, queries_for
 from .registry import OP_CAPABILITY, Context, NeedsSetup, Source, all_sources, run
-from .relevance import filter_relevant, keywords
+from .relevance import filter_relevant, keywords, relevance
 
 TEXT_MAX = 200
 MAX_ITEMS = 100
@@ -29,6 +29,7 @@ DISCUSSION_SOURCES = [
     "stackexchange",
 ]
 LAUNCH_SOURCES = ["producthunt", "hackernews"]
+PAIN_CANDIDATES = 20  # per source, before the phrase filter drops most of them
 
 LAUNCH_DIRECTORIES = [
     ("Product Hunt", "https://www.producthunt.com/posts/new", "The biggest general launch site."),
@@ -161,14 +162,23 @@ async def pain_points(ctx: Context, topic: str, sources: Sequence[str] | None = 
     srcs, notes = _select(ctx, sources)
     notes += _unsupported(srcs, sources, "pain")
     limit = _per_source(max_items, srcs)
+    # Most candidates have no pain phrase and are dropped below, so free sources are asked
+    # for more (one request either way); sources that charge per item read keep their share.
+    free = [s for s in srcs if not s.paid_per_item]
+    paid = [s for s in srcs if s.paid_per_item]
+    wide = max(limit, PAIN_CANDIDATES)
     # Phrase searches need a short topic: long ideas match nothing on most forums.
     short = " ".join(keywords(topic, 3)) or topic
     # Phrase variants only go to sources that match phrases inside posts; search engines and
     # Stack Overflow get the plain topic (saves their tight quotas).
     direct = [s for s in srcs if s.phrase_queries and s.via != "search"]
+    direct_free = [s for s in direct if not s.paid_per_item]
+    direct_paid = [s for s in direct if s.paid_per_item]
     runs = await asyncio.gather(
-        run(ctx, srcs, "pain", limit=limit, topic=short),
-        *(run(ctx, direct, "pain", limit=limit, topic=q) for q in queries_for(short)),
+        run(ctx, free, "pain", limit=wide, topic=short),
+        run(ctx, paid, "pain", limit=limit, topic=short),
+        *(run(ctx, direct_free, "pain", limit=wide, topic=q) for q in queries_for(short)),
+        *(run(ctx, direct_paid, "pain", limit=limit, topic=q) for q in queries_for(short)),
     )
     merged = merge(runs)
     tagged = []
@@ -177,6 +187,10 @@ async def pain_points(ctx: Context, topic: str, sources: Sequence[str] | None = 
         if kind:
             snippet = excerpt(it.snippet) if it.snippet else None
             tagged.append(it.model_copy(update={"tags": [kind, *it.tags], "snippet": snippet}))
+    # Most on-topic first: keywords in the title, then in title and text together.
+    terms = keywords(topic)
+    tagged.sort(key=lambda i: (-relevance(i.model_copy(update={"snippet": None}), terms),
+                               -relevance(i, terms)))
     notes.append(
         f"{len(tagged)} of {len(merged.items)} results matched a pain-point phrase; "
         "each is tagged #wish, #looking_for, #would_pay, #alternative_to, #complaint or #low_review."

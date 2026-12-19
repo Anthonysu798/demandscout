@@ -42,6 +42,7 @@ class X(Source):
     capabilities = frozenset({Capability.SEARCH, Capability.PAIN})
     via = "api"
     ttl = 3600
+    paid_per_item = True
     setup_hint = (
         "Set X_BEARER_TOKEN from your own X developer app (pay-per-use, about $0.005 per post "
         "read). Spend is capped per day by X_DAILY_BUDGET_USD (default $1). Without a key, "

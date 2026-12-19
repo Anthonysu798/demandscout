@@ -357,6 +357,19 @@ class RedditWeb(_SearchRoute):
     domains = ("reddit.com",)
     title_suffix = re.compile(r"\s*[-–—|]\s*Reddit\s*$", re.I)
 
+    async def pain(self, topic: str, limit: int) -> list[Item]:
+        # A plain search finds discussions; adding "recommendations" finds people asking
+        # for options. Two searches (one more than other routes): Reddit is where asks are.
+        plain, asks = await asyncio.gather(
+            self._route(topic, limit), self._route(f"{topic} recommendations", limit),
+            return_exceptions=True,
+        )
+        if isinstance(plain, BaseException):
+            raise plain
+        extra = [] if isinstance(asks, BaseException) else asks
+        seen: set[str] = set()
+        return [i for i in [*plain, *extra] if not (i.url in seen or seen.add(i.url))][:limit]
+
     async def communities(self, idea: str, limit: int) -> list[Item]:
         found = await web_search(self.ctx, idea, 20, list(self.domains), source=self.name)
         counts: dict[str, int] = {}

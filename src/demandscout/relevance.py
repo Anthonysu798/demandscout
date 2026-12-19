@@ -37,6 +37,17 @@ def _stem(term: str) -> str:
     return term if len(term) < 4 else term[: max(4, len(term) - 2)]
 
 
+def _same_root(a: str, b: str) -> bool:
+    """Word forms of one root: a shared prefix of 4+ letters covering 3/4 of the shorter word
+    (diabetes/diabetics, plans/planning, invoice/invoicing; not planet/planning)."""
+    n = 0
+    for x, y in zip(a, b, strict=False):
+        if x != y:
+            break
+        n += 1
+    return n >= 4 and n >= 0.75 * min(len(a), len(b))
+
+
 def relevance(item: Item, terms: list[str]) -> float:
     """Share of query terms that appear (by prefix stem) in the item's title or snippet."""
     if not terms:
@@ -50,7 +61,7 @@ def relevance(item: Item, terms: list[str]) -> float:
             continue
         stem = _stem(t)
         if any(w == t or w in (t + "s", t + "es") or (len(t) >= 4 and w.startswith(stem))
-               for w in words):
+               or _same_root(w, t) for w in words):
             hits += 1
     return hits / len(terms)
 

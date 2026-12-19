@@ -14,6 +14,12 @@ PATTERNS: dict[PhraseType, list[str]] = {
         r"\bi wish (there was|there were|there's|someone would|it (had|could|would))",
         r"\bwhy (isn'?t|is there no|doesn'?t) (there|anyone|anybody)",
         r"\bsomeone (should|needs to) (build|make)",
+        # Feature requests (GitHub issues and forum posts)
+        r"^\[(feature|feat|feature request|enhancement)\]",
+        r"\bfeature request\b",
+        r"\bplease (add|support|consider adding|allow)\b",
+        r"\bit would be (great|nice|awesome|amazing|helpful) (if|to)\b",
+        r"\b(i'?d|i would|would) love (to see|it if)\b",
     ],
     "looking_for": [
         r"\bis there (an?|any) (app|tool|service|way|site|website|extension|plugin)",
@@ -35,8 +41,17 @@ PATTERNS: dict[PhraseType, list[str]] = {
         r"\bany (good |free )?(apps?|tools?|software|spreadsheets?|templates?) (for|to|that)\b",
         r"\brecommendations?\s*\?",
         r"\bbest\b[^.?!:]{0,60}\b(apps?|tools?|software|programs?|services?|platforms?)\s*\?",
-        r"\bwhat\b[^.?!]{0,40}\bdo (you|people|y'?all) (all )?use\b",
+        r"\bwhat\b[^.?!]{0,40}\bdo (you|people|y'?all) (all )?(use|have|recommend|follow)\b",
         r"\b(must[- ]use|best|favou?rite) (apps?|software|tools?|programs?)\b.*\?",
+        # How-to questions: a person asking how to do it, ending in a question mark
+        r"\bhow (can|do|should|would) (i|we)\b[^.?!]{0,80}\?",
+        r"\bhow do (you|people|y'?all|others)\b[^.?!]{0,80}\?",
+        r"^best way to\b",
+        r"\bwhat'?s the (best|easiest|simplest) way to\b",
+        r"\b(need|want|looking for) (some |any )?(advice|tips|suggestions|pointers)\b",
+        r"\bany (tips|advice|ideas|suggestions|pointers)\b",
+        r"\basking for (help|advice|suggestions|recommendations|tips)\b",
+        r"\b(good|best|recommended|decent) (?!alternatives?\b)[^.?!]{0,50}\bfor\b[^.?!]{0,40}\?",
     ],
     "would_pay": [
         r"\bi(?:'d| would) (happily |gladly |definitely )?pay",
@@ -53,7 +68,13 @@ PATTERNS: dict[PhraseType, list[str]] = {
         r"\bwaste of (time|money)\b",
         r"\bkilling (me|my)\b",
         r"\b(doesn'?t|does not|won'?t|refuses to|not) (give|giving|provide|providing|send|sending)\b",
-        r"\bdriving me (crazy|nuts|insane|mad)\b",
+        r"\b(driving|making|drives|makes) me (crazy|nuts|insane|mad)\b",
+        r"\b(so+|really|super|very|incredibly|extremely) (hard|difficult|slow|painful|annoying|"
+        r"confusing|tedious|clunky)\b",
+        r"\bstruggl(e|es|ed|ing) (to|with)\b",
+        r"\b(sick|tired) of\b",
+        r"\bfed up\b",
+        r"\bnightmare\b",
     ],
 }
 
