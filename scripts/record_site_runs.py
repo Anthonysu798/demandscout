@@ -1,4 +1,4 @@
-"""Record real DemandScout runs for the landing page (site/data/runs.js).
+"""Record real DemandScout runs for the landing page (site/src/data/runs.js).
 
 Run from the repo root, with whatever keys and search provider you want reflected:
 
@@ -24,7 +24,7 @@ IDEAS = [
 ]
 # Sources that need a key or a search provider before they answer (README: "23 with zero setup").
 NEEDS_SETUP = {"bluesky", "reddit", "x", "indiehackers", "x_web", "reddit_web", "googleplay", "chromestore"}
-OUT = Path(__file__).resolve().parent.parent / "site" / "data" / "runs.js"
+OUT = Path(__file__).resolve().parent.parent / "site" / "src" / "data" / "runs.js"
 
 
 def cli(*args: str, env: dict[str, str] | None = None) -> dict:

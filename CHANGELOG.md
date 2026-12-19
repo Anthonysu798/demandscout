@@ -8,9 +8,9 @@ Open-source launch kit. No code changes.
 - `assets/`: logo (light and dark), icon, social preview and 37 source and client logo tiles built from Simple Icons (CC0).
 - `llms.txt` for AI crawlers and agents.
 - `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue templates (bug, new source, feature) and a pull request template.
-- Landing page in `site/` (static HTML, CSS and JavaScript, no build step). A dark contour-map hero with an editable question and a live product window, a source strip that scrolls with the page, a pinned "how it works" story that replays one real run source by source, a light evidence sheet where each red benchmark on the map is a real post, a bento of the eight tools, install tabs for seven clients and copy-paste prompts. Three recorded runs; `scripts/record_site_runs.py` regenerates them. A GitHub Pages workflow deploys it once Pages is turned on.
-- Launch film (`site/media/launch.mp4`, 38 s) and a page walkthrough (`site/media/walkthrough.mp4`), both captured from the real page and data.
-- New identity: Bricolage Grotesque wordmark with a benchmark mark in signal orange, a night-survey social preview, fonts under the SIL Open Font License.
+- Landing page in `site/`, built with Vite, React, Tailwind, Radix and GSAP (`npm ci && npm run build` in `site/`). A white field-sheet design: an editable hero question above a live product window that replays a recorded `validate_idea` run, a source strip that moves with the scroll, a pinned "how it works" story, an evidence section where each post lights its benchmark on a contour map, a bento of the eight tools with real mini interfaces, install tabs for seven clients and copy-paste prompts that carry your idea. Three recorded runs; `scripts/record_site_runs.py` regenerates them. A GitHub Pages workflow builds and deploys it once Pages is turned on.
+- Launch film (`site/public/media/launch.mp4`, 38 s) and a page walkthrough (`site/public/media/walkthrough.mp4`), both captured from the real page and data.
+- New identity: Bricolage Grotesque wordmark with a benchmark mark in signal orange, a white field-sheet social preview, fonts under the SIL Open Font License.
 
 ## 0.3.2 — 2026-12-18
 
