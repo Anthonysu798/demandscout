@@ -6,11 +6,12 @@ Run on 2026-12-18, macOS, Python 3.12, local SearXNG on `http://localhost:8888`,
 
 | Check | Result |
 |---|---|
-| `uv run pytest` | 330 passed |
+| `uv run pytest` | 348 passed |
 | `uv run ruff check .` | clean |
-| `pytest -m live` (sources plus stdio e2e, including 3 `read` calls) | 38 passed, 6 skipped (Bluesky, Reddit API and X API need keys; x.md search was down upstream; Stack Exchange's keyless quota was used up; Semantic Scholar rate-limits keyless clients) |
+| `pytest -m live` (sources plus stdio e2e, including 3 `read` calls) | 38 passed, 6 skipped, on 3 runs in a row (Bluesky, Reddit API and X API need keys; x.md search was down upstream; Stack Exchange's keyless quota was used up; Semantic Scholar rate-limits keyless clients). One earlier run had a single failure that didn't recur, most likely a slow search-engine response. |
 | `demandscout doctor` | exit 0; 31 sources, 28 ready |
 | MCP client on Claude Desktop's registered command | 8 tools; `read`, `find_users` and `validate_idea` answered |
+| Independent code review of the branch | 9 findings; 8 fixed test-first. Not fixed: share links (`reddit.com/r/x/s/…`) need a redirect from reddit.com, so `read` gets the "supported sites" note for them |
 
 Live `read` runs:
 
