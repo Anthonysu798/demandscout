@@ -10,21 +10,20 @@
 DemandScout gives your AI agent live market research: real posts, reviews, launches and competitors from up to 31 sources, each one linked and dated. Your AI cites what people actually said instead of guessing.
 
 [![CI](https://github.com/Anthonysu798/demandscout/actions/workflows/ci.yml/badge.svg)](https://github.com/Anthonysu798/demandscout/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/tag/Anthonysu798/demandscout?label=release&color=FF6A1A)](https://github.com/Anthonysu798/demandscout/releases)
-[![License: MIT](https://img.shields.io/badge/license-MIT-0D1117)](LICENSE)
+[![Release](https://img.shields.io/github/v/tag/Anthonysu798/demandscout?label=release&color=E8472A)](https://github.com/Anthonysu798/demandscout/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0A0E0B)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org)
-[![MCP server](https://img.shields.io/badge/MCP-server-0D1117)](https://modelcontextprotocol.io)
+[![MCP server](https://img.shields.io/badge/MCP-server-0A0E0B)](https://modelcontextprotocol.io)
 
-[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_DemandScout-0098FF?style=for-the-badge)](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522demandscout%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522uvx%2522%252C%2522args%2522%253A%255B%2522--from%2522%252C%2522git%252Bhttps%253A%252F%252Fgithub.com%252FAnthonysu798%252Fdemandscout%2522%252C%2522demandscout%2522%255D%257D)
-[![Install in VS Code Insiders](https://img.shields.io/badge/VS_Code_Insiders-Install_DemandScout-24bfa5?style=for-the-badge)](https://vscode.dev/redirect?url=vscode-insiders%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522demandscout%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522uvx%2522%252C%2522args%2522%253A%255B%2522--from%2522%252C%2522git%252Bhttps%253A%252F%252Fgithub.com%252FAnthonysu798%252Fdemandscout%2522%252C%2522demandscout%2522%255D%257D)
+[![Install in VS Code](https://img.shields.io/badge/Install_in_VS_Code-1B5A9C?style=flat)](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522demandscout%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522uvx%2522%252C%2522args%2522%253A%255B%2522--from%2522%252C%2522git%252Bhttps%253A%252F%252Fgithub.com%252FAnthonysu798%252Fdemandscout%2522%252C%2522demandscout%2522%255D%257D) <sub>([Insiders](https://vscode.dev/redirect?url=vscode-insiders%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522demandscout%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522uvx%2522%252C%2522args%2522%253A%255B%2522--from%2522%252C%2522git%252Bhttps%253A%252F%252Fgithub.com%252FAnthonysu798%252Fdemandscout%2522%252C%2522demandscout%2522%255D%257D))</sub>
 
-[Quick start](#quick-start) · [Copy-paste prompts](#copy-paste-prompts) · [Tools](#what-your-ai-gets) · [Sources](#31-sources-23-with-zero-setup) · [How it plays fair](#how-it-plays-fair) · [FAQ](#faq)
+[Watch the 38-second film](site/media/launch.mp4) · [Quick start](#quick-start) · [Copy-paste prompts](#copy-paste-prompts) · [Tools](#what-your-ai-gets) · [Sources](#31-sources-23-with-zero-setup) · [How it plays fair](#how-it-plays-fair) · [FAQ](#faq)
 
 <br>
 
-<img alt="Real output of demandscout validate for a flaky-CI-tests idea" src="assets/demo.svg" width="860">
+<img alt="The question “Is a tool that turns flaky CI failures into GitHub issues worth building?” set over dark contour lines, with the DemandScout name and repository link" src="assets/social-preview.png" width="860">
 
-<sub>Real output, December 2026, with free GitHub and Stack Exchange keys and a local SearXNG; trimmed to fit (rank numbers are the real ones). Your AI gets the full list and scores the idea from it.</sub>
+<sub>Each red point is a real post from a recorded run (December 2026). The landing page in <a href="site/">site/</a> lets you explore three recorded runs.</sub>
 
 </div>
 
@@ -41,6 +40,10 @@ DemandScout is an [MCP](https://modelcontextprotocol.io) server and four agent s
 - **Where your first users are:** live threads, communities, each subreddit's self-promotion rules and launch directories.
 
 Every line has a link and a date, so you can check it.
+
+<img alt="Real output of demandscout validate for a flaky-CI-tests idea" src="assets/demo.svg" width="860">
+
+<sub>Real terminal output with free GitHub and Stack Exchange keys and a local SearXNG; trimmed to fit (rank numbers are the real ones).</sub>
 
 It is free, runs on your machine, and works with **zero API keys**: 23 of its 31 sources need no setup at all. Free keys for GitHub and Stack Exchange raise its limits.
 

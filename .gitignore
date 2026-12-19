@@ -128,7 +128,6 @@
 .venv
 .venv/
 .webassets-cache
-/site
 ENV/
 MANIFEST
 __marimo__/
@@ -170,3 +169,4 @@ var/
 venv.bak/
 venv/
 wheels/
+.taste-skill/

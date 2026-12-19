@@ -1,0 +1,5 @@
+/* Bricolage Grotesque, Crimson Pro and Red Hat Mono: SIL Open Font License 1.1 (see assets/fonts/*-OFL.txt). Subset to Latin. */
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/BricolageGrotesque-Regular.woff2") format("woff2"); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/BricolageGrotesque-Bold.woff2") format("woff2"); font-weight: 600 800; font-display: swap; }
+@font-face { font-family: "Crimson Pro"; src: url("fonts/CrimsonPro-Italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Red Hat Mono"; src: url("fonts/RedHatMono-Regular.woff2") format("woff2"); font-weight: 400 500; font-display: swap; }

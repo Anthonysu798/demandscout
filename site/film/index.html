@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DemandScout launch film</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../assets/fonts.css">
+<style>
+  :root { --paper:#0A0E0B; --ink:#EEF2EC; --ink-2:#B0BCB1; --ink-3:#8A978C; --bench:#FF5B3A; --bench-ink:#FF7E63; --water:#7DB8FF; --contour:rgb(156 203 134/.36); --contour-index:rgb(156 203 134/.62); --rule:rgb(214 232 214/.12); --raised:#131A15; --mono:"Red Hat Mono",ui-monospace,"SF Mono",Menlo,monospace; --sans:"Bricolage Grotesque",system-ui,sans-serif; --serif:"Crimson Pro",Georgia,serif; }
+  html, body { margin:0; background:var(--paper); }
+  body { width:1920px; height:1080px; overflow:hidden; position:relative; font-family:var(--sans); color:var(--ink); -webkit-font-smoothing:antialiased; }
+  .layer { position:absolute; inset:0; }
+  svg.map { position:absolute; inset:0; width:1920px; height:1080px; }
+  .contour { fill:none; stroke:var(--contour); stroke-width:1.1; }
+  .contour.index { stroke:var(--contour-index); stroke-width:1.6; }
+  .grid-line { stroke:rgb(26 31 27/.06); }
+  .bm path { fill:var(--paper); stroke:var(--bench); stroke-width:2.6; stroke-linejoin:round; }
+  .bm circle { fill:var(--bench); }
+  .bm text { font:600 22px var(--sans),sans-serif; fill:var(--ink); paint-order:stroke; stroke:var(--paper); stroke-width:6px; stroke-linejoin:round; }
+  .bm .src { font-weight:400; fill:var(--ink-2); font-size:19px; }
+  .veil { position:absolute; inset:0; background:var(--paper); opacity:0; }
+  .cap { position:absolute; left:120px; bottom:110px; font-size:64px; font-weight:600; letter-spacing:-.02em; line-height:1.1; max-width:1300px; opacity:0; }
+  .ask { position:absolute; left:120px; top:250px; width:1500px; font-size:112px; font-weight:700; letter-spacing:-.03em; line-height:1.04; opacity:0; }
+  .ask .idea { font-family:var(--serif); font-style:italic; font-weight:400; color:var(--bench-ink); text-decoration:underline 3px; text-underline-offset:.14em; }
+  .ask .caret { display:inline-block; width:6px; height:.9em; background:var(--bench); vertical-align:-.08em; margin-left:4px; }
+  .lanes { position:absolute; left:120px; top:250px; width:1680px; opacity:0; }
+  .lane { display:grid; grid-template-columns:330px 1fr; align-items:center; height:42px; font-size:24px; color:var(--ink-2); }
+  .bar { position:relative; height:42px; }
+  .bar::before { content:""; position:absolute; left:0; right:0; top:50%; height:1px; background:var(--rule); }
+  .fill { position:absolute; left:0; top:19px; height:5px; border-radius:3px; background:var(--ink-3); }
+  .dot { position:absolute; top:12px; width:18px; height:18px; border-radius:50%; background:var(--bench); margin-left:-9px; }
+  .dot.empty { background:var(--paper); border:2px solid var(--ink-3); box-sizing:border-box; }
+  .lbl { position:absolute; top:6px; font:20px var(--mono); color:var(--ink-3); white-space:nowrap; }
+  .scale { display:flex; justify-content:space-between; margin-left:330px; font:20px var(--mono); color:var(--ink-3); margin-bottom:12px; }
+  .playhead { position:absolute; top:40px; bottom:0; width:3px; background:var(--water); }
+  .clock { position:absolute; right:120px; top:120px; font:600 72px var(--sans); font-variant-numeric:tabular-nums; opacity:0; }
+  .finds { position:absolute; right:110px; top:150px; width:760px; display:grid; gap:14px; }
+  .find { display:grid; grid-template-columns:52px 1fr; gap:4px 16px; opacity:0; background:rgb(19 26 21/.92); border-radius:16px; padding:14px 18px; box-shadow:0 0 0 1px var(--rule); }
+  .find .num { grid-row:span 2; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font:600 20px var(--sans); color:#0A0E0B; background:var(--bench); }
+  .find b { font-size:25px; font-weight:600; line-height:1.25; }
+  .find span { font:19px var(--mono); color:var(--ink-3); }
+  .tally { position:absolute; left:120px; top:300px; display:grid; grid-template-columns:repeat(2, 560px); gap:40px 80px; opacity:0; }
+  .tally div { display:flex; flex-direction:column; gap:4px; }
+  .tally b { font-size:150px; font-weight:600; letter-spacing:-.03em; line-height:1; font-variant-numeric:tabular-nums; }
+  .tally span { font-size:34px; color:var(--ink-2); }
+  .card { position:absolute; left:50%; top:46%; width:1380px; transform:translate(-50%,-50%); background:var(--raised); border-radius:28px; padding:56px 64px; box-shadow:0 0 0 1.5px var(--rule), 0 40px 80px rgb(0 0 0/.5); opacity:0; display:grid; gap:20px; }
+  .card .row { display:flex; gap:24px; align-items:center; font:24px var(--mono); color:var(--ink-3); }
+  .card .tag { color:var(--bench-ink); }
+  .card h2 { margin:0; font-size:54px; line-height:1.15; letter-spacing:-.02em; font-weight:600; }
+  .card q { font-size:32px; line-height:1.45; color:var(--ink-2); quotes:"“" "”"; }
+  .card .url { font:26px var(--mono); color:var(--water); text-decoration:underline; text-underline-offset:6px; }
+  .end { position:absolute; inset:0; display:grid; align-content:center; justify-items:start; gap:44px; padding:0 160px; opacity:0; background:var(--paper); }
+  .brand { display:flex; gap:28px; align-items:center; font-size:92px; font-weight:600; letter-spacing:-.02em; }
+  .brand svg { width:104px; height:104px; }
+  .cmd { font:30px var(--mono); background:var(--raised); border-radius:16px; padding:28px 34px; box-shadow:0 0 0 1.5px var(--rule); max-width:1600px; white-space:normal; overflow-wrap:anywhere; line-height:1.5; }
+  .end p { margin:0; font-size:38px; color:var(--ink-2); }
+  .end .gh { font:32px var(--mono); color:var(--ink-3); }
+</style>
+</head>
+<body>
+<svg class="map" id="map"></svg>
+<div class="veil" id="veil"></div>
+<p class="cap" id="cap"></p>
+<h1 class="ask" id="ask">Is <span class="idea" id="idea"></span><span class="caret" id="caret"></span> <span id="tail">worth building?</span></h1>
+<div class="lanes" id="lanes"><div class="scale"><span>0 s</span><span>2 s</span><span>4 s</span><span>6 s</span><span>8 s</span></div><div id="lane-rows"></div><div class="playhead" id="playhead"></div></div>
+<div class="clock" id="clock"></div>
+<div class="finds" id="finds"></div>
+<div class="tally" id="tally"></div>
+<div class="card" id="card"></div>
+<div class="end" id="end">
+  <div class="brand"><svg viewBox="0 0 32 32"><path d="M16 4 29 27H3Z" fill="none" stroke="#FF5B3A" stroke-width="2.5" stroke-linejoin="round"/><circle cx="16" cy="19" r="3" fill="#FF5B3A"/></svg>DemandScout</div>
+  <div class="cmd" id="cmd"></div>
+  <p>Free and open source. Runs on your machine. Works with Claude, Codex, Cursor and any MCP client.</p>
+  <span class="gh">github.com/Anthonysu798/demandscout</span>
+</div>
+<script type="module">
+import { RUNS } from "../data/runs.js";
+import { drawMap, LANE, esc, clean, NIGHT } from "../terrain.js";
+const $ = (s) => document.querySelector(s);
+const run = RUNS[0];
+const IDEA = "a tool that turns flaky CI failures into GitHub issues";
+const CMD = "claude mcp add demandscout -- uvx --from git+https://github.com/Anthonysu798/demandscout demandscout";
+const clamp = (v) => Math.max(0, Math.min(1, v));
+const ease = (v) => { v = clamp(v); return 1 - Math.pow(1 - v, 3); };
+const span = (t, a, b) => ease((t - a) / (b - a));
+const fade = (t, a, b, c, d) => Math.min(span(t, a, b), 1 - span(t, c, d));
+
+const marks = drawMap($("#map"), run, { W: 1920, H: 1080, region: { x: 260, y: 170, w: 640, h: 760, cols: 2 }, labels: true, seed: 7, k: 1, step: 12, bands: NIGHT, grid: false });
+const paths = [...document.querySelectorAll("#map .contour")].map((p) => ({ p, len: p.getTotalLength(), lv: +p.style.getPropertyValue("--lv") }));
+paths.forEach(({ p, len }) => { p.style.strokeDasharray = `${len} ${len}`; });
+
+const lanes = run.statuses.filter((s) => s.status !== "needs_setup").sort((a, b) => a.ms - b.ms).slice(0, 11);
+$("#lane-rows").innerHTML = lanes.map((s) => `<div class="lane"><span>${esc(LANE[s.id] || s.id)}</span><span class="bar"><span class="fill"></span><span class="dot ${s.status === "ok" ? "" : "empty"}"></span><span class="lbl"></span></span></div>`).join("");
+const laneEls = [...document.querySelectorAll(".lane")];
+
+$("#finds").innerHTML = run.pain.slice(0, 6).map((p, i) => `<div class="find"><span class="num">${i + 1}</span><b>${esc(p.title)}</b><span>#${esc(p.tag)} · ${esc(LANE[p.source] || p.source)}</span></div>`).join("");
+const findEls = [...document.querySelectorAll(".find")];
+const c = run.counts;
+const T = [[c["Pain points"], "pain points"], [c["Competitors"], "competitors"], [c["Complaints about competitors"], "complaints about them"], [run.statuses.filter((s) => s.status === "ok").length, "sources answered"]];
+$("#tally").innerHTML = T.map(([n, l]) => `<div><b data-n="${n}">0</b><span>${l}</span></div>`).join("");
+const p0 = run.pain[0];
+$("#card").innerHTML = `<div class="row"><span class="tag">#${esc(p0.tag)}</span><span>${esc(LANE[p0.source])}</span><span>${new Date(p0.date).toLocaleDateString("en", { month: "short", year: "numeric" })}</span><span>${p0.votes} votes · ${p0.comments} comments</span></div><h2>${esc(p0.title)}</h2><q>${esc(clean(p0.snippet))}</q><span class="url">${esc(p0.url.replace("https://", ""))}</span>`;
+
+const CAPS = [[0.8, 4.2, "You have an idea."], [10.2, 15.8, "Your agent asks every source at once."], [16.4, 22.6, "Each point is a real post someone wrote."], [23.2, 26.8, "In about four seconds."], [27.2, 31.2, "Every claim comes with a link. Nothing is guessed."]];
+
+window.seek = (t) => {
+  // map
+  paths.forEach(({ p, len, lv }) => { p.style.strokeDashoffset = len * (1 - span(t, 0.2 + lv * 0.14, 2.2 + lv * 0.14)); });
+  marks.forEach(({ m }, i) => { const v = span(t, 16.6 + i * 0.42, 17.0 + i * 0.42); m.style.opacity = v; m.style.transform = `translateY(${(1 - v) * -8}px)`; });
+  $("#veil").style.opacity = Math.max(0.85 * fade(t, 4.4, 5.0, 15.8, 16.4), 0.9 * fade(t, 22.8, 23.4, 31.4, 31.8));
+  // captions
+  const cap = CAPS.find(([a, b]) => t >= a - 0.5 && t <= b + 0.5);
+  if (cap) { $("#cap").textContent = cap[2]; $("#cap").style.opacity = fade(t, cap[0], cap[0] + 0.5, cap[1], cap[1] + 0.4); } else $("#cap").style.opacity = 0;
+  // ask
+  $("#ask").style.opacity = fade(t, 4.6, 5.2, 9.6, 10.1);
+  const typed = Math.round(IDEA.length * clamp((t - 5.2) / 2.8));
+  $("#idea").textContent = IDEA.slice(0, typed);
+  $("#caret").style.opacity = t < 8.2 && Math.floor(t * 2.5) % 2 === 0 ? 1 : (t < 8.2 ? 0.2 : 0);
+  $("#tail").style.opacity = span(t, 8.2, 8.7);
+  // lanes
+  $("#lanes").style.opacity = fade(t, 10.2, 10.7, 15.6, 16.1);
+  const now = 8000 * clamp((t - 10.8) / 4.4);
+  $("#playhead").style.left = `calc(330px + (100% - 330px) * ${now / 8000})`;
+  laneEls.forEach((el, i) => {
+    const s = lanes[i], at = Math.min(1, s.ms / 8000), w = Math.min(at, now / 8000);
+    el.querySelector(".fill").style.width = `${w * 100}%`;
+    const d = el.querySelector(".dot"), l = el.querySelector(".lbl");
+    d.style.left = `${at * 100}%`; d.style.opacity = now >= s.ms ? 1 : 0;
+    l.style.left = `calc(${at * 100}% + 20px)`; l.style.opacity = now >= s.ms ? 1 : 0;
+    l.textContent = `${(s.ms / 1000).toFixed(1)} s · ${s.status === "ok" ? s.count + " found" : s.status}`;
+  });
+  $("#clock").style.opacity = fade(t, 10.6, 11, 15.6, 16.1);
+  $("#clock").textContent = `${(now / 1000).toFixed(1)} s`;
+  // finds
+  findEls.forEach((el, i) => { const v = fade(t, 17.0 + i * 0.6, 17.5 + i * 0.6, 22.6, 23.0); el.style.opacity = v; el.style.transform = `translateY(${(1 - span(t, 17.0 + i * 0.6, 17.5 + i * 0.6)) * 14}px)`; });
+  // tally
+  $("#tally").style.opacity = fade(t, 23.2, 23.6, 26.8, 27.2);
+  document.querySelectorAll("#tally b").forEach((b, i) => { b.textContent = Math.round(+b.dataset.n * span(t, 23.4 + i * 0.25, 24.8 + i * 0.25)); });
+  // card
+  $("#card").style.opacity = fade(t, 27.3, 27.9, 31.0, 31.4);
+  $("#card").style.transform = `translate(-50%, calc(-50% + ${(1 - span(t, 27.3, 27.9)) * 20}px))`;
+  // end
+  $("#end").style.opacity = span(t, 31.4, 32.0);
+  $("#cmd").textContent = CMD.slice(0, Math.round(CMD.length * clamp((t - 32.3) / 2.2))) + (t < 36 && Math.floor(t * 2.5) % 2 === 0 ? "▍" : " ");
+};
+window.DURATION = 38;
+document.fonts.ready.then(() => { window.ready = true; seek(new URLSearchParams(location.search).get("t") ?? 0); });
+</script>
+</body>
+</html>
