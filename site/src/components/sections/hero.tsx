@@ -12,7 +12,20 @@ import { cn } from "@/lib/utils";
 
 const LINKS = [["How it works", "#how"], ["Evidence", "#evidence"], ["Tools", "#tools"], ["Install", "#install"], ["FAQ", "#faq"]];
 
+/** One word of the headline, risen from behind its own baseline. */
+const W = ({ children }: { children: string }) => (
+  <span className="inline-block [clip-path:inset(-0.3em_-0.2em_-0.16em_-0.2em)]"><span data-w className="inline-block">{children}</span></span>
+);
+
 export function Nav() {
+  const prog = useRef<HTMLDivElement>(null);
+  useGSAP(() => {
+    const mm = gsap.matchMedia();
+    mm.add(MOTION_OK, () => {
+      gsap.fromTo(prog.current, { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { trigger: document.documentElement, start: "top top", end: "bottom bottom", scrub: 0.3 } });
+    });
+    return () => mm.revert();
+  });
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -23,6 +36,7 @@ export function Nav() {
   return (
     <header className={cn("fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300", scrolled || open ? "bg-paper/85 shadow-[0_1px_0_var(--color-line)] backdrop-blur-md" : "bg-transparent")}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:rounded-lg focus:bg-ink focus:px-3 focus:py-2 focus:text-white">Skip to content</a>
+      <div ref={prog} aria-hidden="true" className={cn("absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-ink transition-opacity duration-300", scrolled ? "opacity-100" : "opacity-0")} />
       <nav className="mx-auto flex h-16 max-w-[1200px] items-center gap-6 px-5 sm:px-8" aria-label="Main">
         <a href="#top" className="flex items-center gap-2 text-[17px] font-bold tracking-[-0.03em]">
           <Mark className="size-[22px] text-signal" /> DemandScout
@@ -64,7 +78,9 @@ export function Hero({ idea, run, onIdea }: { idea: string; run: Run | null; onI
   useGSAP(() => {
     const mm = gsap.matchMedia();
     mm.add(MOTION_OK, () => {
-      gsap.from("[data-rise]", { y: 18, autoAlpha: 0, duration: 0.9, stagger: 0.08, ease: "power3.out" });
+      gsap.from("[data-w]", { yPercent: 115, duration: 1.15, stagger: 0.08, ease: "expo.out", delay: 0.05 });
+      gsap.from("[data-field]", { opacity: 0, filter: "blur(14px)", duration: 1.1, ease: "power3.out", delay: 0.2, clearProps: "filter" });
+      gsap.from("[data-rise]", { y: 18, autoAlpha: 0, duration: 0.9, stagger: 0.08, ease: "power3.out", delay: 0.25 });
       gsap.fromTo("[data-mark]", { backgroundSize: "0% 100%" }, { backgroundSize: "100% 100%", duration: 1.1, delay: 0.45, ease: "power2.inOut" });
       gsap.fromTo("[data-window]", { rotateX: 16, scale: 0.94, y: 40 }, {
         rotateX: 0, scale: 1, y: 0, ease: "none",
@@ -87,11 +103,12 @@ export function Hero({ idea, run, onIdea }: { idea: string; run: Run | null; onI
           <ArrowUpRight className="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
         </a>
 
-        <h1 id="ask" data-rise className="display mt-7 max-w-[1040px] text-[clamp(42px,7.2vw,96px)]">
-          Is{" "}
+        <h1 id="ask" className="display mt-7 max-w-[1040px] text-[clamp(42px,7.2vw,96px)]">
+          <W>Is</W>{" "}
           <span
             ref={field}
             data-mark
+            data-field
             contentEditable="plaintext-only"
             suppressContentEditableWarning
             role="textbox"
@@ -102,7 +119,7 @@ export function Hero({ idea, run, onIdea }: { idea: string; run: Run | null; onI
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }}
             onPaste={(e) => { e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain").replace(/\s+/g, " ")); }}
           >{initial}</span>{" "}
-          <span className="text-ink-3">worth building?</span>
+          <span className="text-ink-3"><W>worth</W> <W>building?</W></span>
         </h1>
 
         <p data-rise className="mt-7 max-w-[58ch] text-[18px] leading-[1.6] text-ink-2 sm:text-[19px]">

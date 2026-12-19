@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, MessageSquare, ThumbsUp } from "lucide-react";
 import type { Run } from "@/data/runs";
 import { gsap, ScrollTrigger, useGSAP, MOTION_OK } from "@/lib/gsap";
@@ -26,6 +26,20 @@ function Count({ n }: { n: number }) {
 export function Evidence({ run }: { run: Run }) {
   const [active, setActive] = useState(-1);
   const list = useRef<HTMLOListElement>(null);
+  const cam = useRef<HTMLDivElement>(null);
+  const pts = useRef<{ x: number; y: number }[]>([]);
+
+  // The map's camera glides to the benchmark of the post being read.
+  useEffect(() => {
+    const el = cam.current;
+    if (!el || !matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)").matches) return;
+    const box = el.parentElement!;
+    const w = box.clientWidth, h = box.clientHeight, pt = pts.current[active];
+    if (active < 0 || !pt) { gsap.to(el, { x: 0, y: 0, scale: 1, duration: 0.9, ease: "power3.inOut", overwrite: true }); return; }
+    const s = 1.55, px = (pt.x / 800) * w, py = (pt.y / 960) * h;
+    const x = gsap.utils.clamp(w - w * s, 0, w / 2 - px * s), y = gsap.utils.clamp(h - h * s, 0, h * 0.46 - py * s);
+    gsap.to(el, { x, y, scale: s, duration: 1.1, ease: "power3.inOut", overwrite: true });
+  }, [active]);
   const finds = run.pain.slice(0, 8);
 
   // While reading the list, the post at the middle of the screen lights its benchmark on the map.
@@ -79,7 +93,9 @@ export function Evidence({ run }: { run: Run }) {
         <div className="hidden lg:block">
           <div className="sticky top-24">
             <div className="graph relative aspect-[5/6] overflow-hidden rounded-[24px] bg-paper shadow-[inset_0_0_0_1px_var(--color-line)]">
-              <ContourMap run={run} active={active} opts={{ W: 800, H: 960, region: { x: 110, y: 110, w: 520, h: 740, cols: 2 }, labels: true, seed: 5, k: 1.15, step: 10 }} className="absolute inset-0 size-full" label="Map of the eight strongest posts" />
+              <div ref={cam} className="absolute inset-0 origin-top-left">
+              <ContourMap run={run} active={active} onMarks={(m) => { pts.current = m; }} opts={{ W: 800, H: 960, region: { x: 110, y: 110, w: 520, h: 740, cols: 2 }, labels: true, seed: 5, k: 1.15, step: 10 }} className="absolute inset-0 size-full" label="Map of the eight strongest posts" />
+              </div>
             </div>
             <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-2 text-[13px]">
               {TAGS.map((t) => (
