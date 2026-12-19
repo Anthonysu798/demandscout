@@ -21,6 +21,18 @@ def _date(value: str | None) -> datetime | None:
         return None
 
 
+def _text(query: str) -> str:
+    """Up to 4 keywords as whole words within 64 characters; the raw query when the keywords
+    come to under 2 characters ("C#" is the keyword "c"); empty when neither fits."""
+    words = keywords(query[:200], 4)
+    while len(words) > 1 and len(" ".join(words)) > TEXT_MAX:
+        words.pop()
+    text = " ".join(words)[:TEXT_MAX]
+    if len(text) < 2:
+        text = query.strip()[:TEXT_MAX]
+    return text if len(text) >= 2 else ""
+
+
 class Npm(Source):
     name = "npm"
     title = "npm"
@@ -32,7 +44,7 @@ class Npm(Source):
         return await self.search(topic or DEFAULT_TOPIC, limit)
 
     async def search(self, query: str, limit: int) -> list[Item]:
-        text = " ".join(keywords(query[:200], 4))[:TEXT_MAX]
+        text = _text(query)
         if not text:
             return []
         params = {"text": text, "size": max(1, min(limit, 250))}

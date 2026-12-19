@@ -74,3 +74,7 @@ def test_product_description_words_are_not_keywords():
     assert keywords(idea) == ["flaky", "ci", "test", "failures", "github", "issues"]
     assert keywords("an app that helps and lets tutors track lessons") == [
         "app", "tutors", "track", "lessons"]
+
+
+def test_turn_based_keeps_turn():
+    assert keywords("turn-based strategy game") == ["turn", "based", "strategy", "game"]

@@ -164,3 +164,20 @@ async def test_github_pain_keeps_quoted_phrase_queries(ctx):
     await GitHub(ctx).pain('"I wish there was" flaky ci test', 3)
     assert route.calls[0].request.url.params["q"] == (
         '"I wish there was" flaky ci test "feature request" is:issue in:title,body')
+
+
+@respx.mock
+async def test_github_search_keeps_qualifier_and_quoted_queries(ctx):
+    route = respx.get(f"{API}/search/repositories").respond(json={"items": []})
+    await GitHub(ctx).search("language:python stars:>1000 scraper", 3)
+    await GitHub(ctx).search('"rent ledger" ontario', 3)
+    assert [c.request.url.params["q"] for c in route.calls] == [
+        "language:python stars:>1000 scraper", '"rent ledger" ontario']
+
+
+@respx.mock
+async def test_github_three_keywords_retry_with_two(ctx):
+    route = respx.get(f"{API}/search/repositories").respond(json={"items": []})
+    await GitHub(ctx).search("flaky test quarantine", 3)
+    assert [c.request.url.params["q"] for c in route.calls] == [
+        "flaky test quarantine", "flaky test"]

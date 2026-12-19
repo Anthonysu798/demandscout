@@ -13,6 +13,8 @@ from ..models import Capability, Item, Window
 from ..registry import Source
 from ..relevance import keywords
 
+_QUALIFIED = re.compile(r'"|\b[a-z]+:\S')  # a quoted phrase or a qualifier like language:go
+
 SITE = "https://github.com"
 API = "https://api.github.com"
 SINCE = {"day": "daily", "week": "weekly", "month": "monthly"}
@@ -118,6 +120,8 @@ class GitHub(Source):
     async def search(self, query: str, limit: int) -> list[Item]:
         # Repository search needs every word to match, so send keywords, not the sentence:
         # four first, then two if four find nothing.
+        if _QUALIFIED.search(query):  # already a GitHub query: send it as written
+            return await self._repos(query.strip()[:200], limit)
         terms = keywords(query[:200], 4)
         if not terms:
             return []

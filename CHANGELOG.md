@@ -5,11 +5,11 @@
 Better results for ideas written as a whole sentence, found by validating "a tool that turns flaky CI test failures into GitHub issues automatically" with GitHub and Stack Exchange keys set.
 
 ### Fixed
-- **GitHub competitors were empty for sentence-length ideas.** Repository search needs every word to match, so DemandScout now sends 4 keywords and retries with 2 when 4 find nothing. For the example idea, competitors went from 3 to 15 signals, including real flaky-test tools.
+- **GitHub competitors were empty for sentence-length ideas.** Repository search needs every word to match, so DemandScout now sends 4 keywords and retries with 2 when 4 find nothing. Queries that are already GitHub syntax (a qualifier such as `language:go`, or a quoted phrase) go as written. For the example idea, competitors went from 3 to 15 signals, including real flaky-test tools.
 - **GitHub feature-request issues were off topic.** Issue search now matches the title and body only (`in:title,body`), so popular issues that just mention a word in their comments no longer come first.
-- **npm answered `400 Bad Request` to long ideas.** The registry rejects search text over 64 characters; DemandScout now sends up to 4 keywords within that limit.
+- **npm answered `400 Bad Request` to long ideas.** The registry rejects search text over 64 characters; DemandScout now sends up to 4 whole keywords within that limit, and the query as typed when its keywords come to one letter (`C#`, `c++`).
 - **Product Hunt matched any shared word.** "turns" pulled in every "Turn X into Y" launch. It now uses keywords and ranks entries by how many they match.
-- **Generic product words aren't keywords any more:** tool, tools, turn, turns, turning, automatically, helps, lets, allows. They had pushed the real topic out of the keyword list.
+- **Generic product words aren't keywords any more:** tool, tools, turns, turning, automatically, helps, lets, allows. ("turn" stays, for turn-based games.) They had pushed the real topic out of the keyword list.
 - Live tests skip a source whose API times out upstream, as they already did for rate limits; the tools still report it as `timeout`.
 
 ## 0.3.0 — 2026-12-18

@@ -8,9 +8,10 @@ With a GitHub token and a Stack Exchange key set (both free).
 
 | Check | Result |
 |---|---|
-| `uv run pytest` | 356 passed |
+| `uv run pytest` | 361 passed |
 | `uv run ruff check .` | clean |
 | `pytest -m live` (sources plus stdio e2e) | 38 passed, 6 skipped (Bluesky, Reddit API and X API need keys; x.md search, arXiv and Semantic Scholar were down or rate-limiting upstream). The Stack Exchange test, skipped in 0.3.0, now runs with the key |
+| Independent code review | 7 findings; 4 fixed test-first (npm one-letter and mid-word text, GitHub qualifiers and quotes, "turn" kept as a keyword) plus a doc heading. Not changed: the GitHub retry can add up to 2 searches per `validate_idea`, only when 4 keywords find nothing; the audience isn't part of GitHub and npm queries, which match every word |
 | Keys | GitHub: 5,000 requests an hour, 30 searches a minute. Stack Exchange: 10,000 requests a day |
 
 `validate_idea` for "a tool that turns flaky CI test failures into GitHub issues automatically", before and after:
@@ -26,8 +27,6 @@ With a GitHub token and a Stack Exchange key set (both free).
 ## 0.3.0
 
 Without API keys.
-
-## 0.3.0
 
 | Check | Result |
 |---|---|
