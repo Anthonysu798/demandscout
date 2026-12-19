@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.3.2 — 2026-12-18
+
+`pain_points` (and the Pain points section of `validate_idea`) finds many more results.
+
+| Topic | 0.3.1 | 0.3.2 |
+|---|---|---|
+| a tool that turns flaky CI test failures into GitHub issues | 1 | 20 |
+| invoicing for freelance designers | 0 | 10 |
+| habit tracker for people with ADHD | 1 | 8 |
+| rent receipts for small landlords | 1 | 3 |
+| meal planning for diabetics | 0 | 3 |
+
+### Changed
+- **More ways people ask and complain are recognised:** how-to questions ("How can I retry a failed test?", "how do you detect flaky tests?"), "best way to", "need advice", "any tips", "good … for …?", "asking for help", feature requests ("[Feature] …", "Please support …", "It would be great if …"), and complaints such as "making me crazy", "so hard to fix", "struggling with", "sick of". Explainers, launches and job threads still stay untagged.
+- **20 candidates per source** before the pain-phrase filter, up from about 5; the filter drops most of them. Requests cost the same. The X API, which charges per post read, keeps its normal share.
+- **Reddit gets a second search** with "recommendations" added, which finds people asking for options; the plain search mostly finds discussions. Other web-search routes still make one search.
+- **Word forms match:** "diabetics" matches "diabetes", "planning" matches "plans", "invoicing" matches "invoice" (a shared root of 4+ letters covering 3/4 of the shorter word). This applies to every tool's relevance filter.
+- **Most relevant first:** pain points are ranked by keywords in the title, then in the text, so a feature request that only mentions the topic in passing ranks below one about it.
+
+`validate_idea` takes the same time (7 s for the ADHD habit tracker) and its Pain points section went from 1 to 8 signals.
+
 ## 0.3.1 — 2026-12-18
 
 Better results for ideas written as a whole sentence, found by validating "a tool that turns flaky CI test failures into GitHub issues automatically" with GitHub and Stack Exchange keys set.

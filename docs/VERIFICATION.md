@@ -1,6 +1,16 @@
-# Verification — v0.3.1
+# Verification — v0.3.2
 
 Run on 2026-12-18, macOS, Python 3.12, local SearXNG on `http://localhost:8888`. Newest results first.
+
+## 0.3.2
+
+| Check | Result |
+|---|---|
+| `uv run pytest` | 396 passed |
+| `uv run ruff check .` | clean |
+| `pytest -m live` with keys | 39 passed, 5 skipped (Bluesky, Reddit API and X API need keys; x.md search and Semantic Scholar were down or rate-limiting) |
+| `pain_points`, 5 topics, 0.3.1 → 0.3.2 | flaky CI 1 → 20, freelance invoicing 0 → 10, ADHD habit tracker 1 → 8, rent receipts 1 → 3, diabetic meal planning 0 → 3 |
+| `validate_idea` time, ADHD habit tracker | 7 s before and after; Pain points 1 → 8 |
 
 ## 0.3.1
 
