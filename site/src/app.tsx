@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { DEFAULT_IDEA, findRun, OG, RUNS } from "@/lib/site";
 import type { Run } from "@/data/runs";
 import { Hero, Nav } from "@/components/sections/hero";
@@ -16,6 +16,9 @@ export function App() {
   const last = useRef<Run>(RUNS[0]);
   if (run) last.current = run;
   const shown = last.current;
+
+  // Children set their animation start states in layout effects, which run before this one; then the page shows.
+  useLayoutEffect(() => { document.documentElement.classList.add("ready"); }, []);
 
   if (OG) return <OgCard />;
   return (

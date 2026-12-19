@@ -4,3 +4,4 @@ dist/
 
 # The root .gitignore ignores lib/ (Python template); the site keeps its own.
 !src/lib/
+dist-ssr/

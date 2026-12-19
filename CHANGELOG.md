@@ -9,7 +9,8 @@ Open-source launch kit. No code changes.
 - `llms.txt` for AI crawlers and agents.
 - `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue templates (bug, new source, feature) and a pull request template.
 - Landing page in `site/`, built with Vite, React, Tailwind, Radix and GSAP (`npm ci && npm run build` in `site/`). A white field-sheet design: an editable hero question above a live product window that replays a recorded `validate_idea` run, a source strip that moves with the scroll, a sentence that fills with ink as you read it, a pinned survey station where every source answers along its own sight line at its real recorded time, an evidence section whose map camera follows the post you are reading, a bento of the eight tools with real mini interfaces, install tabs for seven clients and copy-paste prompts that carry your idea, and a closing panel that opens to full width. Three recorded runs; `scripts/record_site_runs.py` regenerates them. A GitHub Pages workflow builds and deploys it once Pages is turned on.
-- Launch film (`site/public/media/launch.mp4`, 38 s) and a page walkthrough (`site/public/media/walkthrough.mp4`), both captured from the real page and data.
+- Launch film (`site/public/media/launch.mp4`, 38 s, white to match the site) and a page walkthrough (`site/public/media/walkthrough.mp4`), both captured from the real page and data.
+- Search and AI visibility: the landing page is rendered to HTML at build time so crawlers and AI engines read it without JavaScript; canonical URL, Open Graph and Twitter tags; JSON-LD for the app, source code, FAQ and film; `robots.txt`, `sitemap.xml`, `llms.txt` and `llms-full.txt` on the site; 15 questions answered on the site and in the README FAQ.
 - New identity: Bricolage Grotesque wordmark with a benchmark mark in signal orange, a white field-sheet social preview, fonts under the SIL Open Font License.
 
 ## 0.3.2 — 2026-12-18
