@@ -1,5 +1,6 @@
 """Live smoke test: every source either answers or says what setup it needs."""
 
+import httpx
 import pytest
 
 from demandscout.http import RateLimited
@@ -22,6 +23,9 @@ async def test_source_live(cls, tmp_path, monkeypatch):
             pytest.skip(f"needs setup: {exc}")
         except RateLimited as exc:
             pytest.skip(f"rate limited right now: {exc}")
+        except httpx.TimeoutException as exc:
+            # The tools report this as a `timeout` status; an upstream outage isn't our bug.
+            pytest.skip(f"{src.name} didn't answer in time (upstream outage?): {exc!r}")
         assert n >= 1
     finally:
         await ctx.http.aclose()

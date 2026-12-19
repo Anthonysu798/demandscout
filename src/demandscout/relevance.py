@@ -14,7 +14,8 @@ STOPWORDS = frozenset(
     per i me we you they them he she what who whom which how why when where can could should
     would will do does did done get got make made use using used vs
     people person someone everyone anyone users user thing things way ways best good better
-    new simple easy free small big lot lots really very just like""".split()
+    new simple easy free small big lot lots really very just like
+    tool tools turns turning automatically helps lets allows""".split()
 )
 _WORD = re.compile(r"\w+")
 

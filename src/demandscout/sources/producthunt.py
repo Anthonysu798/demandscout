@@ -11,11 +11,11 @@ import feedparser
 
 from ..models import Capability, Item, Window
 from ..registry import Source
+from ..relevance import keywords
 
 FEED = "https://www.producthunt.com/feed"
 _TAG = re.compile(r"<[^>]+>")
 _PARA = re.compile(r"<p[^>]*>(.*?)</p>", re.S | re.I)
-_WORD = re.compile(r"[a-z0-9]+")
 
 
 def _summary(raw: str | None) -> str | None:
@@ -74,15 +74,18 @@ class ProductHunt(Source):
         return (await self._entries())[:limit]
 
     async def search(self, query: str, limit: int) -> list[Item]:
-        words = [w for w in _WORD.findall(query[:200].lower()) if len(w) >= 3]
+        words = [w for w in keywords(query[:200]) if len(w) >= 3]
         if not words:
             return []
-        hits = []
+        scored = []
         for item in await self._entries():
             haystack = f"{item.title} {item.snippet or ''}".lower()
-            if any(re.search(rf"\b{re.escape(w)}", haystack) for w in words):
-                hits.append(item)
-        return hits[:limit]
+            n = sum(bool(re.search(rf"\b{re.escape(w)}", haystack)) for w in words)
+            if n:
+                scored.append((n, item))
+        # Most keywords matched first; the feed's own order breaks ties (sort is stable).
+        scored.sort(key=lambda pair: -pair[0])
+        return [item for _, item in scored[:limit]]
 
     async def competitors(self, idea: str, limit: int) -> list[Item]:
         return await self.search(idea, limit)

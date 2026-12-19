@@ -67,3 +67,14 @@ def test_three_keywords_need_two():
              it("Habjour: Habit Tracker ADHD")]
     assert [i.title for i in filter_relevant(items, "habit tracker for people with ADHD")] == [
         "Habjour: Habit Tracker ADHD"]
+
+
+def test_product_description_words_are_not_keywords():
+    idea = "a tool that turns flaky CI test failures into GitHub issues automatically"
+    assert keywords(idea) == ["flaky", "ci", "test", "failures", "github", "issues"]
+    assert keywords("an app that helps and lets tutors track lessons") == [
+        "app", "tutors", "track", "lessons"]
+
+
+def test_turn_based_keeps_turn():
+    assert keywords("turn-based strategy game") == ["turn", "based", "strategy", "game"]

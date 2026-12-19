@@ -38,6 +38,15 @@ async def test_producthunt_search_filters(ctx):
 
 
 @respx.mock
+async def test_producthunt_search_ignores_generic_words_and_ranks_by_matches(ctx):
+    mock_feed()
+    # "turns" and "tool" are not keywords; the calendar entry matches both real keywords
+    items = await ProductHunt(ctx).search("a tool that turns calendar invites into iCloud events", 5)
+    assert items and items[0].title == "Asa: Calendar"
+    assert await ProductHunt(ctx).search("a tool that turns zzqq into things", 5) == []
+
+
+@respx.mock
 async def test_producthunt_respects_robots(ctx):
     respx.get("https://www.producthunt.com/robots.txt").respond(
         200, text="User-agent: *\nDisallow: /feed\n"
