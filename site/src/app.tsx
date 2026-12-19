@@ -3,6 +3,7 @@ import { DEFAULT_IDEA, findRun, OG, RUNS } from "@/lib/site";
 import type { Run } from "@/data/runs";
 import { Hero, Nav } from "@/components/sections/hero";
 import { SourceStrip } from "@/components/sections/strip";
+import { Manifesto } from "@/components/sections/manifesto";
 import { HowItWorks } from "@/components/sections/how";
 import { Evidence } from "@/components/sections/evidence";
 import { Tools } from "@/components/sections/tools";
@@ -23,6 +24,7 @@ export function App() {
       <main id="main">
         <Hero idea={idea} run={run} onIdea={(t) => setIdea(t || DEFAULT_IDEA)} />
         <SourceStrip />
+        <Manifesto />
         <HowItWorks run={shown} />
         <Evidence run={shown} />
         <Tools run={shown} />

@@ -79,3 +79,22 @@
 @keyframes acc-down { from { height: 0; opacity: 0; } to { height: var(--radix-accordion-content-height); opacity: 1; } }
 @keyframes acc-up { from { height: var(--radix-accordion-content-height); opacity: 1; } to { height: 0; opacity: 0; } }
 @keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Survey station */
+.station .spoke { stroke: rgb(12 15 13 / 0.1); stroke-width: 1; transition: stroke 0.3s; }
+.station .node { fill: var(--color-card); stroke: rgb(12 15 13 / 0.3); stroke-width: 1.5; transition: fill 0.25s, stroke 0.25s, r 0.25s; }
+.station .dot { fill: var(--color-signal); }
+.station .dot.hollow { fill: var(--color-card); stroke: var(--color-ink-3); stroke-width: 1.5; }
+.station .lbl .name { font: 400 13px var(--font-sans); fill: var(--color-ink-3); transition: fill 0.3s; }
+.station .lbl .st { font: 400 11px var(--font-mono); fill: var(--color-ink-3); }
+.station .lbl .glyph { fill: var(--color-ink-3); transition: fill 0.3s; }
+.station .lbl .glyph-off { fill: rgb(12 15 13 / 0.12); }
+.station [data-state="ask"] .spoke { stroke: rgb(37 99 216 / 0.28); stroke-dasharray: 0.012 0.012; }
+.station [data-state="ok"] .spoke { stroke: rgb(12 15 13 / 0.55); }
+.station [data-state="ok"] .node { fill: var(--color-signal); stroke: var(--color-signal); r: 6; }
+.station [data-state="ok"] .name, .station [data-state="ok"] .glyph { fill: var(--color-ink); }
+.station [data-state="ok"] .st { fill: var(--color-signal-ink); font-weight: 700; }
+.station [data-state="empty"] .node { stroke: var(--color-ink-3); }
+.station [data-state="rate_limited"] .spoke { stroke: rgb(12 15 13 / 0.06); }
+.map-night .contour { stroke: rgb(255 255 255 / 0.09); }
+.map-night .contour.index { stroke: rgb(255 255 255 / 0.18); }

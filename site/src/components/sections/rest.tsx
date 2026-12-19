@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { gsap, SplitText, useGSAP, MOTION_OK } from "@/lib/gsap";
 import { ArrowUpRight, Play } from "lucide-react";
 import { AGENT_INSTALL, CLIENTS, FAQ, GITHUB, NEEDS_SETUP, QUICK, READY, RUNS, laneName, prompts } from "@/lib/site";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -7,6 +8,8 @@ import { CopyButton } from "@/components/ui/copy-button";
 import { Button } from "@/components/ui/button";
 import { Glyph, Mark } from "@/components/ui/glyph";
 import { ContourMap, BLANK } from "@/components/contour-map";
+
+const NIGHT_BLANK: typeof BLANK = [[12, 15, 13], [12, 15, 13], [12, 15, 13], [12, 15, 13], [12, 15, 13]];
 import { Head, Section } from "@/components/section";
 import { cn } from "@/lib/utils";
 
@@ -137,18 +140,34 @@ export function Faq() {
 }
 
 export function Close() {
+  const root = useRef<HTMLElement>(null);
+  useGSAP(() => {
+    const mm = gsap.matchMedia();
+    mm.add(MOTION_OK, () => {
+      const side = () => `${Math.max(20, (innerWidth - 1200) / 2)}px`;
+      gsap.fromTo("[data-panel]", { clipPath: () => `inset(0px ${side()} 0px ${side()} round 32px)` }, {
+        clipPath: "inset(0px 0px 0px 0px round 0px)", ease: "none",
+        scrollTrigger: { trigger: root.current, start: "top 92%", end: "top 12%", scrub: 0.4, invalidateOnRefresh: true },
+      });
+      const split = SplitText.create("#close-h", { type: "lines", mask: "lines", linesClass: "pb-[0.06em] -mb-[0.06em]" });
+      gsap.from(split.lines, { yPercent: 105, duration: 1.1, stagger: 0.1, ease: "expo.out", scrollTrigger: { trigger: "#close-h", start: "top 80%", once: true } });
+      gsap.from("[data-close-rise]", { y: 18, autoAlpha: 0, duration: 0.9, stagger: 0.1, scrollTrigger: { trigger: "#close-h", start: "top 75%", once: true } });
+    });
+    return () => mm.revert();
+  }, { scope: root });
+
   return (
-    <section aria-labelledby="close-h" className="relative overflow-hidden px-5 pb-28 pt-12 sm:px-8 sm:pb-36">
-      <div className="relative mx-auto max-w-[1200px] overflow-hidden rounded-[32px] bg-card px-6 py-20 text-center shadow-window sm:px-12 sm:py-28">
-        <div className="pointer-events-none absolute inset-0 opacity-80 [mask-image:radial-gradient(ellipse_70%_80%_at_50%_100%,#000_20%,transparent_80%)]" aria-hidden="true">
-          <ContourMap run={RUNS[1]} opts={{ W: 1600, H: 800, region: { x: 300, y: 260, w: 1000, h: 480, cols: 4 }, seed: 19, step: 14, bands: BLANK }} className="size-full [&_.bm]:hidden" />
+    <section ref={root} aria-labelledby="close-h" className="pt-12">
+      <div data-panel className="relative overflow-hidden bg-ink px-5 py-28 text-center text-white [clip-path:inset(0px_max(20px,calc((100%-1200px)/2))_0px_max(20px,calc((100%-1200px)/2))_round_32px)] sm:px-12 sm:py-40">
+        <div className="pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_75%_85%_at_50%_100%,#000_25%,transparent_80%)]" aria-hidden="true">
+          <ContourMap run={RUNS[1]} opts={{ W: 1600, H: 800, region: { x: 300, y: 260, w: 1000, h: 480, cols: 4 }, seed: 19, step: 14, bands: NIGHT_BLANK }} draw className="map-night size-full [&_.bm]:hidden" />
         </div>
-        <div className="relative mx-auto max-w-[820px]">
+        <div className="relative mx-auto max-w-[860px]">
           <Mark className="mx-auto size-10 text-signal" />
-          <h2 id="close-h" className="display mt-6 text-[clamp(38px,6vw,76px)]">Know before you spend three months building it</h2>
-          <p className="mx-auto mt-5 max-w-[52ch] text-[17px] text-ink-2">Free and open source. MIT. Runs on your machine. Works with Claude, Codex, Cursor and any MCP client.</p>
-          <div className="mx-auto mt-9 flex max-w-[640px] flex-col gap-3 sm:flex-row">
-            <div className="flex min-w-0 flex-1 items-center gap-3 rounded-[14px] bg-ink py-2 pl-4 pr-2 text-left shadow-btn">
+          <h2 id="close-h" className="display mt-6 text-[clamp(40px,6.4vw,84px)]">Know before you spend three months building it</h2>
+          <p data-close-rise className="mx-auto mt-6 max-w-[52ch] text-[17px] text-white/70">Free and open source. MIT. Runs on your machine. Works with Claude, Codex, Cursor and any MCP client.</p>
+          <div data-close-rise className="mx-auto mt-10 flex max-w-[660px] flex-col gap-3 sm:flex-row">
+            <div className="flex min-w-0 flex-1 items-center gap-3 rounded-[14px] bg-white/[0.07] py-2 pl-4 pr-2 text-left shadow-[inset_0_0_0_1px_rgb(255_255_255/.14)]">
               <span className="font-mono text-[13px] text-signal" aria-hidden="true">$</span>
               <code className="min-w-0 flex-1 truncate text-[13px] text-white/90">{QUICK}</code>
               <CopyButton text={QUICK} tone="dark" />
