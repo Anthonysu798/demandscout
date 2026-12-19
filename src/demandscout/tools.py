@@ -344,8 +344,8 @@ async def find_users(ctx: Context, idea: str, audience: str | None = None,
 RULES_SUBREDDITS = 3
 RULES_PER_SUBREDDIT = 3
 _PROMO_RULE = re.compile(
-    r"promot|advertis|spam|self[- ]?post|links?\b|survey|research|recruit|market|sales?\b|"
-    r"\bsell|solicit|plug|product|feedback|showcase", re.I,
+    r"promot|advertis|\bads?\b|spam|shill|self[- ]?post|survey|research|recruit|"
+    r"\bsales?\b|\bsell|solicit|\bplug", re.I,
 )
 
 
@@ -372,7 +372,9 @@ async def _posting_rules(ctx: Context, archive: Source, communities: list[Item]
         if isinstance(rules, BaseException):
             continue
         url = f"https://www.reddit.com/r/{sub}/about/rules/"
-        promo = [(n, d) for n, d in rules if _PROMO_RULE.search(f"{n} {d}")]
+        named = [(n, d) for n, d in rules if _PROMO_RULE.search(n)]
+        promo = named + [(n, d) for n, d in rules
+                         if (n, d) not in named and _PROMO_RULE.search(d)]
         if not promo and rules:
             items.append(Item(title=f"r/{sub}: no self-promotion rule listed", url=url,
                               snippet="Still read the rules and the sidebar before posting.",

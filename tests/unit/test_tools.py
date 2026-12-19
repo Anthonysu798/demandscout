@@ -395,3 +395,16 @@ async def test_find_users_merges_duplicate_communities(ctx, monkeypatch):
     r = await tools.find_users(ctx, "rent ledger")
     titles = [i.title.lower() for i in r.sections["Communities"]]
     assert titles.count("r/landlord") == 1
+
+
+async def test_posting_rules_prefer_promotion_rules(ctx, monkeypatch):
+    rules = {"ontario": [
+        ("Do not editorialize titles", "All posts about a news article must link to it."),
+        ("Be Helpful", "Give constructive feedback to people asking."),
+        ("Low Quality Content May Be Removed", "Advertising of any kind will be removed."),
+        ("No Shilling", "Do not promote your business."),
+    ]}
+    monkeypatch.setattr(sources_pkg, "SOURCE_CLASSES", [_archive(rules)])
+    r = await tools.find_users(ctx, "rent receipts")
+    assert [i.title for i in r.sections["Posting rules"]] == [
+        "r/ontario: No Shilling", "r/ontario: Low Quality Content May Be Removed"]
